@@ -36,7 +36,7 @@ Never commit shared content into this repository. A file that can be read from
 **Local overrides shared.** A file in `.agents/` whose `name` matches a shared
 file's `name` replaces that shared file entirely for this repository.
 **This repository currently declares no overrides.** Its index still sits at
-[`.agents/INDEX.md`](.agents/INDEX.md) rather than `.agents/index/root-index.md`;
+[`.agents/index/root-index.md`](.agents/index/root-index.md) rather than `.agents/index/root-index.md`;
 migrating to the `index/` layout is the `agents-setup` prompt's job, not this
 file's.
 
@@ -44,7 +44,7 @@ file's.
 
 1. Read `AGENTS.md`.
 2. Resolve the shared set, as above.
-3. Read the root [`INDEX.md`](INDEX.md) — and nothing else at this stage.
+3. Read the root [`.agents/index/root-index.md`](.agents/index/root-index.md) — and nothing else at this stage.
 4. From its routing table, pick the ONE index whose scope matches the task, and
    read that index.
 5. If that index delegates to a child index, follow the one branch that matches.
