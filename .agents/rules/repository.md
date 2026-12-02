@@ -1,98 +1,56 @@
 ---
 name: Repository Rules
-description: Rules specific to the MCIdentity plugin repository.
+description: The standing rules for any change in the MCIdentity repository, with links to the files that hold each rule in detail.
 ---
 
-# Repository-specific rules — mcidentity
+# Repository Rules
 
-This repository is the **MCIdentity Minecraft plugin**: a Gradle multi-project
-build (`api`, `common`, `bukkit`, `platforms:*`) that ships identity, profession,
-and stat features across SpigotMC, PaperMC, and Folia. Read
-[`../../wiki/information/architecture.md`](../../wiki/information/architecture.md)
-for the module and package layout before making changes, and
-[`.agents/wiki/context/repository-map.md`](../wiki/context/repository-map.md) for
-where things are and how to build them. This file orients you to the repository;
-the detailed rules live in the specialized `.agents/` files linked below.
+This file lists the rules that apply to every change in this repository. Layout,
+commands and entry points live in the
+[Repository Map](../wiki/context/repository-map.md). Each rule below names the
+file that owns the detail.
 
-## Build and test commands
+## Scope
 
-| Command | Purpose |
-|---|---|
-| `./gradlew build` | Compile every module and run the test suite. |
-| `./gradlew :common:test` | Run the data-layer tests, including `ArchitectureBoundaryTest`. The fastest useful check. |
-| `./gradlew :platforms:engine:shadowJar` | Build the universal shaded jar. |
-| `./gradlew :platforms:engine:exportJar` | Copy that jar to the root `build/`, and to a test server when `ENGINE_PLUGIN_JAR_PATH` is set. Runs automatically — engine's `build` is `finalizedBy` it. |
-| `./gradlew clean` | Deletes the **root** `build/` only, not each module's. |
+* **No skills here.** The ability and skill system lives in the standalone
+  `MCOriax/mcidentity-skill` add-on, where a skill's data is stored on the
+  `ItemStack` persistent data container. Never reintroduce an abilities or skills
+  table, model, GUI or command to this plugin.
+* **No runes or cosmetics here.** Runes live in `MCOriax/mcidentity-rune`, skins
+  and auras in `MCOriax/mcidentity-cosmetic`. Each add-on owns its own tables and
+  reads the worn profession through `MCIdentityManager.getActiveProfession(UUID)`.
+  Never reintroduce a rune or cosmetic table, model, event, GUI or command here.
+  This repository owns professions, stats and session management only.
 
-The Gradle wrapper is committed; never invoke a system-installed `gradle`. The
-build is pinned to Gradle 9.5.0 on a **Java 25** toolchain that the
-`foojay-resolver` plugin provisions automatically — see
-[`../dependencies/java-25-toolchain.md`](../dependencies/java-25-toolchain.md).
+## Code
 
-Tests exist only in `common` (19), `platforms:spigotmc` (1),
-`platforms:papermc` (1), and `platforms:foliamc` (2). A change to `api`,
-`bukkit`, or `platforms:engine` has no unit test of its own; it is verified by
-compilation and by `ArchitectureBoundaryTest`.
+* **Module boundaries.** `api` and `common` stay pure Java. See
+  [Module Isolation](../architecture/module-isolation.md).
+* **Build wiring.** Module scoping, shading and the boundary test inputs are
+  load-bearing. See
+  [Gradle Multi-Project Rules](../dependencies/gradle-multi-project-rules.md).
+* **One universal jar.** Only `platforms:engine` produces a distributed plugin
+  jar, with one `plugin.yml`.
+* **Storage facade.** All persistence goes through `IMCIdentityDB`. See
+  [Storage Abstraction](../architecture/storage-abstraction.md).
+* **Async and Folia.** Never block the game thread, and route world or player
+  work through `PlatformScheduler`. See
+  [Async-First Policy](../performance/async-first-policy.md) and
+  [Folia Threading Model](../knowledge/folia-threading-model.md).
+* **Bottom-up changes.** Define contracts in `api` before implementing them. See
+  [Feature Implementation Steps](../planning/feature-implementation-steps.md).
+* **Docs.** A user-facing change updates its `wiki/` page in the same pull
+  request. See [Wiki Sync Rules](../docs/wiki-sync-rules.md).
 
-There is no `.github/` directory. The pipeline described in
-[`../workflows/ci-pipeline.md`](../workflows/ci-pipeline.md) is what this project
-expects, not something the working tree runs — never cite it as evidence that a
-check passed.
+## Verify
 
-## Rules
+A change is verified when `./gradlew build` passes, or `./gradlew :common:test`
+when the change is confined to the data layer. Where tests exist is listed in
+the [Repository Map](../wiki/context/repository-map.md#where-the-tests-are).
 
-* **No skills here.** The ability/skill system was removed from this repository
-  and lives in the standalone `mcoriax/mcidentity-skill` add-on, where a skill's
-  data is stored on the `ItemStack` persistent data container rather than in the
-  database. Never reintroduce an abilities or skills table, model, GUI, or
-  command to this plugin.
-* **No runes or cosmetics here.** Runes live in `mcoriax/mcidentity-rune` and
-  skins and auras live in `mcoriax/mcidentity-cosmetic`. Each add-on creates and
-  owns its own tables, keyed by identity UUID, with no foreign key onto this
-  plugin's tables, and reads the equipped identity through the session cache.
-  Never reintroduce a rune or cosmetic table, model, event, GUI, or command
-  here. This repository owns identity, stats, and session management only.
-* **Module boundaries.** Keep `api` and `common` pure Java; confine platform types
-  to `bukkit` and `platforms:*`. See
-  [`../architecture/module-isolation.md`](../architecture/module-isolation.md).
-* **The build enforces the boundary in two more places, both quietly.** A module
-  without a `build.gradle` is *skipped* by the root `subprojects` guard, not
-  rejected — it can exist on disk and in `settings.gradle` and do nothing. And
-  `ArchitectureBoundaryTest` reads the `bukkit` and `platforms:*` sources as
-  declared task inputs, so it goes up to date and stops catching violations if
-  that input declaration is lost. A green boundary test proves nothing unless
-  the inputs are still declared. See
-  [`../dependencies/gradle-multi-project-rules.md`](../dependencies/gradle-multi-project-rules.md).
-* **One universal jar, one `plugin.yml`.** `platforms:spigotmc`, `:papermc`, and
-  `:foliamc` are not distributed; they are bundled into `platforms:engine` and
-  must keep their siblings on `compileOnly`. Anything published as a plugin
-  artifact is that one shaded jar.
-* **Storage facade.** All persistence goes through the `IMCIdentityDB` facade. See
-  [`../architecture/storage-abstraction.md`](../architecture/storage-abstraction.md).
-* **Async + Folia.** Never block the game thread; route world/inventory work
-  through the `PlatformScheduler`. See
-  [`../performance/async-first-policy.md`](../performance/async-first-policy.md) and
-  [`../knowledge/folia-threading-model.md`](../knowledge/folia-threading-model.md).
-* **Bottom-up changes.** Define contracts in `api` before implementing in
-  `common`/`bukkit`. See
-  [`../planning/feature-implementation-steps.md`](../planning/feature-implementation-steps.md).
-* **Docs and index.** Keep the `wiki/` pages current with any structural or
-  user-facing change, and update the index that owns the changed scope in the
-  same commit. See `{shared}/creators/index-creator.md`.
-* **Versions.** Never edit `project-version` in `gradle.properties` on your own
-  initiative. See `{shared}/rules/versioning.md`.
+## Version carriers
 
-## What "verify" means here
-
-The shared task workflow says to finish and verify each task before starting the
-next. In this repository verifying means the Gradle build and the test suite pass
-for the modules you touched — `./gradlew build`, or `./gradlew :common:test` when
-the change is confined to the data layer.
-
-## Version carriers in this repository
-
-`{shared}/rules/versioning.md` gates every one of these; this table says where
-they actually are.
+Never change any of these without explicit approval from the owner.
 
 | Carrier | Where |
 |---|---|
@@ -100,14 +58,14 @@ they actually are.
 | Plugin manifest version | `platforms/*/src/main/resources/plugin.yml`, interpolated from `project-version` |
 | Gradle wrapper and plugin versions | `gradle/`, `build.gradle`, `settings.gradle` |
 | Log directories | `wiki/logs/{Major}/{Minor}/{Patch}/` |
-| Git tags `v{Major}.{Minor}.{Patch}` | created by `.github/workflows/publish.yml` when the version reaches `master`; release drafts are GitHub releases |
+| Git tags `v{Major}.{Minor}.{Patch}` | Created by `.github/workflows/publish.yml`. See [GitHub Packages Publishing](../deploy/github-packages-publishing.md). |
 
-## Blast radius, on every branch and pull request
+## Blast radius
 
-Reviewers need to know how far a change reaches, so say which of these it is:
+Every pull request says which of these it is:
 
-* **Engine / cross-platform adjustment** — touches `bukkit` schedulers or any
-  `platforms:*` module, and therefore the shaded engine jar. Call this out
-  explicitly in the pull request body.
-* **Pure API addition** — confined to `api` and `common`, with no platform
-  impact. Lower risk, and reviewable on its own.
+* **Engine or cross-platform adjustment.** Touches `bukkit` schedulers or any
+  `platforms:*` module, and so the shaded engine jar. Call this out in the pull
+  request body.
+* **Pure API addition.** Confined to `api` and `common`, with no platform
+  impact. Lower risk and reviewable on its own.

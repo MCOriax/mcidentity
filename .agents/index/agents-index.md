@@ -14,13 +14,13 @@ Every file added to or removed from this scope gets its row here in the same com
 
 | File | Purpose |
 |---|---|
-| [`rules/repository.md`](../rules/repository.md) | Rules specific to this repository: module boundaries, storage facade, build commands, and the scope boundary against the add-on repositories. |
+| [`rules/repository.md`](../rules/repository.md) | The standing rules for any change: scope against the add-ons, module and storage boundaries, verification, version carriers, blast radius. |
 
 ## Planning
 
 | File | Purpose |
 |---|---|
-| [`planning/feature-implementation-steps.md`](../planning/feature-implementation-steps.md) | Bottom-up implementation planning template. |
+| [`planning/feature-implementation-steps.md`](../planning/feature-implementation-steps.md) | The bottom-up order a feature moves through the modules. |
 
 ## Prompts
 
@@ -47,15 +47,15 @@ Every file added to or removed from this scope gets its row here in the same com
 
 | File | Purpose |
 |---|---|
-| [`wiki/context/repository-map.md`](../wiki/context/repository-map.md) | Orientation before any work: layout, build and test commands, entry points, generated paths, build traps. |
+| [`wiki/context/repository-map.md`](../wiki/context/repository-map.md) | Orientation before any work: layout, build and test commands, tests, entry points, generated paths. |
 
 ## Skills
 
 | File | Purpose |
 |---|---|
 | [`skills/create-database-backend.md`](../skills/create-database-backend.md) | Implement a new `IMCIdentityDB` storage backend. |
-| [`skills/add-exp-action.md`](../skills/add-exp-action.md) | Add a new profession EXP trigger. |
-| [`skills/create-platform-implementation.md`](../skills/create-platform-implementation.md) | Add a new target platform (Sponge, Fabric, etc.). |
+| [`skills/add-exp-action.md`](../skills/add-exp-action.md) | Add a new profession EXP action key. |
+| [`skills/create-platform-implementation.md`](../skills/create-platform-implementation.md) | Add a new platform module and bundle it into engine. |
 
 ## API
 
@@ -75,20 +75,19 @@ Every file added to or removed from this scope gets its row here in the same com
 | File | Purpose |
 |---|---|
 | [`security/secret-management.md`](../security/secret-management.md) | Tokens read from env/config only, never hardcoded. |
-| [`security/insecure-deserialization.md`](../security/insecure-deserialization.md) | Safe handling of serialized `ItemStack`/inventory blobs. |
 
 ## Performance
 
 | File | Purpose |
 |---|---|
 | [`performance/async-first-policy.md`](../performance/async-first-policy.md) | Never block the main thread on persistence. |
-| [`performance/ram-caching-rules.md`](../performance/ram-caching-rules.md) | RAM-first updates, async writes, bulk EXP flush. |
+| [`performance/ram-caching-rules.md`](../performance/ram-caching-rules.md) | RAM-first session updates, async writes, bulk passive EXP flush. |
 
 ## Dependencies
 
 | File | Purpose |
 |---|---|
-| [`dependencies/gradle-multi-project-rules.md`](../dependencies/gradle-multi-project-rules.md) | Module scoping, the `compileOnly` rule for bundled modules, the publishing gate, the silent no-`build.gradle` skip, and engine shading. |
+| [`dependencies/gradle-multi-project-rules.md`](../dependencies/gradle-multi-project-rules.md) | Module scoping, the `compileOnly` rule, the publishing gate, the silent module skip, shading, the configuration cache and the boundary test inputs. |
 | [`dependencies/java-25-toolchain.md`](../dependencies/java-25-toolchain.md) | Java 25 features and the Foojay toolchain. |
 
 ## Deploy
@@ -102,13 +101,13 @@ Every file added to or removed from this scope gets its row here in the same com
 
 | File | Purpose |
 |---|---|
-| [`workflows/ci-pipeline.md`](../workflows/ci-pipeline.md) | GitHub Actions test and shading validation. |
+| [`workflows/ci-pipeline.md`](../workflows/ci-pipeline.md) | The Publish and Release workflows, and what no workflow checks. |
 
 ## Docs
 
 | File | Purpose |
 |---|---|
-| [`docs/wiki-sync-rules.md`](../docs/wiki-sync-rules.md) | Keep `wiki/` in sync with CLI/schema/API changes. |
+| [`docs/wiki-sync-rules.md`](../docs/wiki-sync-rules.md) | Which `wiki/` page a user-facing change updates. |
 
 ## Ethics
 

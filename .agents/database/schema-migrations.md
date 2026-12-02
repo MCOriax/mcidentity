@@ -3,7 +3,7 @@ name: Schema Migrations
 description: Rules for idempotent auto-generated schema initialization kept synchronized across all backends.
 ---
 
-# Database: Schema Migrations
+# Schema Migrations
 
 ## Auto-Generation
 
@@ -24,4 +24,5 @@ description: Rules for idempotent auto-generated schema initialization kept sync
 
 * Additive changes (new nullable column, new collection) are preferred.
 * Any schema change must stay synchronized across SQLite, MySQL, PostgreSQL, and
-  MongoDB — validate with the `schema_validator` tool and update `wiki/database.md`.
+  MongoDB — validate with the `schema_validator` tool (`.agents/tools/schema-validator.json`)
+  and update `wiki/reference/database.md`.

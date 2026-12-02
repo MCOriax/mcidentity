@@ -3,13 +3,14 @@ name: RAM Caching Rules
 description: RAM-first update order, async writes, and passive EXP flush rules for in-memory state.
 ---
 
-# Performance: RAM Caching Rules
+# RAM Caching Rules
 
-Rules for manipulating `MCIdentityManager`'s in-memory state.
+Rules for the in-memory session state behind `MCIdentityManager`.
 
 ## Update Order
 
-1. **RAM first.** Update properties in memory (the `ActiveIdentitySession`) for
+1. **RAM first.** Update the online player's `ActiveProfessionSession` (held by
+   `SessionCache`) for
    instant player feedback.
 2. **Async write.** Persist the change to the database asynchronously; do not
    block the game thread.
@@ -18,13 +19,12 @@ Rules for manipulating `MCIdentityManager`'s in-memory state.
 
 ## Passive EXP
 
-* Passive base-profession EXP accrues in memory and is flushed in bulk by the
-  buffered passive EXP service (`bukkit/util`), not written per-tick.
-* Flush on logout, on identity switch, and on a periodic interval.
+* Passive base-profession EXP accrues in memory, keyed by player UUID, and
+  `bukkit/util/PassiveExpService` flushes it in bulk on a fixed async interval,
+  not per tick.
+* `PassiveExpService` flushes everything still buffered on shutdown.
 
 ## Cache Discipline
 
 * Reads prefer the cache; cold reads query the backend async and populate the
   cache.
-* Keep cached slot counts (unlocked base-identity slots) consistent with the
-  backend after any grant.

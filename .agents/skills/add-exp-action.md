@@ -1,29 +1,29 @@
 ---
 name: Add EXP Action
-description: Skill for adding a new profession EXP trigger (ActionType) that grants experience.
+description: Steps for adding a new profession EXP action key that profession YAML files can reward.
 ---
 
-# Skill: Add an EXP Action
+# Add EXP Action
 
-Add a new profession EXP trigger (an `ActionType`) that grants experience.
+An EXP action is a lowercase key such as `break_ore` that a profession YAML file
+maps to an EXP reward. Every top-level key in a profession file other than
+`system_code`, `display_name`, `level`, `stats`, `stats_random` and `skins`
+configures an EXP action (`ProfessionConfigLoader.RESERVED_PROFESSION_KEYS`).
+
+`api/model/ActionType` is not involved. It only holds `EQUIP` and `UNEQUIP` for
+the profession audit log.
 
 ## Steps
 
-1. **Declare the action.** Add the new value to `api/model/ActionType` so the
-   contract knows the trigger exists.
-2. **Parse the config.** Update the YAML configuration parser so the new action
-   key is read from the profession files under `professions/`. Validate keys
-   with the `yaml_profession_linter` tool.
-3. **Listen for the event.** Add or extend a Bukkit event listener under
-   `bukkit/listeners/` (grouped by category). Keep listeners modular — one
-   responsibility per class.
-4. **Apply EXP math.** Call the experience math utilities in `bukkit/util`
-   rather than recomputing curves inline. Route passive gains through the
-   buffered passive base-profession EXP service.
-5. **Folia safety.** World/inventory mutations must hop back to the
-   `PlatformScheduler`. Run the listener through
-   `prompts/folia-compatibility-check.md`.
-6. **RAM first.** Update the in-memory `MCIdentityManager` state for instant
-   feedback, then flush to the database asynchronously and in bulk.
-7. **Docs.** Update `wiki/custom-exp.md` and, if commands change,
-   `wiki/commands.md`.
+1. **Declare the key.** Add a constant to `bukkit/util/ExpAction`, in the
+   matching category block.
+2. **Listen for the event.** Add or extend one of the category listeners in
+   `bukkit/listeners/` (for example `GatheringExpListener`). One responsibility
+   per class.
+3. **Grant EXP.** Go through `bukkit/util/ExperienceManager` rather than
+   computing curves inline. Passive gains go through `PassiveExpService`.
+4. **Folia safety.** Run the listener through
+   [Folia Compatibility Check](../prompts/folia-compatibility-check.md).
+5. **Defaults.** Add the key to the default profession files that should reward
+   it, in all three platform modules.
+6. **Docs.** Update `wiki/guides/custom-exp.md`.

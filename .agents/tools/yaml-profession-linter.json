@@ -6,18 +6,18 @@
     "properties": {
       "path": {
         "type": "string",
-        "description": "Directory or file to lint.",
+        "description": "Directory or file to lint, such as platforms/spigotmc/src/main/resources/professions/.",
         "default": "professions/"
       },
       "expected_keys": {
         "type": "array",
         "description": "Top-level keys every profession file must define.",
         "items": { "type": "string" },
-        "default": ["stats", "stats_random", "skins"]
+        "default": ["system_code", "display_name", "level", "stats", "stats_random", "skins"]
       },
       "valid_exp_actions": {
         "type": "boolean",
-        "description": "Cross-check EXP action keys against the ActionType allow-list.",
+        "description": "Cross-check every other top-level key against the EXP action constants in bukkit/util/ExpAction.",
         "default": true
       },
       "strict": {

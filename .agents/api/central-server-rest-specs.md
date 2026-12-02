@@ -3,7 +3,7 @@ name: Central Server REST Specs
 description: REST communication contract between game servers and the MCIdentity central server.
 ---
 
-# API: Central Server REST Specs
+# Central Server REST Specs
 
 How game servers communicate with the MCIdentity Central Express.js Server via
 `MCIdentityCentralServer` (`common/central`).
@@ -19,13 +19,13 @@ How game servers communicate with the MCIdentity Central Express.js Server via
 
 * Bearer token auth: send `Authorization: Bearer <central_server.token>`.
 * The token is read from environment/config only, never hardcoded. See
-  `security/secret-management.md`.
+  [Secret Management](../security/secret-management.md).
 
 ## Timeouts and Failure
 
 * Apply a bounded request timeout. On timeout or transport error, degrade
   safely: empty optionals / zero values, never a thrown exception on the game
-  thread. See `ethics/safe-degradation.md`.
+  thread. See [Safe Degradation](../ethics/safe-degradation.md).
 * Cold-boot: if the central server is unreachable at player login,
   `PlayerLoginListener` refuses the connection rather than admitting the player
   with empty state.
@@ -49,4 +49,4 @@ All player routes key by the player UUID.
 ## Conventions
 
 * Keep request/response DTOs in sync with the server's contract; document any
-  change in `wiki/api.md` and `wiki/database.md`.
+  change in `wiki/reference/api.md` and `wiki/reference/database.md`.
