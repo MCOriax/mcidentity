@@ -1,5 +1,5 @@
 ---
-name: index-maintenance
+name: Index Maintenance
 description: Mandate to keep the root INDEX.md current with repository structure changes.
 ---
 

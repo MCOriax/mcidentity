@@ -1,5 +1,5 @@
 ---
-name: create-platform-implementation
+name: Create Platform Implementation
 description: Skill for adding a new target platform entry point (e.g. Sponge, Fabric) alongside SpigotMC, PaperMC, and Folia.
 ---
 

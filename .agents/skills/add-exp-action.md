@@ -1,5 +1,5 @@
 ---
-name: add-exp-action
+name: Add EXP Action
 description: Skill for adding a new profession EXP trigger (ActionType) that grants experience.
 ---
 

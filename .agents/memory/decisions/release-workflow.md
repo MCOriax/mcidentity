@@ -1,5 +1,5 @@
 ---
-name: release-workflow
+name: Release Workflow
 description: Why the core publishes and tags itself from publish.yml when a release/{version} pull request merges with an untagged project-version.
 ---
 

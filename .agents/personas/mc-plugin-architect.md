@@ -1,5 +1,5 @@
 ---
-name: mc-plugin-architect
+name: Mc Plugin Architect
 description: Senior Minecraft Java developer persona for the MCIdentity plugin.
 ---
 

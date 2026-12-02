@@ -1,6 +1,6 @@
 ---
-name: gradle-multi-project-rules
-description: Constraints for the Gradle multi-project build — module scoping, the compileOnly rule for bundled modules, the publishing gate, the silent no-build.gradle skip, and engine shading.
+name: Gradle Multi-Project Rules
+description: Constraints for the Gradle multi-project build, module scoping, the compileOnly rule for bundled modules, the publishing gate, the silent no-build.gradle skip, and engine shading.
 ---
 
 # Dependencies: Gradle Multi-Project Rules

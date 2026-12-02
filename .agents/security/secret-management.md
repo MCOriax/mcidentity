@@ -1,5 +1,5 @@
 ---
-name: secret-management
+name: Secret Management
 description: Rule that secrets are read only from environment or config, never hardcoded.
 ---
 

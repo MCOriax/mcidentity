@@ -1,5 +1,5 @@
 ---
-name: folia-compatibility-check
+name: Folia Compatibility Check
 description: Template for auditing new listeners and tasks for Folia region-threading violations.
 ---
 

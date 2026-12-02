@@ -1,6 +1,6 @@
 ---
-name: agent-wiki-context-repository-map
-description: Orientation for an agent opening this repository — what lives where, how to build, test, and run it, the entry points, the generated paths to leave alone, and the traps in the Gradle setup.
+name: Repository Map
+description: Orientation for an agent opening this repository, what lives where, how to build, test, and run it, the entry points, the generated paths to leave alone, and the traps in the Gradle setup.
 ---
 
 # Repository Map — mcidentity

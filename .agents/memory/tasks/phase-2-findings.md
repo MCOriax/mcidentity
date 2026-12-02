@@ -1,5 +1,5 @@
 ---
-name: phase-2-findings
+name: Phase 2 Findings
 description: Phase 2 size and duplication measurements across the MCOriax repos, and what was consolidated into the core.
 ---
 

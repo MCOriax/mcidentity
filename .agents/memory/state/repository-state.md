@@ -1,6 +1,6 @@
 ---
-name: repository-state
-description: Current live state of the MCIdentity repository — version, stack, what is built, what is not, and where the agent-setup work currently sits.
+name: Repository State
+description: Current live state of the MCIdentity repository, covering version, stack, what is built, what is not, and where the agent-setup work sits.
 ---
 
 # Repository State — mcidentity

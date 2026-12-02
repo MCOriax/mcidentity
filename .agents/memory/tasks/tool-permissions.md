@@ -1,5 +1,5 @@
 ---
-name: tool-permissions
+name: Tool Permissions
 description: Task record for giving every MCIdentity AI tool a permission node that MCAgents 6.9.0 filters a player's tool list by, released as 4.12.0.
 ---
 

@@ -1,6 +1,6 @@
 ---
-name: memory-task-plugin-unification
-description: Record of the cross-plugin unification — shared Publish/Release workflows from MCEngine/actions, Minecraft 26.3 support, a tools/ sub-project for MCAgents, the release-branch publish gate, and release 4.8.0.
+name: Plugin Unification
+description: Record of the cross-plugin unification, shared Publish/Release workflows from MCEngine/actions, Minecraft 26.3 support, a tools/ sub-project for MCAgents, the release-branch publish gate, and release 4.8.0.
 ---
 
 # Task — Plugin Unification

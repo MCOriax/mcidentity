@@ -1,5 +1,5 @@
 ---
-name: storage-abstraction
+name: Storage Abstraction
 description: Rule that IMCIdentityDB is the single persistence facade game code depends on.
 ---
 

@@ -1,5 +1,5 @@
 ---
-name: changelog-policy
+name: Changelog Policy
 description: What this repository's release task records in wiki/logs/, and the one case where the correct answer is to record nothing.
 ---
 

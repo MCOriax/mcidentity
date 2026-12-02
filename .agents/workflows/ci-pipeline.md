@@ -1,5 +1,5 @@
 ---
-name: ci-pipeline
+name: CI Pipeline
 description: Rules for the GitHub Actions test and shading-validation pipeline.
 ---
 
