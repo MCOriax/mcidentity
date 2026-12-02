@@ -93,7 +93,7 @@ explicitly — that is why the gates are recorded as held rather than assumed.
 **No changelog entry was written for this work, and no version directory was
 created.** The work is unshipped, so it belongs to whatever release carries it.
 This is decision **D7** in the task record, and the rule behind it is
-[`.agents/logs/changelog-policy.md`](../../logs/changelog-policy.md): a release
+`.agents/logs/changelog-policy.md`: a release
 task records nothing in `wiki/logs/` until the work reaches the default branch,
 and silence there is the correct result rather than a deferred chore.
 
