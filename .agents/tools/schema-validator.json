@@ -6,7 +6,7 @@
     "properties": {
       "model": {
         "type": "string",
-        "description": "The domain model whose persistence shape changed (e.g. IdentityProperties, IdentityStats, Profession)."
+        "description": "The domain model whose persistence shape changed (e.g. PlayerStats, Profession, ProfessionProgress)."
       },
       "dialects": {
         "type": "array",

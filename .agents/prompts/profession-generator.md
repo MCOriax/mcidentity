@@ -1,41 +1,61 @@
 ---
 name: Profession Generator
-description: Few-shot prompt for generating balanced, themed custom profession YAML files.
+description: Prompt for generating a balanced custom profession YAML file in the format ProfessionConfigLoader reads.
 ---
 
-# Prompt: Profession Generator
+# Profession Generator
 
-A few-shot prompt for generating balanced, themed custom profession YAML files
-using valid EXP action keys.
+A prompt for drafting a custom profession file. The format is the one
+`bukkit/ProfessionConfigLoader` reads; the 21 defaults live in
+`platforms/*/src/main/resources/professions/`.
 
-## Rules Baked Into the Prompt
+## Format facts
 
-* Only use EXP action keys present in the `ActionType` allow-list.
-* Every file defines `stats`, `stats_random`, and `skins`.
-* Keep totals balanced against existing default professions — no single stat
-  dominates.
+* Reserved keys: `system_code`, `display_name`, `level` (`max`, `exp_up`),
+  `stats`, `stats_random` (a string, default `"0"`) and `skins` (a list of
+  base64 texture values).
+* `stats` holds the nine stats: `energy`, `health`, `food`, `strength`,
+  `defense`, `wisdom`, `luck`, `agility`, `resilience`.
+* Every other top-level key is an EXP action and must be a constant in
+  `bukkit/util/ExpAction`. A value is a fixed amount (`20`), a range (`10~15`),
+  or a map of level bands to amounts (`"1-5": 5`).
 
 ## Prompt
 
-> Generate a custom profession YAML file for the theme: `{THEME}`.
-> Requirements:
-> - Include `stats`, `stats_random`, and `skins` keys.
-> - Assign EXP rewards only to valid `ActionType` keys.
-> - Keep the total stat budget comparable to the example below.
+> Generate a custom profession YAML file for the theme `{THEME}`.
+> - Use only the reserved keys above plus EXP action keys from
+>   `bukkit/util/ExpAction`.
+> - Keep the `stats` total comparable to the default professions; no single
+>   stat dominates.
 > - Output valid YAML only, no prose.
 >
-> Example (theme: miner):
+> Example (`acrobat.yml`, trimmed):
 > ```yaml
+> system_code: acrobat
+> display_name: "Acrobat"
+> level:
+>   max: 100
+>   exp_up: 120
+> stats_random: "0"
 > stats:
->   max_health: 22
->   attack_damage: 5
-> stats_random:
->   luck: [0, 3]
+>   energy: 140
+>   health: 80
+>   food: 120
+>   strength: 20
+>   defense: 10
+>   wisdom: 10
+>   luck: 25
+>   agility: 70
+>   resilience: 15
 > skins:
->   default: your_skin_texture
-> exp:
->   BLOCK_BREAK: 3
->   ORE_MINE: 8
+>   - "<base64 texture value>"
+> survive_fall:
+>   "1-5": 5
+>   "6-15": 20
+>   "16-100": 40~70
+> glide_elytra: 10~15
+> dodge_action: 20
 > ```
 
-Validate the output with the `yaml_profession_linter` tool before committing.
+Check the output with the `yaml_profession_linter` tool
+(`.agents/tools/yaml-profession-linter.json`) before committing.

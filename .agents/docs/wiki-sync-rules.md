@@ -1,30 +1,30 @@
 ---
 name: Wiki Sync Rules
-description: Mandate to update the matching wiki/ page for any user-facing change in the same pull request.
+description: Which wiki/ page a user-facing MCIdentity change must update in the same pull request.
 ---
 
-# Docs: Wiki Sync Rules
+# Wiki Sync Rules
 
-## Mandate
-
-Any change to a user-facing surface MUST update the matching `wiki/` page in the
-same pull request:
+A change to a user-facing surface updates the matching `wiki/` page in the same
+pull request.
 
 | Change | Update |
 |---|---|
-| CLI / commands | `wiki/commands.md` |
-| Database schema | `wiki/database.md` |
-| Public API | `wiki/api.md` |
-| EXP actions / professions | `wiki/custom-exp.md` |
-| Environment variables / config | `wiki/environment.md` |
-| GUI | `wiki/gui.md` |
-| Install / platforms | `wiki/installation.md` |
-| Architecture | `wiki/system.md`, `wiki/bukkit.md` |
+| Commands or permission nodes | `wiki/reference/commands.md` |
+| Storage backends or schema | `wiki/reference/database.md` |
+| `MCIdentityProvider` or other public API | `wiki/reference/api.md` |
+| Custom events | `wiki/reference/bukkit-events.md` |
+| MCAgents tools | `wiki/reference/agent-tools.md` |
+| EXP actions or profession YAML | `wiki/guides/custom-exp.md` |
+| GUI | `wiki/guides/gui.md` |
+| Config keys or environment variables | `wiki/environments/env.md` |
+| Install steps or platforms | `wiki/environments/installation.md` |
+| Modules or build | `wiki/information/architecture.md`, `wiki/information/project-structure.md` |
 
 ## Rules
 
-* The root `README.md` holds only an overview — detailed docs live in `wiki/`.
-* Use lowercase filenames with hyphens for multi-word pages (e.g.
-  `getting-started.md`).
-* Environment variables and infrastructure examples belong exclusively in
-  `wiki/environment.md`; do not create a `.env.example`.
+* `README.md` holds only an overview. Detail lives in `wiki/`.
+* Environment variables and config examples belong in `wiki/environments/env.md`.
+  Do not add a `.env.example`.
+* A page added to or removed from `wiki/` updates `wiki/INDEX.md` in the same
+  commit.

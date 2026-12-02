@@ -3,11 +3,12 @@ name: Gradle Multi-Project Rules
 description: Constraints for the Gradle multi-project build, module scoping, the compileOnly rule for bundled modules, the publishing gate, the silent no-build.gradle skip, and engine shading.
 ---
 
-# Dependencies: Gradle Multi-Project Rules
+# Gradle Multi-Project Rules
 
 Constraints for the Gradle multi-project build (`settings.gradle`,
-`rootProject.name = mcidentity`). Seven projects, one direction:
-`api ← common ← bukkit ← platforms:{spigotmc, papermc, foliamc} ← platforms:engine`.
+`rootProject.name = mcidentity`). Eight projects, one direction:
+`api ← common ← bukkit ← platforms:{spigotmc, papermc, foliamc} ← platforms:engine`,
+with `tools` standing apart and pulled in by `bukkit` (`compileOnly`) and engine.
 
 For what each module *does*, see
 [`../../wiki/information/architecture.md`](../../wiki/information/architecture.md);
@@ -17,18 +18,11 @@ This file holds only the constraints a change must not break.
 
 ## The module must have a `build.gradle`, or nothing happens
 
-The root build opens `subprojects` with:
-
-```groovy
-if (!file('build.gradle').exists()) {
-    return
-}
-```
-
-This is what keeps the `platforms/` container out of the build — Gradle creates
+The root `build.gradle` applies the `io.github.mcengine.build-logic` convention
+plugin, which configures only subprojects that have their own build file. This
+is what keeps the `platforms/` container out of the build — Gradle creates
 an implicit project for every path segment in an `include 'platforms:foliamc'`
-statement, and that project has no build file. The same early return later
-decides who publishes.
+statement, and that project has no build file.
 
 **A module without a `build.gradle` is skipped silently, not rejected.** It can
 sit on disk, be listed in `settings.gradle`, and contribute nothing. When a
@@ -52,7 +46,8 @@ module needs one.
   | `common` | `compileOnly project(':api')` | Must not drag `api` into consumers. |
   | `bukkit` | `api` on `:api` and `:common` | The one re-exposer. |
   | `platforms:spigotmc`, `:papermc`, `:foliamc` | `compileOnly` on all three | They are bundled into engine. |
-  | `platforms:engine` | `implementation` on all six | It is the shaded artifact. |
+  | `tools` | none (leaf) | Pure Java; `bukkit` takes it `compileOnly` so the published `bukkit` does not drag it in. |
+  | `platforms:engine` | `implementation` on `api`, `common`, `bukkit`, `tools` and the three platforms | It is the shaded artifact. |
 
 ## Platform APIs
 
@@ -80,19 +75,16 @@ module needs one.
 
 ## Publishing
 
-* Only `api`, `common`, and `bukkit` reach GitHub Packages. The gate is a
-  plain `return` in the root `subprojects` block, before
-  `apply plugin: 'maven-publish'`. Platform jars are distributed as plugin
-  artifacts and are never published. A module added below `bukkit` inherits
-  the skip and needs no change.
-* `artifactId = "${rootProject.name}-${project.name}"` in the publication block
-  is **load-bearing**. Without it each publication would use the bare project
-  name and all three would publish a colliding `io.github.mcoriax:api`, so a
-  consumer could not depend on the core and an add-on at once. Do not remove or
-  bypass the qualification.
-* Credentials are read from the `GITHUB_ACTOR` and `GITHUB_TOKEN` environment
-  variables. Never hardcode them — see
-  [`../security/secret-management.md`](../security/secret-management.md).
+* Only `api`, `common` and `bukkit` reach GitHub Packages. The convention
+  plugin's `publishedModules` list defaults to exactly those three, and the root
+  `build.gradle` does not change it, so `tools` and the platform modules are
+  never published. Platform code ships only inside the engine jar.
+* The convention plugin publishes each module as
+  `${rootProject.name}-${project.name}` (for example `mcidentity-api`). That
+  qualification is load-bearing: without it the core and an add-on would both
+  publish a colliding `io.github.mcoriax:api`.
+* The release procedure and credentials are in
+  [GitHub Packages Publishing](../deploy/github-packages-publishing.md).
 
 ## Shading
 
@@ -117,6 +109,15 @@ module needs one.
   the server. If a shaded dependency is ever added that *is* shared — a library
   another plugin also ships — it must be relocated, because today nothing is.
 
+## The configuration cache degrades silently
+
+`org.gradle.configuration-cache=true` is set in `gradle.properties`. A build
+script that captures a `Project`, a `FileTree` or a `Configuration` in a closure,
+or that uses `File.copyTo` or `File.delete` inside a task action, does not fail:
+the cache entry is discarded and every build gets slower. Capture plain values at
+configuration time, as engine's `ownResourcesDir` does, and use `java.nio.file`
+in task actions.
+
 ## ArchitectureBoundaryTest is wired into the build graph
 
 `ArchitectureBoundaryTest` in `common` reads the source files of `bukkit` and
@@ -137,11 +138,6 @@ trees as `inputs.files(...)` on the `test` task for exactly this reason.
 
 ## Adding a module
 
-In order: register it in `settings.gradle`; give it a `build.gradle` or it is
-skipped; give it its siblings with `compileOnly` and the server API with
-`compileOnly`; add `testImplementation project(':bukkit')` if it has tests; add
-it to engine's `implementation` list and its `dependsOn` loop; add a
-`PLATFORM_SOURCE_ROOTS` row; add the scheduler branch to
-`MCIdentityEnginePlugin.detectPlatform`; and ship its own `plugin.yml`,
-`config.yml`, `textures.yml`, and default `professions/`. See
-[`../skills/create-platform-implementation.md`](../skills/create-platform-implementation.md).
+The ordered steps for a new platform module are in
+[Create Platform Implementation](../skills/create-platform-implementation.md).
+Every step there exists because of a rule in this file.
