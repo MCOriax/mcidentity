@@ -7,7 +7,7 @@ description: Orientation for an agent opening this repository, what lives where,
 
 Read this before touching anything. It answers *where things are* and *how to
 build them*. It does not restate rules — those live in `.agents/rules/` and the
-specialized files linked from `.agents/INDEX.md`, and the shared set is served
+specialized files linked from `.agents/index/agents-index.md`, and the shared set is served
 by the `lxagents-agents-base` connector.
 
 **MCIdentity** is a Minecraft plugin: identity, professions, and stats, running
@@ -25,7 +25,7 @@ cosmetics are separate add-on repositories and must not be reintroduced here.
 | `platforms/engine/` | The universal entry point. 1 file plus a `plugin.yml`. Produces the only distributed jar. |
 | `platforms/` itself | A **container directory**, not a Gradle project. See the trap below. |
 | `wiki/` | Human documentation, indexed by `wiki/INDEX.md`. No frontmatter. |
-| `.agents/` | Local agent instructions, indexed by `.agents/INDEX.md`. Frontmatter required. |
+| `.agents/` | Local agent instructions, indexed by `.agents/index/agents-index.md`. Frontmatter required. |
 | `wiki/logs/4/6/1/` | The current version's changelog. Version stays at `4.6.1` without explicit approval. |
 
 Packages are `io.github.mcoriax.mcidentity.<module>`, with `api` the one
