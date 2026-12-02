@@ -92,7 +92,7 @@ belongs to a release, not to a pull request. D3's real intent, *claim no new
 version*, is honoured by making no version claim. The entry belongs to whatever
 release actually carries this work, and that decision is not this task's to
 make. The question D3 left open is now answered in
-[`.agents/logs/changelog-policy.md`](../../logs/changelog-policy.md), which sets
+`.agents/logs/changelog-policy.md`, which sets
 out when a release task records nothing and why silence in `wiki/logs/` is the
 correct result rather than a deferred chore.
 
@@ -301,7 +301,7 @@ Task 6 re-run at the user's request. The outcome is unchanged — still no
 changelog entry, still no version claimed — but the judgement behind it is now
 a written rule instead of one call made once.
 
-Added [`.agents/logs/changelog-policy.md`](../../logs/changelog-policy.md) and
+Added `.agents/logs/changelog-policy.md` and
 registered a new `## Logs` section in `.agents/INDEX.md`, in the same commit. The
 file answers the one question the shared changelog creator leaves open: what does
 a release task record when the work it is releasing has not shipped. It gives the

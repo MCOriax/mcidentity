@@ -37,7 +37,6 @@ would override the shared file by `name` and then silently go stale.
 |---|---|
 | [`prompts/folia-compatibility-check.md`](prompts/folia-compatibility-check.md) | Region-threading violation check template. |
 | [`prompts/profession-generator.md`](prompts/profession-generator.md) | Few-shot profession YAML generator. |
-| [`prompts/sonarqube-remediation.md`](prompts/sonarqube-remediation.md) | Verify a SonarCloud report, track it as GitHub issues, and fix it in order. |
 
 ## Architecture
 
@@ -89,7 +88,6 @@ Agent-facing knowledge. Distinct from the human `wiki/`, indexed by
 |---|---|
 | [`security/secret-management.md`](security/secret-management.md) | Tokens read from env/config only, never hardcoded. |
 | [`security/insecure-deserialization.md`](security/insecure-deserialization.md) | Safe handling of serialized `ItemStack`/inventory blobs. |
-| [`security/dependency-supply-chain.md`](security/dependency-supply-chain.md) | Dependency vulnerability scanning and shaded-jar integrity. |
 
 ## Performance
 
@@ -123,32 +121,12 @@ Agent-facing knowledge. Distinct from the human `wiki/`, indexed by
 | File | Purpose |
 |---|---|
 | [`docs/wiki-sync-rules.md`](docs/wiki-sync-rules.md) | Keep `wiki/` in sync with CLI/schema/API changes. |
-| [`docs/index-maintenance.md`](docs/index-maintenance.md) | Keep every index current with structural changes. |
-
-## Logs
-
-| File | Purpose |
-|---|---|
-| [`logs/changelog-policy.md`](logs/changelog-policy.md) | What a release task records in `wiki/logs/`, and why an unshipped release task records nothing. |
-
-## Personas
-
-| File | Purpose |
-|---|---|
-| [`personas/mc-plugin-architect.md`](personas/mc-plugin-architect.md) | Senior Minecraft Java developer persona. |
-| [`personas/database-specialist.md`](personas/database-specialist.md) | DBA persona for dialect-agnostic, validated queries. |
 
 ## Ethics
 
 | File | Purpose |
 |---|---|
 | [`ethics/safe-degradation.md`](ethics/safe-degradation.md) | Safe fallbacks on read failures; cold-boot protection. |
-
-## Compliance
-
-| File | Purpose |
-|---|---|
-| [`compliance/license-headers.md`](compliance/license-headers.md) | Retain SPDX license tags on source files. |
 
 ## Memory
 

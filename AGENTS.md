@@ -124,7 +124,6 @@ The human documentation tree is separate: [`wiki/information/`](wiki/information
 | Add a dependency or change the build | [`.agents/dependencies/gradle-multi-project-rules.md`](.agents/dependencies/gradle-multi-project-rules.md) and [`.agents/dependencies/java-25-toolchain.md`](.agents/dependencies/java-25-toolchain.md) |
 | Publish or export a jar | [`.agents/deploy/github-packages-publishing.md`](.agents/deploy/github-packages-publishing.md) and [`.agents/deploy/engine-jar-export.md`](.agents/deploy/engine-jar-export.md) |
 | Plan a feature bottom-up | [`.agents/planning/feature-implementation-steps.md`](.agents/planning/feature-implementation-steps.md) |
-| Act on a SonarCloud report | [`.agents/prompts/sonarqube-remediation.md`](.agents/prompts/sonarqube-remediation.md) |
 | Handle a token, a secret, or a serialized blob | [`.agents/security/secret-management.md`](.agents/security/secret-management.md) and [`.agents/security/insecure-deserialization.md`](.agents/security/insecure-deserialization.md) |
 
 ## Discovery Protocol
