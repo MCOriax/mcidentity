@@ -1,5 +1,5 @@
 ---
-name: feature-implementation-steps
+name: Feature Implementation Steps
 description: Bottom-up implementation template defining contracts before implementations for every new feature.
 ---
 

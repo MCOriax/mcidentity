@@ -1,5 +1,5 @@
 ---
-name: security-dependency-supply-chain
+name: Dependency Supply Chain
 description: Vulnerability scanning and integrity rules for Gradle dependencies and the shaded engine jar.
 ---
 

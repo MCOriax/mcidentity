@@ -1,5 +1,5 @@
 ---
-name: sql-injection-prevention
+name: SQL Injection Prevention
 description: Mandates for preventing SQL injection via PreparedStatement and the StatKeys allow-list.
 ---
 

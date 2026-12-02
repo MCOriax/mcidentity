@@ -1,5 +1,5 @@
 ---
-name: async-first-policy
+name: Async First Policy
 description: Strict policy that no database read or write ever blocks the main Bukkit/Folia thread.
 ---
 

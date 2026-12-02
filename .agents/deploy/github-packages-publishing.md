@@ -1,5 +1,5 @@
 ---
-name: github-packages-publishing
+name: GitHub Packages Publishing
 description: Procedure for publishing the api, common, and bukkit jars to the GitHub Maven registry.
 ---
 

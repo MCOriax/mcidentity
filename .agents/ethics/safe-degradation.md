@@ -1,5 +1,5 @@
 ---
-name: safe-degradation
+name: Safe Degradation
 description: Safety bounds ensuring failures never corrupt player state or crash the game thread.
 ---
 

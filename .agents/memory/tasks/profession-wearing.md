@@ -1,5 +1,5 @@
 ---
-name: profession-wearing
+name: Profession Wearing
 description: Task record for turning identities into wearable professions; one character per player keyed by the player UUID, released as 5.0.0.
 ---
 

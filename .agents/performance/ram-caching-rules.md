@@ -1,5 +1,5 @@
 ---
-name: ram-caching-rules
+name: RAM Caching Rules
 description: RAM-first update order, async writes, and passive EXP flush rules for in-memory state.
 ---
 

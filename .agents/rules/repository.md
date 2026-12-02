@@ -1,5 +1,5 @@
 ---
-name: repository-rules
+name: Repository Rules
 description: Rules specific to the MCIdentity plugin repository.
 ---
 

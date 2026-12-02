@@ -1,5 +1,5 @@
 ---
-name: memory-task-plugin-refactor
+name: Plugin Refactor
 description: Record of the command permission audit and the single-responsibility split of MCIdentity's largest classes, closed by a release.
 ---
 

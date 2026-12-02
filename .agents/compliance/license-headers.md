@@ -1,5 +1,5 @@
 ---
-name: license-headers
+name: License Headers
 description: Rules for retaining Apache-2.0 / SPDX license headers when editing or adding source files.
 ---
 

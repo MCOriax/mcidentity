@@ -1,5 +1,5 @@
 ---
-name: identity-data-model
+name: Identity Data Model
 description: One character per player keyed by the player UUID, the worn profession, per profession progress, and the RAM session cache.
 ---
 

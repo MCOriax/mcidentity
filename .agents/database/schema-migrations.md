@@ -1,5 +1,5 @@
 ---
-name: schema-migrations
+name: Schema Migrations
 description: Rules for idempotent auto-generated schema initialization kept synchronized across all backends.
 ---
 

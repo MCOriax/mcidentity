@@ -1,5 +1,5 @@
 ---
-name: sonarqube-remediation
+name: SonarQube Remediation
 description: Template for turning a SonarCloud issue report into verified GitHub issues, stacked branches, and behaviour-preserving fixes.
 ---
 

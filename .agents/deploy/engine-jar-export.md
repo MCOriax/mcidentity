@@ -1,5 +1,5 @@
 ---
-name: engine-jar-export
+name: Engine Jar Export
 description: Procedure for building and exporting the universal shaded engine jar to a local test server.
 ---
 

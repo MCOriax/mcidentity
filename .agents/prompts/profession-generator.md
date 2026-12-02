@@ -1,5 +1,5 @@
 ---
-name: profession-generator
+name: Profession Generator
 description: Few-shot prompt for generating balanced, themed custom profession YAML files.
 ---
 

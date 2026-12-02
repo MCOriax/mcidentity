@@ -1,5 +1,5 @@
 ---
-name: central-server-rest-specs
+name: Central Server REST Specs
 description: REST communication contract between game servers and the MCIdentity central server.
 ---
 

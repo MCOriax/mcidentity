@@ -1,5 +1,5 @@
 ---
-name: wiki-sync-rules
+name: Wiki Sync Rules
 description: Mandate to update the matching wiki/ page for any user-facing change in the same pull request.
 ---
 

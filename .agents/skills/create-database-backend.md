@@ -1,5 +1,5 @@
 ---
-name: create-database-backend
+name: Create Database Backend
 description: Skill for implementing a new storage backend behind the IMCIdentityDB persistence contract.
 ---
 

@@ -1,10 +1,11 @@
 ---
-name: agents-setup
-description: Record of the six-task agent setup — the Gradle project-structure doc, the agent orientation page, the repository rules refresh, and the memory state seed.
-status: done
+name: Agents Setup
+description: Record of the six-task agent setup, the Gradle project-structure doc, the agent orientation page, the repository rules refresh, and the memory state seed.
 ---
 
 # Task: Agents Setup
+
+Status: done
 
 ## Goal
 

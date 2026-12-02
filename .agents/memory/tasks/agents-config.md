@@ -1,5 +1,5 @@
 ---
-name: memory-task-agents-config
+name: Agents Config
 description: Record of the agents block (model and token, global by default) that resolves against MCAgents' own agents.model and agents.token.
 ---
 

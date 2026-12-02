@@ -1,5 +1,5 @@
 ---
-name: security-insecure-deserialization
+name: Insecure Deserialization
 description: Safe handling of serialized ItemStack/inventory blobs to prevent deserialization attacks.
 ---
 
