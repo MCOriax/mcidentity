@@ -53,9 +53,9 @@ Every file added to or removed from this scope gets its row here in the same com
 
 | File | Purpose |
 |---|---|
-| [`skills/create-database-backend.md`](../skills/create-database-backend.md) | Implement a new `IMCIdentityDB` storage backend. |
-| [`skills/add-exp-action.md`](../skills/add-exp-action.md) | Add a new profession EXP action key. |
-| [`skills/create-platform-implementation.md`](../skills/create-platform-implementation.md) | Add a new platform module and bundle it into engine. |
+| [`../skills/storage/create-database-backend.md`](../skills/storage/create-database-backend.md) | Implement a new `IMCIdentityDB` storage backend. |
+| [`../skills/professions/add-exp-action.md`](../skills/professions/add-exp-action.md) | Add a new profession EXP action key. |
+| [`../skills/platforms/create-platform-implementation.md`](../skills/platforms/create-platform-implementation.md) | Add a new platform module and bundle it into engine. |
 
 ## API
 

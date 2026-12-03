@@ -23,7 +23,7 @@ the profession audit log.
 3. **Grant EXP.** Go through `bukkit/util/ExperienceManager` rather than
    computing curves inline. Passive gains go through `PassiveExpService`.
 4. **Folia safety.** Run the listener through
-   [Folia Compatibility Check](../prompts/folia-compatibility-check.md).
+   [Folia Compatibility Check](../../prompts/folia-compatibility-check.md).
 5. **Defaults.** Add the key to the default profession files that should reward
    it, in all three platform modules.
 6. **Docs.** Update `wiki/guides/custom-exp.md`.

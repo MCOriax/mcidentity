@@ -13,11 +13,11 @@ description: Steps for implementing a new storage backend behind the IMCIdentity
    the shared JDBC logic.
 2. **Register it.** Handle the new `database.type` value in
    `MCIdentityManager.createDatabase`.
-3. **Async only.** See [Async-First Policy](../performance/async-first-policy.md).
+3. **Async only.** See [Async-First Policy](../../performance/async-first-policy.md).
 4. **Validate inputs.** See
-   [SQL Injection Prevention](../database/sql-injection-prevention.md).
-5. **Schema.** See [Schema Migrations](../database/schema-migrations.md).
-6. **Safe degradation.** See [Safe Degradation](../ethics/safe-degradation.md).
+   [SQL Injection Prevention](../../database/sql-injection-prevention.md).
+5. **Schema.** See [Schema Migrations](../../database/schema-migrations.md).
+6. **Safe degradation.** See [Safe Degradation](../../ethics/safe-degradation.md).
 7. **Test.** Add coverage under `common/src/test/java` mirroring the existing
    backends (a real SQLite file, mocked drivers for MySQL, PostgreSQL and
    MongoDB), and extend `DatabaseFactoryTest`.
