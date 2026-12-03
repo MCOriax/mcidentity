@@ -139,5 +139,5 @@ trees as `inputs.files(...)` on the `test` task for exactly this reason.
 ## Adding a module
 
 The ordered steps for a new platform module are in
-[Create Platform Implementation](../skills/create-platform-implementation.md).
+[Create Platform Implementation](../skills/platforms/create-platform-implementation.md).
 Every step there exists because of a rule in this file.

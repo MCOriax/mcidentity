@@ -6,7 +6,7 @@ description: Ordered steps for adding a new target platform module next to Spigo
 # Create Platform Implementation
 
 Add a new platform module under `platforms/`. The reasons behind each step are
-in [Gradle Multi-Project Rules](../dependencies/gradle-multi-project-rules.md).
+in [Gradle Multi-Project Rules](../../dependencies/gradle-multi-project-rules.md).
 
 ## Steps
 
@@ -19,7 +19,7 @@ in [Gradle Multi-Project Rules](../dependencies/gradle-multi-project-rules.md).
    `io.github.mcoriax.mcidentity.<name>` and override `createScheduler()`.
 4. **Scheduler.** Implement `PlatformScheduler` for the platform's threading
    model. For region-threaded platforms follow
-   [Folia Threading Model](../knowledge/folia-threading-model.md).
+   [Folia Threading Model](../../knowledge/folia-threading-model.md).
 5. **Resources.** Ship the module's own `plugin.yml`, `config.yml`,
    `textures.yml` and the 21 default `professions/` files.
 6. **Bundle in engine.** Add the module to engine's `implementation` list and
