@@ -1,0 +1,44 @@
+---
+name: Storage Abstraction
+description: The rule that IMCIdentityDB is the single persistence facade, where the backend is chosen, and how the provider layers the session cache on top.
+tags:
+  - agents/domain
+  - area/storage
+related:
+  - "[[create-database-backend]]"
+  - "[[ram-caching-rules]]"
+source-paths:
+  - api/src/main/java/io/github/mcoriax/mcidentity/api/db/
+  - common/src/main/java/io/github/mcoriax/mcidentity/common/DatabaseFactory.java
+  - common/src/main/java/io/github/mcoriax/mcidentity/common/db/
+updated: 2026-12-04
+---
+
+# Storage Abstraction
+
+`IMCIdentityDB` is the single persistence facade; game code never knows the storage type.
+
+## Structure
+
+| Path | Role |
+|---|---|
+| `api/.../api/db/IMCIdentityDB.java` | The persistence contract. |
+| `common/.../common/DatabaseFactory.java` | Maps a `database.type` value to a backend. |
+| `common/.../common/db/` | `SQLiteDB`, `MySQLDB`, `PostgreSQLDB`, `MongoDB`, the shared `AbstractSqlDB` and its single-purpose helpers. |
+| `common/.../common/central/` | `MCIdentityCentralServer`, the backend for the central REST server. See [[central-server-rest-specs]]. |
+
+## Rules and Invariants
+
+- Game code must never depend on a concrete backend: SQLite, MySQL, PostgreSQL,
+  MongoDB or the central server. ^facade-rule
+- Backend selection happens once, in `DatabaseFactory.create`, driven by the
+  `database.type` config value (`sqlite`, `mysql`/`mariadb`, `postgresql`/`postgres`,
+  `mongodb`/`mongo`, `central`/`central_server`).
+- `MCIdentityManager.createDatabase` is `@Deprecated` and only delegates to
+  `DatabaseFactory.create`; do not add new callers.
+- Share SQL logic through `AbstractSqlDB` and its helpers; keep dialect specifics inside
+  the concrete backend.
+- `MCIdentityProvider` layers the RAM session cache on top of the facade. Callers use
+  the provider, not a concrete backend.
+- New backends implement the full contract; follow [[create-database-backend]]. Do not
+  add backend-specific methods to game-facing code.
