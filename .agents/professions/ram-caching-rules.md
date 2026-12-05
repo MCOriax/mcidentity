@@ -1,0 +1,40 @@
+---
+name: RAM Caching Rules
+description: The RAM-first update order for the online player's session, asynchronous writes, failure reconciliation, and the passive EXP bulk flush.
+tags:
+  - agents/domain
+  - area/professions
+related:
+  - "[[identity-data-model]]"
+  - "[[async-first-policy]]"
+source-paths:
+  - common/src/main/java/io/github/mcoriax/mcidentity/common/SessionCache.java
+  - common/src/main/java/io/github/mcoriax/mcidentity/common/MCIdentityProvider.java
+  - bukkit/src/main/java/io/github/mcoriax/mcidentity/bukkit/util/PassiveExpService.java
+updated: 2026-12-04
+---
+
+# RAM Caching Rules
+
+In-memory session state is updated first and persisted asynchronously.
+
+## Update Order
+
+1. **RAM first.** Update the online player's `ActiveProfessionSession` (held by
+   `SessionCache`) for instant player feedback.
+2. **Async write.** Persist the change asynchronously; see [[async-first-policy]].
+3. **Reconcile on failure.** If the write fails, keep the last known-good RAM state;
+   see [[safe-degradation]].
+
+## Passive EXP
+
+- Passive base-profession EXP accrues in memory keyed by player UUID.
+  `bukkit/util/PassiveExpService` flushes it in bulk on a fixed async interval
+  (`FLUSH_PERIOD_MILLIS`), not per tick.
+- On shutdown `PassiveExpService` flushes everything still buffered and waits up to
+  10 seconds, logging a warning if the flush does not finish.
+
+## Cache Discipline
+
+- Reads prefer the cache; cold reads query the backend asynchronously and populate
+  the cache.

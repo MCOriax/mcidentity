@@ -1,45 +1,100 @@
 ---
 name: Agent Entry File
-description: Summary of the MCIdentity repository for agents, with links to the detailed files under .agents/.
+description: Entry point for AI agents working in the MCIdentity repository. Summarizes the repository and links to detailed docs, skills, current state, and history.
+tags:
+  - agents/entry
+updated: 2026-12-04
 ---
 
-# MCIdentity
+# Agent Entry File
 
-MCIdentity is a Minecraft profession manager for SpigotMC, PaperMC and Folia,
-shipped as one universal jar. Each player has one character keyed by their UUID,
-wears one profession at a time, and keeps per-profession level, EXP and stats.
-Skills, runes and cosmetics are separate add-on repositories.
+> [!info] Audience
+> This file and everything under `.agents/` are written for AI agents working in this repository. Human-facing documentation lives in `README.md` and `wiki/`.
 
-## Modules
+MCIdentity is a Minecraft profession manager for SpigotMC, PaperMC and Folia, shipped as one universal jar. Each player has one character keyed by their UUID, wears one profession at a time, and keeps per-profession level, EXP and stats. Skills, runes and cosmetics are separate add-on repositories that build on the published `api`, `common` and `bukkit` modules.
 
-| Module | Role |
-|---|---|
-| `api` | Pure Java contracts and models. Published. |
-| `common` | Storage backends, the central server client, `MCIdentityManager` and `MCIdentityProvider`. Published. |
-| `bukkit` | Shared platform core: lifecycle, commands, listeners, events, schedulers. Published. |
-| `tools` | MCAgents tool definitions. Bundled, not published. |
-| `platforms:spigotmc`, `papermc`, `foliamc` | Per-platform entry points and resources. Bundled into engine. |
-| `platforms:engine` | The universal entry point and the only distributed jar. |
+## Tech Stack
 
-## Key boundaries
+- Java 25 toolchain, Gradle 9.5.0 with the committed wrapper (`gradle/wrapper/gradle-wrapper.properties`, `settings.gradle`)
+- Shared build logic from the `io.github.mcengine.build-logic` plugin (`build.gradle`); Shadow builds the engine jar
+- Storage: SQLite (default), MySQL, PostgreSQL, MongoDB and a central REST server
+- Version 5.0.1 in `project-version` of `gradle.properties`, group `io.github.mcoriax`
 
-* `api` and `common` never import a platform type.
-* All persistence goes through `IMCIdentityDB`; nothing blocks the game thread.
-* World and player work runs through `PlatformScheduler`, so Folia stays safe.
-* Never change `project-version` in `gradle.properties` without the owner's approval.
+## Repository Map
 
-Branching, commits, pull requests and the plan workflow follow the owner's shared
-conventions and are not restated in this repository.
+| Path | Purpose |
+|------|---------|
+| `api/` | Pure Java contracts and models. Published. |
+| `common/` | Storage backends, central server client, `SessionCache`, `MCIdentityManager`, `MCIdentityProvider`. Published. |
+| `bukkit/` | Shared platform core: lifecycle, commands, listeners, events, schedulers. Published. |
+| `tools/` | MCAgents tool definitions. Bundled, not published. |
+| `platforms/spigotmc/`, `platforms/papermc/`, `platforms/foliamc/` | Per-platform entry points and resources. Bundled into engine. |
+| `platforms/engine/` | Universal entry point and the only distributed jar. |
+| `.github/workflows/` | `publish.yml` and `release.yml`. |
+| `wiki/` | Human documentation. |
 
-## Where to read next
+## Key Boundaries
 
-| Need | File |
-|---|---|
-| Every agent file, by topic | [`.agents/index/root-index.md`](.agents/index/root-index.md) |
-| Layout, commands, tests, entry points | [`.agents/wiki/context/repository-map.md`](.agents/wiki/context/repository-map.md) |
-| Rules for any change | [`.agents/rules/repository.md`](.agents/rules/repository.md) |
-| Build wiring and shading | [`.agents/dependencies/gradle-multi-project-rules.md`](.agents/dependencies/gradle-multi-project-rules.md) |
-| Characters, professions and the session cache | [`.agents/knowledge/identity-data-model.md`](.agents/knowledge/identity-data-model.md) |
-| Storage backends and queries | [`.agents/architecture/storage-abstraction.md`](.agents/architecture/storage-abstraction.md) |
-| Threading on Folia | [`.agents/knowledge/folia-threading-model.md`](.agents/knowledge/folia-threading-model.md) |
-| Prior work and decisions | [`.agents/index/memory-index.md`](.agents/index/memory-index.md) |
+- `api` and `common` never import a platform type. See [Module Isolation](.agents/architecture/module-isolation.md).
+- All persistence goes through `IMCIdentityDB`. See [Storage Abstraction](.agents/storage/storage-abstraction.md).
+- Nothing blocks the game thread; world and player work runs through `PlatformScheduler`. See [Async First Policy](.agents/threading/async-first-policy.md) and [Folia Threading Model](.agents/threading/folia-threading-model.md).
+- Never change `project-version` in `gradle.properties` without the owner's approval. See [Repository Rules](.agents/architecture/repository-rules.md).
+
+## External Integrations
+
+- MCIdentity central server: REST contract in [Central Server REST Specs](.agents/central/central-server-rest-specs.md).
+- MCAgents: `tools/` exposes tool definitions; see [Repository Map](.agents/architecture/repository-map.md).
+- Add-on plugins (skills, runes, cosmetics) read `IdentityProvider#getActiveProfession(UUID)` from the published modules; see [Identity Data Model](.agents/professions/identity-data-model.md).
+
+## Documentation
+
+### Architecture
+
+- [Repository Map](.agents/architecture/repository-map.md): layout, commands, tests, entry points
+- [Repository Rules](.agents/architecture/repository-rules.md): standing rules for any change
+- [Module Isolation](.agents/architecture/module-isolation.md): pure Java layers and the boundary test
+- [Safe Degradation](.agents/architecture/safe-degradation.md): failure handling for storage and central server
+
+### Build and CI
+
+- [Gradle Multi-Project Rules](.agents/build/gradle-multi-project-rules.md): module scoping, shading, publishing gate
+- [Java 25 Toolchain](.agents/build/java-25-toolchain.md): toolchain provisioning and language level
+- [Engine Jar Export](.agents/build/engine-jar-export.md): building and copying the universal jar
+- [CI Pipeline](.agents/ci/ci-pipeline.md): the Publish and Release workflows
+
+### Data, Threading, Security
+
+- [Identity Data Model](.agents/professions/identity-data-model.md): characters, professions, stats
+- [RAM Caching Rules](.agents/professions/ram-caching-rules.md): session cache update order
+- [Storage Abstraction](.agents/storage/storage-abstraction.md): the persistence facade
+- [Schema Migrations](.agents/storage/schema-migrations.md): table creation on boot
+- [SQL Injection Prevention](.agents/storage/sql-injection-prevention.md): bound values and stat allow-list
+- [Central Server REST Specs](.agents/central/central-server-rest-specs.md): the REST contract
+- [Async First Policy](.agents/threading/async-first-policy.md): no blocking calls on the main thread
+- [Folia Threading Model](.agents/threading/folia-threading-model.md): scheduler abstraction
+- [Secret Management](.agents/security/secret-management.md): where secrets are read
+- [Wiki Sync Rules](.agents/wiki/wiki-sync-rules.md): which `wiki/` page a change updates
+
+## Skills
+
+- [Feature Implementation Steps](.agents/skills/features/feature-implementation-steps.md): any feature that crosses modules
+- [Create Platform Implementation](.agents/skills/platforms/create-platform-implementation.md): add a target platform module
+- [Add EXP Action](.agents/skills/professions/add-exp-action.md): add a rewardable EXP action key
+- [Create Custom Profession](.agents/skills/professions/create-custom-profession.md): write a profession YAML file
+- [Create Database Backend](.agents/skills/storage/create-database-backend.md): add a storage backend
+- [Folia Compatibility Check](.agents/skills/threading/folia-compatibility-check.md): audit a listener or task
+- [Publish a Release](.agents/skills/release/publish-release.md): ship an approved version
+- [Maintain Agent Docs](.agents/skills/agent-docs/maintain-agent-docs.md): keep these docs current
+
+## State and History
+
+- [Project Status](.agents/state/project-status.md): current state of the repository
+- [Open Work](.agents/state/open-work.md): in-progress and planned work
+- [Known Issues](.agents/state/known-issues.md): known bugs and limitations
+- [History Index](.agents/history/history-index.md): chronological record of changes
+- [Decisions Index](.agents/decisions/decisions-index.md): significant technical decisions
+
+## Working Rules
+
+- Before starting a task, read Project Status and Open Work.
+- After changing the repository, update the affected `.agents/` files and add a history entry, as described in [Maintain Agent Docs](.agents/skills/agent-docs/maintain-agent-docs.md).

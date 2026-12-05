@@ -1,27 +1,36 @@
 ---
 name: Secret Management
-description: Rule that secrets are read only from environment or config, never hardcoded.
+description: Where MCIdentity reads its secrets (publishing credentials and the central server token) and the rules for never hardcoding or logging them.
+tags:
+  - agents/domain
+  - area/security
+related:
+  - "[[publish-release]]"
+  - "[[central-server-rest-specs]]"
+source-paths:
+  - settings.gradle
+  - platforms/spigotmc/src/main/resources/config.yml
+  - platforms/papermc/src/main/resources/config.yml
+  - platforms/foliamc/src/main/resources/config.yml
+updated: 2026-12-04
 ---
 
-# Security: Secret Management
+# Secret Management
 
-## Rule
-
-* Secrets — GitHub Packages tokens and `central_server.token` — are read ONLY
-  from environment variables or configuration files. Never hardcode them in
-  source, tests, or logic.
+Secrets are read only from environment variables or `config.yml`, never from source.
 
 ## Sources
 
-* Publishing credentials: `GITHUB_ACTOR` and `GITHUB_TOKEN` from the environment
-  (CI or local env), never committed.
-* Central server token: the REST API auth token for `database.type: central` is
-  read from `config.yml` at runtime (the `central_server.token` key, resolvable
-  from the `SERVER_API_TOKEN` environment-variable placeholder).
+| Secret | Where it is read |
+|---|---|
+| `GITHUB_ACTOR`, `GITHUB_TOKEN` | Environment; used by `settings.gradle` to resolve the convention plugin from GitHub Packages and by publishing. |
+| `central_server.token` | `config.yml` at runtime, for `database.type: central`. It must match the central server's `SERVER_API_TOKEN` value. |
+| `agents.token` | `config.yml`; `global` resolves the key from MCAgents at runtime. |
 
-## Practices
+## Rules and Invariants
 
-* Never log secret values. Redact tokens in error messages and debug output.
-* Never commit real tokens, even in fixtures — use standardized placeholders
-  such as `your_server_api_key` in docs and examples.
-* Fail with a clear, non-leaking message when a required secret is missing.
+- Never hardcode a token in source, tests, fixtures or docs. Shipped `config.yml`
+  files keep `central_server.token` empty and `agents.token` as `global`.
+- Never log secret values. `AbstractMCIdentityPlugin` logs the agents model on enable,
+  never the key.
+- Fail with a clear, non-leaking message when a required secret is missing.

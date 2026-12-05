@@ -37,3 +37,9 @@ out/
 # --- [ OS / Miscellaneous ] ---
 .DS_Store
 Thumbs.db
+
+# --- [ Agent plans (local only) ] ---
+.agents/plans/
+
+# agent docs folder named build
+!.agents/build/
