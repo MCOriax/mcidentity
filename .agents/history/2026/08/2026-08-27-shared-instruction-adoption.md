@@ -1,9 +1,13 @@
 ---
-name: Shared Instruction Adoption
+name: 2026-08-27 Shared Instruction Adoption
 description: Record of the duplicate-instruction audit against the lxagents-agents-base connector and what it removed.
+tags:
+  - agents/history
+  - area/agent-docs
+date: 2026-08-27
 ---
 
-# Task: Shared Instruction Adoption
+# 2026-08-27 Shared Instruction Adoption
 
 Status: done
 

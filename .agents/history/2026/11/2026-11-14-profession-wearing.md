@@ -1,9 +1,13 @@
 ---
-name: Profession Wearing
+name: 2026-11-14 Profession Wearing
 description: Task record for turning identities into wearable professions; one character per player keyed by the player UUID, released as 5.0.0.
+tags:
+  - agents/history
+  - area/professions
+date: 2026-11-14
 ---
 
-# Profession wearing
+# 2026-11-14 Profession Wearing
 
 **Status:** done
 

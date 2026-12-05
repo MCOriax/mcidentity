@@ -1,9 +1,13 @@
 ---
-name: Plugin Refactor
+name: 2026-10-28 Plugin Refactor
 description: Record of the command permission audit and the single-responsibility split of MCIdentity's largest classes, closed by a release.
+tags:
+  - agents/history
+  - area/bukkit
+date: 2026-10-28
 ---
 
-# Task — Plugin Refactor
+# 2026-10-28 Plugin Refactor
 
 *Opened on project version 4.10.0.*
 

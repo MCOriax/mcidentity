@@ -1,9 +1,13 @@
 ---
-name: Phase 2 Findings
+name: 2026-10-11 Phase 2 Findings
 description: Phase 2 size and duplication measurements across the MCOriax repos, and what was consolidated into the core.
+tags:
+  - agents/history
+  - area/architecture
+date: 2026-10-11
 ---
 
-# Phase 2 findings: size and duplication
+# 2026-10-11 Phase 2 Findings
 
 Measured with jscpd (exact token-level clones, Java and JS only, tests, docs and generated files excluded) on the latest main of every repo.
 
@@ -58,7 +62,7 @@ server-expressjs PR 44: one table template instead of two copies of the schema (
 
 The owner chose to keep shared plugin code in this core repository rather than a new one,
 published to GitHub Packages by the publish workflow (see
-[`../decisions/release-workflow.md`](../decisions/release-workflow.md)).
+[[0001-publish-and-tag-from-release-branch]]).
 
 | Repo | PRs merged | What |
 |---|---|---|

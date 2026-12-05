@@ -1,9 +1,13 @@
 ---
-name: Soft Dependency on MCMultiverse and MCRealm
+name: 2026-11-14 Soft Dependency on MCMultiverse and MCRealm
 description: Task record for listing MCMultiverse and MCRealm under softdepend in every MCIdentity plugin.yml, so they enable first when installed; closes with release 5.0.1.
+tags:
+  - agents/history
+  - area/platforms
+date: 2026-11-14
 ---
 
-# Soft depend on MCMultiverse and MCRealm
+# 2026-11-14 Soft Dependency on MCMultiverse and MCRealm
 
 **Status:** done, merged through release 5.0.1
 

@@ -1,9 +1,13 @@
 ---
-name: Agents Setup
+name: 2026-09-28 Agents Setup
 description: Record of the six-task agent setup, the Gradle project-structure doc, the agent orientation page, the repository rules refresh, and the memory state seed.
+tags:
+  - agents/history
+  - area/agent-docs
+date: 2026-09-28
 ---
 
-# Task: Agents Setup
+# 2026-09-28 Agents Setup
 
 Status: done
 
@@ -232,18 +236,6 @@ recorded.**
   4.6.1 release claims "two assertion-free tests" and a SonarCloud sweep with
   nothing in the tree that would have caught a regression.
 * `origin/master` is four commits behind `master`; this stack is local only.
-* The `403 Key limit exceeded` failure recorded in the original investigation is
-  **explained**, and the explanation is not a bug. This repository's session is
-  routed through OpenRouter — `ANTHROPIC_BASE_URL` points at `openrouter.ai/api`
-  — and the error is that key's account-level total spend limit, reported as
-  `authentication_failed` with HTTP 403. It reproduces on demand, and it was
-  reproduced deliberately rather than assumed still true.
-* The reason it looked like a session-wide failure is worth keeping. The main
-  loop kept working throughout while every subagent launch failed instantly,
-  because the subagent route requests a *different* model than the session
-  runs. So the failure looked total but was scoped to one route, and inline
-  work was never actually at risk. Retrying agents before the key's limit
-  changes would have failed identically every time.
 
 **A conflict worth naming.** The shared set registers memory in
 `.agents/index/memory-index.md`, which does not exist here. D2 puts the
