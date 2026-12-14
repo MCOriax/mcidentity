@@ -43,7 +43,7 @@ file that owns its detail. Layout and commands are in [[repository-map]].
 - **Async and Folia.** Never block the game thread, and route world or player work
   through `PlatformScheduler`. See [[async-first-policy]] and [[folia-threading-model]].
 - **Bottom-up changes.** Define contracts in `api` before implementing them. See
-  [[feature-implementation-steps]].
+  [Feature Implementation Steps](../skills/feature-implementation-steps/SKILL.md).
 - **Docs.** A user-facing change updates its `wiki/` page in the same pull request.
   See [[wiki-sync-rules]].
 
@@ -64,7 +64,7 @@ Never change any of these without explicit approval from the owner.
 | Plugin manifest version | `platforms/*/src/main/resources/plugin.yml`, interpolated from `project-version` |
 | Gradle wrapper and plugin versions | `gradle/`, `build.gradle`, `settings.gradle` |
 | Log directories | `wiki/logs/{Major}/{Minor}/{Patch}/` |
-| Git tags `v{Major}.{Minor}.{Patch}` | Created by `.github/workflows/publish.yml`. See [[publish-release]]. |
+| Git tags `v{Major}.{Minor}.{Patch}` | Created by `.github/workflows/publish.yml`. See [Publish a Release](../skills/publish-release/SKILL.md). |
 
 ^version-carriers
 

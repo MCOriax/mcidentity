@@ -5,7 +5,7 @@ tags:
   - agents/domain
   - area/security
 related:
-  - "[[publish-release]]"
+  - "[Publish a Release](../skills/publish-release/SKILL.md)"
   - "[[central-server-rest-specs]]"
 source-paths:
   - settings.gradle

@@ -1,13 +1,10 @@
 ---
-name: Add EXP Action
+name: add-exp-action
 description: Steps for adding a new profession EXP action key that profession YAML files can reward. Use when a new gameplay event should grant profession EXP.
-tags:
-  - agents/skill
-  - area/professions
-related:
-  - "[[create-custom-profession]]"
-  - "[[folia-compatibility-check]]"
-updated: 2026-12-04
+metadata:
+  tags: agents/skill area/professions
+  related: "create-custom-profession folia-compatibility-check"
+  updated: "2026-12-14"
 ---
 
 # Add EXP Action
@@ -34,7 +31,7 @@ Outcome: a new lowercase EXP action key (such as `break_ore`) that profession YA
    `bukkit/listeners/` (for example `GatheringExpListener`). One responsibility per class.
 3. **Grant EXP.** Go through `bukkit/util/ExperienceManager` rather than computing
    curves inline. Passive gains go through `PassiveExpService`.
-4. **Folia safety.** Review the listener with [[folia-compatibility-check]].
+4. **Folia safety.** Review the listener with [Folia Compatibility Check](../folia-compatibility-check/SKILL.md).
 5. **Defaults.** Add the key to the default profession files that should reward it, in
    all three platform modules (`platforms/*/src/main/resources/professions/`).
 6. **Docs.** Update `wiki/guides/custom-exp.md`.

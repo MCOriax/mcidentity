@@ -1,13 +1,10 @@
 ---
-name: Folia Compatibility Check
+name: folia-compatibility-check
 description: A review checklist for auditing a new listener or scheduled task for Folia region-threading violations. Use before merging any listener or task that touches world, entity, inventory or storage state.
-tags:
-  - agents/skill
-  - area/threading
-related:
-  - "[[folia-threading-model]]"
-  - "[[async-first-policy]]"
-updated: 2026-12-04
+metadata:
+  tags: agents/skill area/threading
+  related: "folia-threading-model async-first-policy"
+  updated: "2026-12-14"
 ---
 
 # Folia Compatibility Check

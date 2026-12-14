@@ -1,14 +1,10 @@
 ---
-name: Maintain Agent Docs
+name: maintain-agent-docs
 description: How the agent docs of the MCIdentity repository are organized and how to keep them current after every task. Use at the end of any task that changes the repository.
-tags:
-  - agents/skill
-  - area/agent-docs
-related:
-  - "[[decisions-index]]"
-  - "[[history-index]]"
-  - "[[project-status]]"
-updated: 2026-12-04
+metadata:
+  tags: agents/skill area/agent-docs
+  related: "decisions-index history-index project-status"
+  updated: "2026-12-14"
 ---
 
 # Maintain Agent Docs
@@ -39,7 +35,7 @@ Keep `AGENTS.md` and `.agents/**` accurate whenever the repository changes.
 | `.agents/threading/` | Folia threading and async policy. |
 | `.agents/security/` | Secret handling. |
 | `.agents/wiki/` | Which `wiki/` pages a change must update. |
-| `.agents/skills/{folder}/` | Procedures, one per file. |
+| `.agents/skills/{skill-name}/SKILL.md` | Procedures, one folder per skill. |
 | `.agents/state/` | `project-status.md`, `open-work.md`, `known-issues.md`. |
 | `.agents/history/{YYYY}/{MM}/` | Append-only change records. |
 | `.agents/decisions/` | `{NNNN}-{slug}.md` plus `decisions-index.md`. |

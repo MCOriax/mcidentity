@@ -6,7 +6,7 @@ tags:
   - area/threading
 related:
   - "[[async-first-policy]]"
-  - "[[folia-compatibility-check]]"
+  - "[Folia Compatibility Check](../skills/folia-compatibility-check/SKILL.md)"
 source-paths:
   - bukkit/src/main/java/io/github/mcoriax/mcidentity/bukkit/scheduler/
   - platforms/foliamc/src/main/java/io/github/mcoriax/mcidentity/foliamc/scheduler/
@@ -41,4 +41,4 @@ Folia replaces the single main thread with region threads; MCIdentity hides this
 - Any listener or task that mutates world state or inventories must hop back onto the
   `PlatformScheduler` rather than assume a single main thread.
 - Database reads and writes stay off the scheduler entirely; see [[async-first-policy]].
-- Review new listeners and tasks with [[folia-compatibility-check]].
+- Review new listeners and tasks with [Folia Compatibility Check](../skills/folia-compatibility-check/SKILL.md).

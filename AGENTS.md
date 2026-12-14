@@ -77,14 +77,14 @@ MCIdentity is a Minecraft profession manager for SpigotMC, PaperMC and Folia, sh
 
 ## Skills
 
-- [Feature Implementation Steps](.agents/skills/features/feature-implementation-steps.md): any feature that crosses modules
-- [Create Platform Implementation](.agents/skills/platforms/create-platform-implementation.md): add a target platform module
-- [Add EXP Action](.agents/skills/professions/add-exp-action.md): add a rewardable EXP action key
-- [Create Custom Profession](.agents/skills/professions/create-custom-profession.md): write a profession YAML file
-- [Create Database Backend](.agents/skills/storage/create-database-backend.md): add a storage backend
-- [Folia Compatibility Check](.agents/skills/threading/folia-compatibility-check.md): audit a listener or task
-- [Publish a Release](.agents/skills/release/publish-release.md): ship an approved version
-- [Maintain Agent Docs](.agents/skills/agent-docs/maintain-agent-docs.md): keep these docs current
+- [Feature Implementation Steps](.agents/skills/feature-implementation-steps/SKILL.md): any feature that crosses modules
+- [Create Platform Implementation](.agents/skills/create-platform-implementation/SKILL.md): add a target platform module
+- [Add EXP Action](.agents/skills/add-exp-action/SKILL.md): add a rewardable EXP action key
+- [Create Custom Profession](.agents/skills/create-custom-profession/SKILL.md): write a profession YAML file
+- [Create Database Backend](.agents/skills/create-database-backend/SKILL.md): add a storage backend
+- [Folia Compatibility Check](.agents/skills/folia-compatibility-check/SKILL.md): audit a listener or task
+- [Publish a Release](.agents/skills/publish-release/SKILL.md): ship an approved version
+- [Maintain Agent Docs](.agents/skills/maintain-agent-docs/SKILL.md): keep these docs current
 
 ## State and History
 
@@ -97,4 +97,4 @@ MCIdentity is a Minecraft profession manager for SpigotMC, PaperMC and Folia, sh
 ## Working Rules
 
 - Before starting a task, read Project Status and Open Work.
-- After changing the repository, update the affected `.agents/` files and add a history entry, as described in [Maintain Agent Docs](.agents/skills/agent-docs/maintain-agent-docs.md).
+- After changing the repository, update the affected `.agents/` files and add a history entry, as described in [Maintain Agent Docs](.agents/skills/maintain-agent-docs/SKILL.md).

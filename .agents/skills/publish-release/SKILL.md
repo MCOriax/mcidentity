@@ -1,15 +1,10 @@
 ---
-name: Publish a Release
+name: publish-release
 description: Publish the api, common and bukkit jars to GitHub Packages and tag v{version} by merging a release/{version} pull request. Use when an approved version is ready to ship.
-tags:
-  - agents/skill
-  - area/release
-related:
-  - "[[ci-pipeline]]"
-  - "[[secret-management]]"
-  - "[[engine-jar-export]]"
-  - "[[0001-publish-and-tag-from-release-branch]]"
-updated: 2026-12-04
+metadata:
+  tags: agents/skill area/release
+  related: "ci-pipeline secret-management engine-jar-export 0001-publish-and-tag-from-release-branch"
+  updated: "2026-12-14"
 ---
 
 # Publish a Release
