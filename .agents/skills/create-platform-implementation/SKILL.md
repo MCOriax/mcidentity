@@ -1,13 +1,10 @@
 ---
-name: Create Platform Implementation
+name: create-platform-implementation
 description: Ordered steps for adding a new target platform module next to SpigotMC, PaperMC and Folia and bundling it into the engine jar. Use when MCIdentity must support another server platform.
-tags:
-  - agents/skill
-  - area/platforms
-related:
-  - "[[gradle-multi-project-rules]]"
-  - "[[folia-threading-model]]"
-updated: 2026-12-04
+metadata:
+  tags: agents/skill area/platforms
+  related: "gradle-multi-project-rules folia-threading-model"
+  updated: "2026-12-14"
 ---
 
 # Create Platform Implementation

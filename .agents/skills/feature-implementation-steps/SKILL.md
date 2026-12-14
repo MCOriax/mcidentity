@@ -1,13 +1,10 @@
 ---
-name: Feature Implementation Steps
+name: feature-implementation-steps
 description: The bottom-up order in which a new MCIdentity feature moves through api, common, bukkit, tools and the platform modules. Use when starting any feature that crosses modules.
-tags:
-  - agents/skill
-  - area/features
-related:
-  - "[[module-isolation]]"
-  - "[[wiki-sync-rules]]"
-updated: 2026-12-04
+metadata:
+  tags: agents/skill area/features
+  related: "module-isolation wiki-sync-rules"
+  updated: "2026-12-14"
 ---
 
 # Feature Implementation Steps

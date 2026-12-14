@@ -1,14 +1,10 @@
 ---
-name: Create Database Backend
+name: create-database-backend
 description: Steps for implementing a new storage backend behind the IMCIdentityDB contract and registering it in DatabaseFactory. Use when MCIdentity must persist to a new database or remote service.
-tags:
-  - agents/skill
-  - area/storage
-related:
-  - "[[storage-abstraction]]"
-  - "[[sql-injection-prevention]]"
-  - "[[schema-migrations]]"
-updated: 2026-12-04
+metadata:
+  tags: agents/skill area/storage
+  related: "storage-abstraction sql-injection-prevention schema-migrations"
+  updated: "2026-12-14"
 ---
 
 # Create Database Backend

@@ -1,13 +1,10 @@
 ---
-name: Create Custom Profession
+name: create-custom-profession
 description: How to write a balanced custom profession YAML file in the format ProfessionConfigLoader reads. Use when adding a default profession or drafting one for a server.
-tags:
-  - agents/skill
-  - area/professions
-related:
-  - "[[add-exp-action]]"
-  - "[[identity-data-model]]"
-updated: 2026-12-04
+metadata:
+  tags: agents/skill area/professions
+  related: "add-exp-action identity-data-model"
+  updated: "2026-12-14"
 ---
 
 # Create Custom Profession
@@ -34,7 +31,7 @@ Outcome: a valid profession YAML file that `bukkit/ProfessionConfigLoader` loads
    `wisdom`, `luck`, `agility`, `resilience`. Keep the total comparable to the default
    professions, with no single stat dominating.
 3. Add EXP actions as the remaining top-level keys. Each must be a constant in
-   `bukkit/util/ExpAction`; a missing one needs [[add-exp-action]] first. A value is a
+   `bukkit/util/ExpAction`; a missing one needs [Add EXP Action](../add-exp-action/SKILL.md) first. A value is a
    fixed amount (`20`), a range (`10~15`), or a map of level bands to amounts
    (`"1-5": 5`).
 4. For a new default, add the file to all three platform modules and to the default

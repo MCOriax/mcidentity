@@ -1,14 +1,10 @@
 ---
-name: Maintain Agent Docs
+name: maintain-agent-docs
 description: How the agent docs of the MCIdentity repository are organized and how to keep them current after every task. Use at the end of any task that changes the repository.
-tags:
-  - agents/skill
-  - area/agent-docs
-related:
-  - "[[decisions-index]]"
-  - "[[history-index]]"
-  - "[[project-status]]"
-updated: 2026-12-04
+metadata:
+  tags: agents/skill area/agent-docs
+  related: "decisions-index history-index project-status"
+  updated: "2026-12-14"
 ---
 
 # Maintain Agent Docs
