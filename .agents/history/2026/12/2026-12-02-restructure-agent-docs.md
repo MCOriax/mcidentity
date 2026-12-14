@@ -26,4 +26,4 @@ Agent files were cleaned up between 2026-12-02 and 2026-12-03 before the rebuild
 
 ## Agent Docs Updated
 
-- [[maintain-agent-docs]]: describes the layout that replaced this one.
+- [Maintain Agent Docs](../../../skills/maintain-agent-docs/SKILL.md): describes the layout that replaced this one.

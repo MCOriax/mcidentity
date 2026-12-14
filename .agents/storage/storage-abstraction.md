@@ -5,7 +5,7 @@ tags:
   - agents/domain
   - area/storage
 related:
-  - "[[create-database-backend]]"
+  - "[Create Database Backend](../skills/create-database-backend/SKILL.md)"
   - "[[ram-caching-rules]]"
 source-paths:
   - api/src/main/java/io/github/mcoriax/mcidentity/api/db/
@@ -40,5 +40,5 @@ updated: 2026-12-04
   the concrete backend.
 - `MCIdentityProvider` layers the RAM session cache on top of the facade. Callers use
   the provider, not a concrete backend.
-- New backends implement the full contract; follow [[create-database-backend]]. Do not
+- New backends implement the full contract; follow [Create Database Backend](../skills/create-database-backend/SKILL.md). Do not
   add backend-specific methods to game-facing code.

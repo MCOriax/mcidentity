@@ -5,7 +5,7 @@ tags:
   - agents/domain
   - area/ci
 related:
-  - "[[publish-release]]"
+  - "[Publish a Release](../skills/publish-release/SKILL.md)"
 source-paths:
   - .github/workflows/publish.yml
   - .github/workflows/release.yml
@@ -20,7 +20,7 @@ updated: 2026-12-04
 
 | Workflow | Trigger | What it does |
 |---|---|---|
-| `publish.yml` (Publish) | A merged pull request from a `release/{version}` branch into `master`, or `workflow_dispatch` | Publishes `api`, `common` and `bukkit`, then tags `v{version}`. See [[publish-release]]. |
+| `publish.yml` (Publish) | A merged pull request from a `release/{version}` branch into `master`, or `workflow_dispatch` | Publishes `api`, `common` and `bukkit`, then tags `v{version}`. See [Publish a Release](../skills/publish-release/SKILL.md). |
 | `release.yml` (Release) | A completed successful Publish run, or `workflow_dispatch` with an optional `tag` input | Builds `MCIdentity-{version}.jar` from `platforms/engine` and attaches it to the GitHub release for the tag, with `wiki/logs/{Major}/{Minor}/{Patch}/CHANGELOG.md` as the notes. |
 
 ## Rules and Invariants

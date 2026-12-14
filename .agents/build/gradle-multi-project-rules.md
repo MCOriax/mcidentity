@@ -95,7 +95,7 @@ module needs one.
   `${rootProject.name}-${project.name}` (for example `mcidentity-api`). That
   qualification is load-bearing: without it the core and an add-on would both
   publish a colliding `io.github.mcoriax:api`.
-* The release procedure and credentials are in [[publish-release]].
+* The release procedure and credentials are in [Publish a Release](../skills/publish-release/SKILL.md).
 
 ## Shading
 
@@ -149,5 +149,5 @@ trees as `inputs.files(...)` on the `test` task for exactly this reason.
 
 ## Adding a Module
 
-The ordered steps for a new platform module are in [[create-platform-implementation]].
+The ordered steps for a new platform module are in [Create Platform Implementation](../skills/create-platform-implementation/SKILL.md).
 Every step there exists because of a rule in this file.

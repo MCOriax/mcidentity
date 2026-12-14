@@ -6,7 +6,7 @@ tags:
 date: 2026-10-25
 status: accepted
 related:
-  - "[[publish-release]]"
+  - "[Publish a Release](../skills/publish-release/SKILL.md)"
   - "[[ci-pipeline]]"
 ---
 

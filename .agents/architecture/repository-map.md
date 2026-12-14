@@ -61,7 +61,7 @@ Use the committed wrapper, never a system `gradle`. The build runs on Gradle
 | `./gradlew :platforms:engine:exportJar` | Copies that jar out. See [[engine-jar-export]]. |
 | `./gradlew clean` | Deletes the root `build/` only, not each module's. |
 
-Publishing is covered in [[publish-release]].
+Publishing is covered in [Publish a Release](../skills/publish-release/SKILL.md).
 
 ### Where the Tests Are
 
