@@ -10,7 +10,6 @@ updated: 2026-12-22
 
 ## In Progress
 
-- [ ] Optimize the plugin for release 6.0.0, evidence: [[2026-12-22-optimize-plugin]].
 - No `TODO`, `FIXME`, `HACK` or `XXX` marker exists in the Java, Gradle or workflow files.
 
 ## Planned
