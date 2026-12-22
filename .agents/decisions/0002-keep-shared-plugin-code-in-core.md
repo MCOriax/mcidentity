@@ -4,10 +4,11 @@ description: Code shared by the MCIdentity add-ons lives in this repository and 
 tags:
   - agents/decision
 date: 2026-10-11
-status: accepted
+status: superseded
 related:
   - "[[central-server-rest-specs]]"
   - "[[0001-publish-and-tag-from-release-branch]]"
+  - "[[0005-shared-code-from-mclibs]]"
 ---
 
 # 0002 Keep Shared Plugin Code in the Core
