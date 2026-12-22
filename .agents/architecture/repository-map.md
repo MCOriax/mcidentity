@@ -28,9 +28,9 @@ What lives where in MCIdentity, how to build and test it, and where the entry po
 |---|---|
 | `api/` | Pure Java contracts and models (`IdentityProvider`, `IMCIdentityDB`, `api/model`). No Minecraft types. Published. |
 | `common/` | The data layer: storage backends in `common/db`, the central server client in `common/central`, `DatabaseFactory`, `SessionCache`, `MCIdentityManager` and `MCIdentityProvider`. Published. |
-| `bukkit/` | The shared platform core: lifecycle, commands, listeners, events, schedulers, permissions and the `agents` config block. Published. |
-| `tools/` | Pure Java MCAgents tool definitions and their reflective adapter, read through `IdentityToolPort`, which `bukkit` implements. Bundled into engine, not published. |
-| `platforms/engine/` | The universal entry point, the Folia scheduler and the only resources: `plugin.yml`, `config.yml`, `textures.yml` and 21 default `professions/` files. Produces the only distributed jar. |
+| `bukkit/` | The shared platform core: the plugin class, commands, listeners, events, permissions, and `config/DatabaseOptions` and `storage/StorageRetry`, which the add-ons use too. Published. |
+| `tools/` | Pure Java AI tools on the MCLibs agent contract, read through `IdentityToolPort`, which `bukkit` implements. Bundled into engine, not published. |
+| `platforms/engine/` | No Java. The only resources: `plugin.yml`, `config.yml`, `textures.yml` and 21 default `professions/` files. Produces the only distributed jar. |
 | `.github/workflows/` | `publish.yml` and `release.yml`. See [[ci-pipeline]]. |
 | `.devcontainer/` | `Dockerfile` and `devcontainer.json` for a development container. |
 | `wiki/` | Human documentation, indexed by `wiki/INDEX.md`. |
@@ -59,18 +59,18 @@ Publishing is covered in [Publish a Release](../skills/publish-release/SKILL.md)
 | Module | Test classes |
 |---|---|
 | `common` | 18, including `ArchitectureBoundaryTest`, `DatabaseFactoryTest` and `StatKeysTest` |
-| `tools` | 3 |
-| `bukkit` | 2, `AgentsSettingsTest` and `PermissionsTest` (which also reads `plugin.yml`) |
-| `platforms/engine` | 2 |
+| `tools` | 1 |
+| `bukkit` | 5; `PluginDescriptorTest` and `PermissionsTest` also read the engine module's `plugin.yml` |
 
-`api` has no tests. A change there is verified by compilation.
+`api` and `platforms/engine` have no tests. A change in `api` is verified by compilation.
 
 ## Entry Points
 
-| Class | Module | Role |
-|---|---|---|
-| `AbstractMCIdentityPlugin` | `bukkit` | The shared bootstrap. Owns the lifecycle order and the `createScheduler()` hook. Delegates profession files to `ProfessionConfigLoader`, storage start-up to `StorageBootstrap`, and the command and listeners to `ListenerRegistrar`. |
-| `MCIdentityEnginePlugin` | `platforms/engine` | The universal entry point. `detectPlatform` probes Folia, then Paper, then falls back to Spigot, by reflection, and installs `FoliaPlatformScheduler` or `BukkitPlatformScheduler`. |
+`MCIdentityPlugin` in `bukkit` is the plugin class on every server. It owns the start and
+stop order and holds the services that commands and listeners use: the MCLibs scheduler,
+`ExperienceManager`, `PassiveExpService`, `IdentityVisuals` and `StorageRetry`.
+`ProfessionConfigLoader` reads the profession files and `ExpListeners` lists the listeners
+that award EXP.
 
 `${version}` and `${name}` in `plugin.yml` are interpolated by
 `processResources`. Never edit the version there by hand.

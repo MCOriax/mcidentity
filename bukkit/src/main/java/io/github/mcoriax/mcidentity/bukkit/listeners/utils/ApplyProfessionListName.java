@@ -1,8 +1,7 @@
 package io.github.mcoriax.mcidentity.bukkit.listeners.utils;
 
-import io.github.mcoriax.mcidentity.bukkit.scheduler.Schedulers;
+import io.github.mcoriax.mcidentity.bukkit.MCIdentityPlugin;
 import org.bukkit.entity.Player;
-import org.bukkit.plugin.java.JavaPlugin;
 
 /**
  * Writes a player's tab list entry from their worn profession.
@@ -25,17 +24,14 @@ public final class ApplyProfessionListName {
      * @param plugin The plugin instance.
      * @param player The player whose tab list entry is refreshed.
      */
-    public static void execute(JavaPlugin plugin, Player player) {
-        Schedulers.forEntity(player).run(plugin, task -> {
-            if (!player.isOnline()) {
-                return;
-            }
+    public static void execute(MCIdentityPlugin plugin, Player player) {
+        plugin.scheduler().runForEntity(player, () -> {
             // The tag is rebuilt here rather than at scheduling time, so it
             // reads the profession that actually took effect.
             String listName = BuildProfessionNameTag.execute(player);
             if (!listName.equals(player.getPlayerListName())) {
                 player.setPlayerListName(listName);
             }
-        }, null);
+        });
     }
 }

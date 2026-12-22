@@ -11,7 +11,6 @@ import org.bukkit.event.entity.PlayerLeashEntityEvent;
 import org.bukkit.event.player.PlayerAdvancementDoneEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.vehicle.VehicleEnterEvent;
-import org.bukkit.plugin.java.JavaPlugin;
 
 import java.util.Set;
 import java.util.UUID;
@@ -36,10 +35,8 @@ public class ExplorationAndTravelExpListener implements Listener {
             "minecraft:nether/find_bastion"      // Bastion Remnant
     );
 
-    /**
-     * The plugin instance.
-     */
-    private final JavaPlugin plugin;
+    private final ExperienceManager exp;
+
     /**
      * Cooldown for vehicle-ride rewards.
      */
@@ -50,11 +47,11 @@ public class ExplorationAndTravelExpListener implements Listener {
     private final CooldownTracker leashCooldown = new CooldownTracker(3_000L);
 
     /**
-     * Creates a new ExplorationAndTravelExpListener.
-     * @param plugin The plugin instance.
+     * Creates the listener.
+     * @param exp Awards the EXP.
      */
-    public ExplorationAndTravelExpListener(JavaPlugin plugin) {
-        this.plugin = plugin;
+    public ExplorationAndTravelExpListener(ExperienceManager exp) {
+        this.exp = exp;
     }
 
     /**
@@ -65,11 +62,6 @@ public class ExplorationAndTravelExpListener implements Listener {
     public void onAdvancementDone(PlayerAdvancementDoneEvent event) {
         String key = event.getAdvancement().getKey().toString();
         if (!STRUCTURE_ADVANCEMENTS.contains(key)) {
-            return;
-        }
-
-        ExperienceManager exp = ExperienceManager.get();
-        if (exp == null) {
             return;
         }
 
@@ -89,11 +81,6 @@ public class ExplorationAndTravelExpListener implements Listener {
             return;
         }
 
-        ExperienceManager exp = ExperienceManager.get();
-        if (exp == null) {
-            return;
-        }
-
         exp.awardExp(player, ExpAction.RIDE_VEHICLE, event.getVehicle().getType().name().toLowerCase());
     }
 
@@ -108,11 +95,6 @@ public class ExplorationAndTravelExpListener implements Listener {
             return;
         }
         if (!leashCooldown.tryAcquire(player.getUniqueId())) {
-            return;
-        }
-
-        ExperienceManager exp = ExperienceManager.get();
-        if (exp == null) {
             return;
         }
 

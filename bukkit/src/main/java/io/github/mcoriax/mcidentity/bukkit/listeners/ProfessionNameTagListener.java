@@ -1,5 +1,6 @@
 package io.github.mcoriax.mcidentity.bukkit.listeners;
 
+import io.github.mcoriax.mcidentity.bukkit.MCIdentityPlugin;
 import io.github.mcoriax.mcidentity.bukkit.listeners.utils.ApplyProfessionListName;
 import io.github.mcoriax.mcidentity.bukkit.listeners.utils.BuildProfessionNameTag;
 import io.github.mcoriax.mcidentity.common.MCIdentityManager;
@@ -9,7 +10,6 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.AsyncPlayerChatEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
-import org.bukkit.plugin.java.JavaPlugin;
 
 /**
  * Tags players with their worn profession in chat and in the tab list.
@@ -27,13 +27,13 @@ public class ProfessionNameTagListener implements Listener {
     /**
      * The plugin instance.
      */
-    private final JavaPlugin plugin;
+    private final MCIdentityPlugin plugin;
 
     /**
      * Creates a new ProfessionNameTagListener.
      * @param plugin The plugin instance.
      */
-    public ProfessionNameTagListener(JavaPlugin plugin) {
+    public ProfessionNameTagListener(MCIdentityPlugin plugin) {
         this.plugin = plugin;
     }
 

@@ -1,6 +1,6 @@
 ---
 name: Central Server REST Specs
-description: The REST contract MCIdentity uses to talk to the MCIdentity central server through MCIdentityCentralServer and CentralHttpClient, with transport, authentication, failure handling and endpoints.
+description: The REST contract MCIdentity uses to talk to the MCIdentity central server through MCIdentityCentralServer and CentralStorageClient, with transport, authentication, failure handling and endpoints.
 tags:
   - agents/domain
   - area/central
@@ -20,8 +20,13 @@ With `database.type: central`, game servers persist through the MCIdentity centr
 
 ## Transport
 
-- Requests are asynchronous JSON over a pooled `HttpClient` in `CentralHttpClient`.
-  Return `CompletableFuture`; hop back to the `PlatformScheduler` only for world or
+- Requests are asynchronous JSON over the MCLibs `CentralHttpClient`, which fails the
+  future of a failed call. `CentralStorageClient` wraps it with the storage rules: writes
+  complete after logging, reads answer their fallback, and `close` waits for the requests
+  still running, because the last writes are sent while the server stops.
+- `central_server.url` must start with `http://` or `https://`, or the plugin disables
+  itself with a message.
+- Return `CompletableFuture`; hop back to the `PlatformScheduler` only for world or
   inventory effects.
 - Content type is `application/json` for request and response bodies.
 - Connect and request timeout: `central_server.timeout_seconds` in `config.yml`

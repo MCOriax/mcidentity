@@ -1,5 +1,6 @@
 package io.github.mcoriax.mcidentity.bukkit.listeners.utils;
 
+import io.github.mcoriax.mcidentity.bukkit.MCIdentityPlugin;
 import io.github.mcoriax.mcidentity.bukkit.commands.utils.OpenIdentityGui;
 import io.github.mcoriax.mcidentity.bukkit.commands.utils.OpenProfessionGui;
 import io.github.mcoriax.mcidentity.bukkit.permission.Permissions;
@@ -13,7 +14,6 @@ import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.persistence.PersistentDataType;
-import org.bukkit.plugin.java.JavaPlugin;
 
 /**
  * Handles clicks in the profession list: a click wears the profession, or takes
@@ -29,7 +29,7 @@ public final class HandleProfessionGuiClick {
      * @param plugin The plugin instance.
      * @param event The inventory click event.
      */
-    public static void execute(JavaPlugin plugin, InventoryClickEvent event) {
+    public static void execute(MCIdentityPlugin plugin, InventoryClickEvent event) {
         Player player = (Player) event.getWhoClicked();
         int slot = event.getRawSlot();
 
@@ -73,7 +73,7 @@ public final class HandleProfessionGuiClick {
      * @param item The clicked item.
      * @return The code, or null for an empty slot or a control.
      */
-    private static String professionOf(JavaPlugin plugin, ItemStack item) {
+    private static String professionOf(MCIdentityPlugin plugin, ItemStack item) {
         if (item == null || !item.hasItemMeta()) {
             return null;
         }

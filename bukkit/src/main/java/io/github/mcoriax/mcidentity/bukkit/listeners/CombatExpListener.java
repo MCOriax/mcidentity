@@ -1,7 +1,7 @@
 package io.github.mcoriax.mcidentity.bukkit.listeners;
 
+import io.github.mcoriax.mcidentity.bukkit.MCIdentityPlugin;
 import io.github.mcoriax.mcidentity.api.model.ActiveProfessionSession;
-import io.github.mcoriax.mcidentity.bukkit.scheduler.Schedulers;
 import io.github.mcoriax.mcidentity.bukkit.util.ExpAction;
 import io.github.mcoriax.mcidentity.bukkit.util.ExperienceManager;
 import io.github.mcoriax.mcidentity.common.MCIdentityManager;
@@ -12,7 +12,7 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
-import org.bukkit.plugin.java.JavaPlugin;
+import org.bukkit.event.entity.EntityDeathEvent;
 import org.bukkit.potion.PotionEffectType;
 
 import java.util.Optional;
@@ -20,9 +20,10 @@ import java.util.concurrent.ThreadLocalRandom;
 
 /**
  * Handles combat and defense related EXP actions:
- * {@code deal_ranged_damage}, {@code critical_hit}, {@code shield_block} and {@code dodge_action}.
+ * {@code deal_damage}, {@code deal_ranged_damage}, {@code critical_hit}, {@code kill_mob},
+ * {@code shield_block} and {@code dodge_action}, and the strength and agility stats behind them.
  *
- * <p>Both handlers listen to {@link EntityDamageByEntityEvent} so that the shield and
+ * <p>The damage handlers listen to {@link EntityDamageByEntityEvent} so that the shield and
  * dodge mechanics only apply to genuine attacks (not fall or fire damage). The victim
  * handler runs at {@code HIGH} priority while the attacker reward runs at {@code MONITOR},
  * ensuring a successful dodge cancels the event before any attacker reward is granted.</p>
@@ -34,17 +35,16 @@ public class CombatExpListener implements Listener {
     /** Dodge chance contributed by each point of agility. */
     private static final double DODGE_CHANCE_PER_AGILITY = 0.002D;
 
-    /**
-     * The plugin instance.
-     */
-    private final JavaPlugin plugin;
+    private final MCIdentityPlugin plugin;
+    private final ExperienceManager exp;
 
     /**
-     * Creates a new CombatExpListener.
-     * @param plugin The plugin instance.
+     * Creates the listener.
+     * @param plugin The plugin.
      */
-    public CombatExpListener(JavaPlugin plugin) {
+    public CombatExpListener(MCIdentityPlugin plugin) {
         this.plugin = plugin;
+        this.exp = plugin.experience();
     }
 
     /**
@@ -54,11 +54,6 @@ public class CombatExpListener implements Listener {
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onPlayerTakeDamage(EntityDamageByEntityEvent event) {
         if (!(event.getEntity() instanceof Player player)) {
-            return;
-        }
-
-        ExperienceManager exp = ExperienceManager.get();
-        if (exp == null) {
             return;
         }
 
@@ -83,16 +78,11 @@ public class CombatExpListener implements Listener {
     }
 
     /**
-     * Awards EXP for ranged damage and critical melee hits dealt by a player.
+     * Adds the strength bonus to a melee hit, and awards EXP for the damage a player dealt.
      * @param event The entity damage by entity event.
      */
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onPlayerDealDamage(EntityDamageByEntityEvent event) {
-        ExperienceManager exp = ExperienceManager.get();
-        if (exp == null) {
-            return;
-        }
-
         // Ranged damage: the damager is a projectile shot by a player.
         if (event.getDamager() instanceof Projectile projectile) {
             if (projectile.getShooter() instanceof Player shooter) {
@@ -101,9 +91,29 @@ public class CombatExpListener implements Listener {
             return;
         }
 
-        // Critical melee hit: the damager is the player directly.
-        if (event.getDamager() instanceof Player player && isCriticalHit(player)) {
+        if (!(event.getDamager() instanceof Player player)) {
+            return;
+        }
+        int strength = MCIdentityManager.getSession(player.getUniqueId())
+            .map(session -> session.stats().getStrength()).orElse(0);
+        if (strength > 0) {
+            event.setDamage(event.getDamage() + strength);
+        }
+        exp.awardExp(player, ExpAction.DEAL_DAMAGE, event.getFinalDamage());
+        if (isCriticalHit(player)) {
             exp.awardExp(player, ExpAction.CRITICAL_HIT, event.getFinalDamage());
+        }
+    }
+
+    /**
+     * Awards EXP for a kill, by the kind of mob.
+     * @param event The entity death event.
+     */
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onEntityDeath(EntityDeathEvent event) {
+        Player killer = event.getEntity().getKiller();
+        if (killer != null) {
+            exp.awardExp(killer, ExpAction.KILL_MOB, event.getEntity().getType().name().toLowerCase());
         }
     }
 
@@ -122,9 +132,9 @@ public class CombatExpListener implements Listener {
      * @param player The player who dodged.
      */
     private void notifyDodge(Player player) {
-        Schedulers.forEntity(player).run(plugin, task -> {
+        plugin.scheduler().runForEntity(player, () -> {
             player.sendMessage(ChatColor.AQUA + "You dodged the attack!");
-        }, null);
+        });
     }
 
     /**

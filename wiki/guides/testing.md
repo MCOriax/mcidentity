@@ -2,7 +2,7 @@
 
 [← Back to README](../../README.md)
 
-The plugin includes a suite of unit tests for the `common` module to ensure data integrity and logic correctness.
+The plugin includes unit tests in the `common`, `tools` and `bukkit` modules.
 
 ## Running Tests
 To run the unit tests, use the following Gradle command:
@@ -14,12 +14,9 @@ The tests cover:
 - The central server client (`MCIdentityCentralServer`), exercised against a stub HTTP server
 - Data serialization and session management logic.
 
-The `bukkit` module has its own suite for the `agents` configuration block
-(`AgentsSettingsTest`): how `agents.model` and `agents.token` are read and how
-`global` resolves against MCAgents. `PermissionsTest` proves every permission node the
-`/identity` command checks is declared, with a description and the right default, in
-`plugin.yml`, and that the `*` and `admin` parents list every child. Run both
-with:
+The `bukkit` module tests the EXP rewards and level-up math, the storage settings and
+retries, and `plugin.yml`: every permission node the `/identity` command checks must be
+declared there, with a description and the right default. Run them with:
 ```bash
 ./gradlew :bukkit:test
 ```

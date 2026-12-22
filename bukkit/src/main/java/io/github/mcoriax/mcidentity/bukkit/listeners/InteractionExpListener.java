@@ -16,7 +16,6 @@ import org.bukkit.event.entity.EntityTameEvent;
 import org.bukkit.event.entity.PotionSplashEvent;
 import org.bukkit.event.player.PlayerMoveEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
-import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.projectiles.ProjectileSource;
 
@@ -31,21 +30,19 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 public class InteractionExpListener implements Listener {
 
-    /**
-     * The plugin instance.
-     */
-    private final JavaPlugin plugin;
+    private final ExperienceManager exp;
+
     /**
      * Tracks biomes already rewarded per player for the current server session.
      */
     private final Map<UUID, Set<String>> visitedBiomes = new ConcurrentHashMap<>();
 
     /**
-     * Creates a new InteractionExpListener.
-     * @param plugin The plugin instance.
+     * Creates the listener.
+     * @param exp Awards the EXP.
      */
-    public InteractionExpListener(JavaPlugin plugin) {
-        this.plugin = plugin;
+    public InteractionExpListener(ExperienceManager exp) {
+        this.exp = exp;
     }
 
     /**
@@ -54,11 +51,6 @@ public class InteractionExpListener implements Listener {
      */
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onEntityTame(EntityTameEvent event) {
-        ExperienceManager exp = ExperienceManager.get();
-        if (exp == null) {
-            return;
-        }
-
         if (event.getOwner() instanceof Player player) {
             exp.awardExp(player, ExpAction.TAME_ANIMAL, event.getEntity().getType().name().toLowerCase());
         }
@@ -70,11 +62,6 @@ public class InteractionExpListener implements Listener {
      */
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onEntityBreed(EntityBreedEvent event) {
-        ExperienceManager exp = ExperienceManager.get();
-        if (exp == null) {
-            return;
-        }
-
         if (event.getBreeder() instanceof Player player) {
             exp.awardExp(player, ExpAction.BREED_ANIMAL, event.getEntity().getType().name().toLowerCase());
         }
@@ -86,11 +73,6 @@ public class InteractionExpListener implements Listener {
      */
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onPotionSplash(PotionSplashEvent event) {
-        ExperienceManager exp = ExperienceManager.get();
-        if (exp == null) {
-            return;
-        }
-
         ThrownPotion potion = event.getPotion();
         ProjectileSource source = potion.getShooter();
         if (!(source instanceof Player player) || !containsHealingEffect(potion)) {
@@ -132,11 +114,6 @@ public class InteractionExpListener implements Listener {
 
         Player player = event.getPlayer();
         if (MCIdentityManager.getSession(player.getUniqueId()).isEmpty()) {
-            return;
-        }
-
-        ExperienceManager exp = ExperienceManager.get();
-        if (exp == null) {
             return;
         }
 

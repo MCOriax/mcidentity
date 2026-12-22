@@ -1,5 +1,8 @@
 package io.github.mcoriax.mcidentity.tools;
 
+import io.github.mcengine.mclibs.api.agent.AgentTool;
+import io.github.mcengine.mclibs.api.agent.ToolCaller;
+
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -11,7 +14,12 @@ import java.util.function.Function;
  * player's own active identity. Subclasses only supply their name, description,
  * and how an identity is formatted for the AI.
  */
-abstract class OwnIdentityTool implements PluginTool {
+abstract class OwnIdentityTool implements AgentTool {
+
+    /**
+     * The start of every tool's permission node; the tool name follows.
+     */
+    private static final String PERMISSION_PREFIX = "mcoriax.mcidentity.tool.";
 
     /**
      * The schema of a tool that takes no arguments.
@@ -77,6 +85,11 @@ abstract class OwnIdentityTool implements PluginTool {
     @Override
     public final List<String> getCategories() {
         return CATEGORIES;
+    }
+
+    @Override
+    public final String getPermission() {
+        return PERMISSION_PREFIX + name;
     }
 
     @Override

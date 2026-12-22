@@ -1,5 +1,6 @@
 package io.github.mcoriax.mcidentity.bukkit.listeners;
 
+import io.github.mcoriax.mcidentity.bukkit.MCIdentityPlugin;
 import io.github.mcoriax.mcidentity.bukkit.util.BlockFlag;
 import io.github.mcoriax.mcidentity.bukkit.util.ExpAction;
 import io.github.mcoriax.mcidentity.bukkit.util.ExperienceManager;
@@ -20,7 +21,6 @@ import org.bukkit.event.player.PlayerInteractEntityEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.plugin.java.JavaPlugin;
 
 import java.util.Set;
 
@@ -51,17 +51,16 @@ public class FarmingAndRanchingExpListener implements Listener {
             Material.PITCHER_CROP
     );
 
-    /**
-     * The plugin instance.
-     */
-    private final JavaPlugin plugin;
+    private final MCIdentityPlugin plugin;
+    private final ExperienceManager exp;
 
     /**
-     * Creates a new FarmingAndRanchingExpListener.
-     * @param plugin The plugin instance.
+     * Creates the listener.
+     * @param plugin The plugin.
      */
-    public FarmingAndRanchingExpListener(JavaPlugin plugin) {
+    public FarmingAndRanchingExpListener(MCIdentityPlugin plugin) {
         this.plugin = plugin;
+        this.exp = plugin.experience();
     }
 
     /**
@@ -72,11 +71,6 @@ public class FarmingAndRanchingExpListener implements Listener {
     public void onPlantCrop(BlockPlaceEvent event) {
         Block block = event.getBlockPlaced();
         if (!CROPS.contains(block.getType())) {
-            return;
-        }
-
-        ExperienceManager exp = ExperienceManager.get();
-        if (exp == null) {
             return;
         }
 
@@ -114,11 +108,6 @@ public class FarmingAndRanchingExpListener implements Listener {
         }
         BlockFlag.set(block, plugin, STRIPPED_FLAG);
 
-        ExperienceManager exp = ExperienceManager.get();
-        if (exp == null) {
-            return;
-        }
-
         exp.awardExp(event.getPlayer(), ExpAction.STRIP_LOG, logType.name().toLowerCase());
     }
 
@@ -144,11 +133,6 @@ public class FarmingAndRanchingExpListener implements Listener {
             return;
         }
 
-        ExperienceManager exp = ExperienceManager.get();
-        if (exp == null) {
-            return;
-        }
-
         exp.awardExp(player, ExpAction.MILK_ENTITY, target.getType().name().toLowerCase());
     }
 
@@ -158,11 +142,6 @@ public class FarmingAndRanchingExpListener implements Listener {
      */
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onBucketEntity(PlayerBucketEntityEvent event) {
-        ExperienceManager exp = ExperienceManager.get();
-        if (exp == null) {
-            return;
-        }
-
         exp.awardExp(event.getPlayer(), ExpAction.CATCH_ENTITY_BUCKET,
                 event.getEntity().getType().name().toLowerCase());
     }

@@ -24,8 +24,9 @@ See [System Architecture](../information/architecture.md) for how these are impl
 |---|---|
 | **Server platform** | A **SpigotMC**, **PaperMC**, or **Folia** server on the `26.3.x` API line. |
 | **Java** | **Java 25** or newer on the server. |
+| **Plugins** | **MCLibs** 0.1.0 or newer, always. **MCAgents** 7.0.0 or newer only for the AI tools. |
 | **Database** | None by default — **SQLite** is a zero configuration local file. **MySQL**/MariaDB, **PostgreSQL**, **MongoDB**, or a reachable **MCIdentity central server** ([`server-expressjs`](https://github.com/MCOriax/server-expressjs)) are required only when configured as the backend. |
-| **Drivers** | The SQLite and MySQL JDBC drivers ship with the server platforms; the PostgreSQL driver and MongoDB client are bundled in the plugin jar, so no backend needs extra downloads. |
+| **Drivers** | The SQLite and MySQL JDBC drivers ship with the server platforms. The server downloads the PostgreSQL driver and the MongoDB client from the `libraries:` list in `plugin.yml` on the first start. |
 
 This repository is a plugin extension for those servers — it is not a standalone
 application.
@@ -38,6 +39,7 @@ application.
 |---|---|
 | **Gradle** | Use the bundled Gradle wrapper (`./gradlew`); it provisions its own **JDK 25** toolchain, so no system JDK 25 is required to build. |
 | **Multi project build** | The build is a Gradle multi project defined in `settings.gradle`; modules are `api`, `common`, `tools`, `bukkit` and `platforms:engine`. |
+| **GitHub Packages login** | The build reads the MCLibs libraries from GitHub Packages with `GITHUB_ACTOR` and a `GITHUB_TOKEN` that has the `read:packages` scope. |
 | **Publishing (optional)** | The `api`, `common`, and `bukkit` library modules publish to GitHub Packages, which reads the `GITHUB_ACTOR` and `GITHUB_TOKEN` environment variables. See [Environment Variables](env.md). |
 
 ---

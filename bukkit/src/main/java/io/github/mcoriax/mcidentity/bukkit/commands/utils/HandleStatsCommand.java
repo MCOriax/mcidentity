@@ -1,10 +1,9 @@
 package io.github.mcoriax.mcidentity.bukkit.commands.utils;
-import org.bukkit.ChatColor;
 
 import io.github.mcoriax.mcidentity.api.model.ActiveProfessionSession;
+import io.github.mcoriax.mcidentity.bukkit.MCIdentityPlugin;
 import io.github.mcoriax.mcidentity.common.MCIdentityManager;
-import org.bukkit.plugin.java.JavaPlugin;
-import io.github.mcoriax.mcidentity.bukkit.util.MessageComponents;
+import org.bukkit.ChatColor;
 import org.bukkit.entity.Player;
 
 import java.util.Optional;
@@ -16,7 +15,7 @@ public class HandleStatsCommand {
      * @param player The player who issued the command.
      * @param args The command arguments.
      */
-    public static void execute(JavaPlugin plugin, Player player, String[] args) {
+    public static void execute(MCIdentityPlugin plugin, Player player, String[] args) {
         Optional<ActiveProfessionSession> optSession = MCIdentityManager.getSession(player.getUniqueId());
         if (optSession.isEmpty()) {
             player.sendMessage(ChatColor.RED + "Your profession data is not loaded yet!");
@@ -28,13 +27,7 @@ public class HandleStatsCommand {
         if (args.length == 1 || (args.length >= 2 && args[1].equalsIgnoreCase("get"))) {
             int points = session.stats().getStatPoints();
             player.sendMessage("" + ChatColor.GOLD + ChatColor.BOLD + "--- Stats ---");
-            player.sendMessage(ChatColor.GRAY + MessageComponents.value(
-                    "mcidentity.command.stats.remaining_points.prefix",
-                    "Remaining Stat Points: ",
-                    points,
-                    "mcidentity.command.stats.remaining_points.suffix",
-                    ""
-            ));
+            player.sendMessage(ChatColor.GRAY + "Remaining Stat Points: " + points);
             return;
         }
 
@@ -51,13 +44,7 @@ public class HandleStatsCommand {
 
             int currentPoints = session.stats().getStatPoints();
             if (currentPoints < amount) {
-                player.sendMessage(ChatColor.RED + MessageComponents.value(
-                        "mcidentity.command.error.not_enough_stat_points.prefix",
-                        "Not enough stat points! You only have ",
-                        currentPoints,
-                        "mcidentity.command.error.not_enough_stat_points.suffix",
-                        " points."
-                ));
+                player.sendMessage(ChatColor.RED + "Not enough stat points! You only have " + currentPoints + " points.");
                 return;
             }
 

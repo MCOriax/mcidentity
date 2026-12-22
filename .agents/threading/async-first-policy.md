@@ -8,9 +8,8 @@ related:
   - "[[folia-threading-model]]"
   - "[[ram-caching-rules]]"
 source-paths:
-  - common/src/main/java/io/github/mcoriax/mcidentity/common/db/DatabaseExecutors.java
-  - common/src/main/java/io/github/mcoriax/mcidentity/common/db/SqlAsyncRunner.java
-updated: 2026-12-04
+  - common/src/main/java/io/github/mcoriax/mcidentity/common/db/DatabaseWorker.java
+updated: 2026-12-22
 ---
 
 # Async First Policy
@@ -19,7 +18,8 @@ No database read or write may ever block the main Bukkit thread or a Folia regio
 
 ## Rules and Invariants
 
-- Persistence runs on a background executor and returns `CompletableFuture`.
+- Persistence runs on a backend's `DatabaseWorker`, or on the central client's own
+  threads, and returns `CompletableFuture`.
 - Compose async work with `thenApply` / `thenCompose`; never call `.join()` or `.get()`
   on the game thread.
 - Hop back to the `PlatformScheduler` only when the result must modify world state,

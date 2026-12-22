@@ -1,5 +1,7 @@
 package io.github.mcoriax.mcidentity.tools;
 
+import io.github.mcengine.mclibs.api.agent.ToolCaller;
+
 import java.util.Locale;
 import java.util.Optional;
 import java.util.UUID;

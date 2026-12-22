@@ -1,12 +1,16 @@
 import org.gradle.api.tasks.PathSensitivity
 
 dependencies {
+    compileOnly 'io.github.mcengine:plugin-libs-bukkit:0.1.0'
     // spigot-api does not expose the annotations it uses.
     compileOnly 'org.jetbrains:annotations:26.1.0'
+
+    testImplementation 'org.mockito:mockito-core:5.23.0'
 }
 
 test {
-    // PermissionsTest reads the plugin.yml, which is not on this module's classpath.
-    inputs.file("${rootDir}/platforms/engine/src/main/resources/plugin.yml")
-        .withPropertyName('pluginDescriptor').withPathSensitivity(PathSensitivity.RELATIVE)
+    // PluginDescriptorTest and PermissionsTest read these files, which are not on this module's classpath.
+    inputs.files("${rootDir}/platforms/engine/src/main/resources/plugin.yml",
+            "${rootDir}/platforms/engine/src/main/resources/config.yml")
+        .withPropertyName('pluginResources').withPathSensitivity(PathSensitivity.RELATIVE)
 }

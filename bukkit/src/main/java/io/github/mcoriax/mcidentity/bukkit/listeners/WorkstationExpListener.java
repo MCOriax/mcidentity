@@ -15,7 +15,6 @@ import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.Merchant;
 import org.bukkit.inventory.MerchantInventory;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.plugin.java.JavaPlugin;
 
 /**
  * Handles workstation and economy related EXP actions:
@@ -37,17 +36,14 @@ public class WorkstationExpListener implements Listener {
     /** Result slot of a smithing table inventory. */
     private static final int SMITHING_RESULT_SLOT = 3;
 
-    /**
-     * The plugin instance.
-     */
-    private final JavaPlugin plugin;
+    private final ExperienceManager exp;
 
     /**
-     * Creates a new WorkstationExpListener.
-     * @param plugin The plugin instance.
+     * Creates the listener.
+     * @param exp Awards the EXP.
      */
-    public WorkstationExpListener(JavaPlugin plugin) {
-        this.plugin = plugin;
+    public WorkstationExpListener(ExperienceManager exp) {
+        this.exp = exp;
     }
 
     /**
@@ -92,11 +88,6 @@ public class WorkstationExpListener implements Listener {
             return;
         }
 
-        ExperienceManager exp = ExperienceManager.get();
-        if (exp == null) {
-            return;
-        }
-
         exp.awardExp(player, ExpAction.REPAIR_TRIDENT);
     }
 
@@ -116,11 +107,6 @@ public class WorkstationExpListener implements Listener {
         }
         Merchant merchant = merchantInventory.getMerchant();
         if (!(merchant instanceof WanderingTrader)) {
-            return;
-        }
-
-        ExperienceManager exp = ExperienceManager.get();
-        if (exp == null) {
             return;
         }
 
@@ -144,11 +130,6 @@ public class WorkstationExpListener implements Listener {
             return;
         }
 
-        ExperienceManager exp = ExperienceManager.get();
-        if (exp == null) {
-            return;
-        }
-
         exp.awardExp(player, ExpAction.COMPLETE_MAP_FILL);
     }
 
@@ -162,11 +143,6 @@ public class WorkstationExpListener implements Listener {
             return;
         }
 
-        ExperienceManager exp = ExperienceManager.get();
-        if (exp == null) {
-            return;
-        }
-
         exp.awardExp(player, ExpAction.SCULPT_CHISELED_BLOCK, result.getType().name().toLowerCase());
     }
 
@@ -177,11 +153,6 @@ public class WorkstationExpListener implements Listener {
      */
     private void handleSmithingTemplate(Player player, ItemStack result) {
         if (result == null || result.getType() == Material.AIR) {
-            return;
-        }
-
-        ExperienceManager exp = ExperienceManager.get();
-        if (exp == null) {
             return;
         }
 

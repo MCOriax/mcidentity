@@ -26,9 +26,9 @@ MCIdentity is a Minecraft profession manager for SpigotMC, PaperMC and Folia, sh
 |------|---------|
 | `api/` | Pure Java contracts and models. Published. |
 | `common/` | Storage backends, central server client, `SessionCache`, `MCIdentityManager`, `MCIdentityProvider`. Published. |
-| `bukkit/` | Shared platform core: lifecycle, commands, listeners, events, schedulers. Published. |
-| `tools/` | MCAgents tool definitions. Bundled, not published. |
-| `platforms/engine/` | Universal entry point, Folia scheduler, all plugin resources and the only distributed jar. |
+| `bukkit/` | The plugin on every server: plugin class, commands, listeners, events. Published. |
+| `tools/` | AI tools on the MCLibs agent contract. Bundled, not published. |
+| `platforms/engine/` | All plugin resources and the only distributed jar. No Java. |
 | `.github/workflows/` | `publish.yml` and `release.yml`. |
 | `wiki/` | Human documentation. |
 
@@ -42,7 +42,8 @@ MCIdentity is a Minecraft profession manager for SpigotMC, PaperMC and Folia, sh
 ## External Integrations
 
 - MCIdentity central server: REST contract in [Central Server REST Specs](.agents/central/central-server-rest-specs.md).
-- MCAgents: `tools/` exposes tool definitions; see [Repository Map](.agents/architecture/repository-map.md).
+- MCLibs (`MCEngine/plugin-libs`), hard dependency: the scheduler, the AI contract, head textures and the HTTP client. Never copied or shaded; see [Repository Rules](.agents/architecture/repository-rules.md).
+- MCAgents, optional: runs the `tools/` through the MCLibs contract; see [Repository Map](.agents/architecture/repository-map.md).
 - Add-on plugins (skills, runes, cosmetics) read `IdentityProvider#getActiveProfession(UUID)` from the published modules; see [Identity Data Model](.agents/professions/identity-data-model.md).
 
 ## Documentation

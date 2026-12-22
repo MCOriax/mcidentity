@@ -1,37 +1,32 @@
 package io.github.mcoriax.mcidentity.bukkit.listeners;
 
-import io.github.mcoriax.mcidentity.bukkit.listeners.utils.OnEntityDamageByEntity;
-import io.github.mcoriax.mcidentity.bukkit.listeners.utils.OnEntityDeath;
+import io.github.mcoriax.mcidentity.bukkit.MCIdentityPlugin;
 import io.github.mcoriax.mcidentity.bukkit.listeners.utils.OnInventoryClick;
 import io.github.mcoriax.mcidentity.bukkit.listeners.utils.OnPlayerDeath;
 import io.github.mcoriax.mcidentity.bukkit.listeners.utils.OnPlayerJoin;
 import io.github.mcoriax.mcidentity.bukkit.listeners.utils.OnPlayerQuit;
 import org.bukkit.event.EventHandler;
-import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
-import org.bukkit.event.entity.EntityDamageByEntityEvent;
-import org.bukkit.event.entity.EntityDeathEvent;
 import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
-import org.bukkit.plugin.java.JavaPlugin;
 
 /**
- * Routes the player lifecycle, GUI and combat events to their handlers.
+ * Routes the player lifecycle and GUI events to their handlers.
  */
 public class MCIdentityListener implements Listener {
 
     /**
      * The plugin instance.
      */
-    private final JavaPlugin plugin;
+    private final MCIdentityPlugin plugin;
 
     /**
      * Creates a new MCIdentityListener.
      * @param plugin The plugin instance.
      */
-    public MCIdentityListener(JavaPlugin plugin) {
+    public MCIdentityListener(MCIdentityPlugin plugin) {
         this.plugin = plugin;
     }
 
@@ -60,24 +55,6 @@ public class MCIdentityListener implements Listener {
     @EventHandler
     public void onInventoryClick(InventoryClickEvent event) {
         OnInventoryClick.execute(plugin, event);
-    }
-
-    /**
-     * Awards combat EXP once the damage has been applied and not cancelled.
-     * @param event The damage event being handled.
-     */
-    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
-    public void onEntityDamageByEntity(EntityDamageByEntityEvent event) {
-        OnEntityDamageByEntity.execute(plugin, event);
-    }
-
-    /**
-     * Awards kill EXP once the death has been confirmed.
-     * @param event The entity death event being handled.
-     */
-    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
-    public void onEntityDeath(EntityDeathEvent event) {
-        OnEntityDeath.execute(plugin, event);
     }
 
     /**

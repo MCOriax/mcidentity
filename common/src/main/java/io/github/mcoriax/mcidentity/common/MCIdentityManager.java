@@ -1,6 +1,5 @@
 package io.github.mcoriax.mcidentity.common;
 
-import io.github.mcoriax.mcidentity.api.db.IMCIdentityDB;
 import io.github.mcoriax.mcidentity.api.model.ActiveProfessionSession;
 import io.github.mcoriax.mcidentity.api.model.PlayerStats;
 import io.github.mcoriax.mcidentity.api.model.ProfessionProgress;
@@ -18,7 +17,7 @@ import java.util.UUID;
  * through the static methods here; nothing outside the {@code common} package
  * touches the underlying collections.</p>
  *
- * <p>Four kinds of state live behind this facade, each in its own package-private
+ * <p>Three kinds of state live behind this facade, each in its own package-private
  * holder so this class stays a facade rather than a container:</p>
  * <ul>
  *   <li><strong>Active sessions</strong> — {@link SessionCache}: which profession
@@ -27,8 +26,6 @@ import java.util.UUID;
  *   everything the profession files declare.</li>
  *   <li><strong>Per-player gameplay state</strong> — {@link PlayerStateStore}:
  *   swap cooldowns and the in-flight equip guard.</li>
- *   <li><strong>Platform handles</strong> — the three {@link Object} fields
- *   below, which let {@code common} hold Bukkit objects it must not import.</li>
  * </ul>
  *
  * <p>Every method is static and safe to call from any thread: the state holders
@@ -39,58 +36,11 @@ import java.util.UUID;
 public class MCIdentityManager {
 
     /**
-     * The Bukkit {@code FileConfiguration} holding {@code textures.yml}.
-     *
-     * <p>Typed as {@link Object} because {@code common} is pure Java and must
-     * never import a platform type; the platform module casts it back on the
-     * way out. Set once during plugin enable.</p>
-     */
-    private static volatile Object texturesConfig;
-
-    /**
-     * The platform's experience manager instance.
-     *
-     * <p>Typed as {@link Object} for the same reason as {@link #texturesConfig}.</p>
-     */
-    private static volatile Object experienceManager;
-
-    /**
-     * The platform's registered stats listener instance.
-     *
-     * <p>Typed as {@link Object} for the same reason as {@link #texturesConfig}.</p>
-     */
-    private static volatile Object statsListener;
-
-    /**
      * The level ceiling and per-level EXP requirement of one profession.
      * @param maxLevel The highest level this profession reaches.
      * @param expUp The experience needed to advance one level.
      */
     public record ProfessionLevelConfig(int maxLevel, int expUp) {}
-
-    // --- Database Initialization ---
-
-    /**
-     * Initializes the database backend matching the configured
-     * {@code database.type} value.
-     *
-     * @deprecated Handing out a raw {@link IMCIdentityDB} lets callers bypass
-     *     the {@link MCIdentityProvider} facade, which is what every other
-     *     operation goes through. Use
-     *     {@link MCIdentityProvider#create(String, Map)} instead: it builds the
-     *     same backend, installs it as the provider singleton, and keeps the
-     *     handle private. This method now delegates there and will be removed in
-     *     a future major release.
-     *
-     * @param type The configured database type.
-     * @param options The connection settings for that type.
-     * @return The database backend, not yet schema-initialized.
-     * @throws IllegalArgumentException When the type is unknown.
-     */
-    @Deprecated
-    public static IMCIdentityDB createDatabase(String type, Map<String, Object> options) {
-        return DatabaseFactory.create(type, options);
-    }
 
     // --- Per-player gameplay state ---
 
@@ -161,59 +111,6 @@ public class MCIdentityManager {
      */
     public static String formatTime(long millis) {
         return PlayerStateStore.formatTime(millis);
-    }
-
-    // --- Platform handles ---
-
-    /**
-     * Gets the {@code textures.yml} configuration handle.
-     * @return The configuration, or null before the plugin has enabled. The
-     *         platform module casts it back to its Bukkit type.
-     */
-    public static Object getTexturesConfig() {
-        return texturesConfig;
-    }
-
-    /**
-     * Stores the {@code textures.yml} configuration handle.
-     * @param config The platform's configuration object.
-     */
-    public static void setTexturesConfig(Object config) {
-        texturesConfig = config;
-    }
-
-    /**
-     * Gets the experience manager handle.
-     * @return The manager, or null before the plugin has enabled. The platform
-     *         module casts it back to its Bukkit type.
-     */
-    public static Object getExperienceManager() {
-        return experienceManager;
-    }
-
-    /**
-     * Stores the experience manager handle.
-     * @param manager The platform's experience manager.
-     */
-    public static void setExperienceManager(Object manager) {
-        experienceManager = manager;
-    }
-
-    /**
-     * Gets the stats listener handle.
-     * @return The listener, or null before the plugin has enabled. The platform
-     *         module casts it back to its Bukkit type.
-     */
-    public static Object getStatsListener() {
-        return statsListener;
-    }
-
-    /**
-     * Stores the stats listener handle.
-     * @param listener The platform's stats listener.
-     */
-    public static void setStatsListener(Object listener) {
-        statsListener = listener;
     }
 
     // --- Profession configuration ---

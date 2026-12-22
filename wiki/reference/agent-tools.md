@@ -41,14 +41,10 @@ touched off its owning thread.
 ## MCAgents is optional
 
 MCAgents is a soft dependency (`softdepend: [MCAgents, MCMultiverse, MCRealm]` in
-`plugin.yml`), so it enables first when present. MCIdentity has no compile dependency on it: the
-tools are registered by reflection through MCAgents' `getProvider()` and
-`registerTool(AITool)`.
-
-* **MCAgents not installed or disabled** — one info line in the log; nothing
-  else changes.
-* **MCAgents present but incompatible** — one warning in the log; MCIdentity
-  carries on without the tools.
+`plugin.yml`), so it enables first when present. The tools use the agent contract of the
+MCLibs plugin and reach MCAgents through the service it registers there. That needs
+**MCAgents 7.0.0 or newer**. Without it nothing else changes: MCIdentity carries on
+without the tools.
 
 The tool code lives in the `tools` module
 (`io.github.mcoriax.mcidentity.tools`), and the registration in
@@ -56,10 +52,10 @@ The tool code lives in the `tools` module
 
 ## Permissions
 
-Every tool has a permission node. MCAgents 6.9.0 and later only offer a player the
+Every tool has a permission node. MCAgents only offers a player the
 tools they are OP for or hold the node of, so nobody spends tokens on a tool they cannot
-use, and they check the node again when the tool runs. The server caller is never
-restricted. Older MCAgents versions ignore the nodes.
+use, and it checks the node again when the tool runs. The server caller is never
+restricted.
 
 | Tool | Node | Default |
 |---|---|---|

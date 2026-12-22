@@ -4,7 +4,7 @@
 
 This document describes how the **MCOriax Identity Plugin** is structured: its
 Gradle modules, the dependency rules between them, the storage abstraction, and
-how the platform entry points fit together. For how the build itself is
+how the code runs on each server. For how the build itself is
 assembled see [Project Structure](project-structure.md). For
 configuration see
 [Installation & Setup](../environments/installation.md) and [Data Storage](../reference/database.md); for the
@@ -17,7 +17,7 @@ public integration surface see [Developer API Usage](../reference/api.md).
 3. [Dependency rules](#3-dependency-rules)
 4. [Storage layer](#4-storage-layer)
 5. [Bukkit platform layer](#5-bukkit-platform-layer)
-6. [Platform entry point](#6-platform-entry-point)
+6. [Platform module](#6-platform-module)
 7. [Execution model](#7-execution-model)
 
 ---
@@ -36,7 +36,7 @@ common     cross platform data layer (storage backends, managers)
   ▲
 bukkit     shared Bukkit platform core (lifecycle, commands, listeners, events)
   ▲
-platforms  the engine: entry point, resources and the universal jar
+platforms  the engine: resources and the universal jar
 ```
 
 Higher modules depend on lower ones, never the reverse. The pure Java modules
@@ -72,30 +72,30 @@ The cross platform data layer with selectable storage backends.
 - `common/db` — `StatKeys` (the shared stat allow list), `AbstractSqlDB`, and
   the `SQLiteDB`, `MySQLDB`, `PostgreSQLDB`, and `MongoDB` backends.
   `AbstractSqlDB` delegates to package-private helpers, one job each:
-  `SqlAsyncRunner` (connection-scoped work on the backend's executor),
-  `SqlSchema` (retired-table drops, migrations, DDL), `SqlTransactions`,
-  `SqlIdentityRows` (identity inserts and row reads), and `StatStatements` (the
-  per-stat statements rendered from the allow list). `MongoDB` keeps its document
-  layout and mappings in `MongoDocuments` and its start-up drops and indexes in
-  `MongoSchema`. `DatabaseExecutors` and `StorableProfession` serve both
-  families.
+  `SqlSchema` (retired-table drops, migrations, DDL), `SqlIdentityRows` (inserts and
+  row reads), and `StatStatements` (the per-stat statements rendered from the allow
+  list). `MongoDB` keeps its document layout and mappings in `MongoDocuments` and its
+  start-up drops and indexes in `MongoSchema`.
+- `DatabaseWorker` in `common/db` runs a backend's work on its own threads, and
+  `CentralStorageClient` in `common/central` sends the central server requests. Both
+  are public, because the add-ons use them too.
 
 ### `tools` — [`tools/`](../../tools/)
 
 Pure Java definitions of the read-only tools MCAgents can call for a player,
-and the reflective adapter that exposes them to MCAgents without a compile
-dependency on it. The tools read plain data through `IdentityToolPort`, which
-`bukkit/bridge/mcagents` implements. See [MCAgents Tools](../reference/agent-tools.md).
+written against the agent contract of the MCLibs plugin. The tools read plain data
+through `IdentityToolPort`, which `bukkit/bridge/mcagents` implements. See
+[MCAgents Tools](../reference/agent-tools.md).
 
 ### `bukkit` — [`bukkit/`](../../bukkit/)
 
-The shared Bukkit platform core reused by every entry point (see
+The plugin itself, on every server (see
 [Bukkit platform layer](#5-bukkit-platform-layer)).
 
 ### `platforms` — [`platforms/`](../../platforms/)
 
-The `platforms:engine` module: the plugin's entry point, its resources and the
-single universal jar (see [Platform entry point](#6-platform-entry-point)).
+The `platforms:engine` module: the resources and the single universal jar (see
+[Platform module](#6-platform-module)).
 
 ---
 
@@ -103,7 +103,10 @@ single universal jar (see [Platform entry point](#6-platform-entry-point)).
 
 - `api` and `common` are pure Java and must never import a Bukkit or platform
   type; they can be unit tested without a server.
-- Platform code lives only in `bukkit` and `platforms:engine`.
+- Platform code lives only in `bukkit`.
+- Code that other MCEngine plugins need too comes from the
+  [MCLibs](https://github.com/MCEngine/plugin-libs) plugin, which must be installed: the
+  scheduler, the agent contract, head textures and the HTTP client.
 - Every storage backend implements the same `IMCIdentityDB` contract from `api`,
   so gameplay code never knows which storage is active.
 - The `api`, `common`, and `bukkit` modules are published to GitHub Packages for
@@ -112,8 +115,8 @@ single universal jar (see [Platform entry point](#6-platform-entry-point)).
 ### The two facades
 
 `MCIdentityProvider` and `MCIdentityManager` are the **only** entry points into
-identity data and state. Everything else — commands, listeners, GUIs, the
-platform entry points, and third party plugins — goes through them:
+identity data and state. Everything else — commands, listeners, GUIs and
+third party plugins — goes through them:
 
 | Facade | Owns | Reached as |
 |---|---|---|
@@ -129,10 +132,10 @@ Three rules keep that boundary intact:
    platform class ever names a concrete backend or the persistence contract.
 2. **The facades delegate, they do not implement.** Each one is a thin surface
    over package-private helpers (`DatabaseFactory`, `SessionCache`,
-   `ProfessionRegistry`, `PlayerStateStore`, `BaseIdentityRegistrar`), which are
+   `ProfessionRegistry`, `PlayerStateStore`), which are
    unreachable from outside `common` because they are package-private.
 3. **The rule is tested, not just documented.** `ArchitectureBoundaryTest` reads
-   the `bukkit` and `platforms:engine` sources and fails the build when one of them
+   the `bukkit` sources and fails the build when one of them
    mentions `IMCIdentityDB`, a concrete backend, or the `common.db` /
    `common.central` packages. Those trees are declared as inputs of the test
    task, so a new violation always re-runs the check. When it fires, the fix is
@@ -162,35 +165,32 @@ for the table list and backend configuration.
 
 ## 5. Bukkit platform layer
 
-The `bukkit` module holds everything that touches the server API and is shared
-on every server:
+The `bukkit` module holds everything that touches the server API:
 
-- `bukkit` — `AbstractMCIdentityPlugin`, the enable/disable lifecycle, which
-  delegates to `ProfessionConfigLoader` (profession files), `StorageBootstrap`
-  (storage start-up, retries and login protection), and `ListenerRegistrar`
-  (the `/identity` command and every listener).
+- `bukkit` — `MCIdentityPlugin`, the plugin class: the enable and disable order and the
+  services every other class uses. `ProfessionConfigLoader` reads the profession files.
+- `bukkit/config` and `bukkit/storage` — `DatabaseOptions` reads the connection settings
+  and `StorageRetry` repeats the storage start-up until it succeeds. Add-ons use both.
 - `bukkit/commands` (+ `utils`) — the `/identity` command executor and its per
   subcommand helpers; `bukkit/tabcompleter` provides tab completion.
-- `bukkit/listeners` (+ `utils`) — gameplay listeners: modular EXP gain
-  listeners, lifecycle, stats and name tag listeners, respawn stat restoration, and
-  the central server cold boot login protection.
+- `bukkit/listeners` (+ `utils`) — the EXP listeners by theme, the lifecycle, stats,
+  name tag and respawn listeners, and the cold boot login protection of the central server.
+- `bukkit/visual` — `IdentityVisuals`, the action bar, name tag, health and food bars.
 - `bukkit/event` — custom `MCIdentity*Event` and `MCProfession*Event` types
   fired for third party plugins.
 - `bukkit/profession` — `ProfessionWearing`, the single entry point that wears
   and unwears a profession.
-- `bukkit/scheduler` — the `PlatformScheduler` abstraction and `Schedulers`
-  registry that lets shared code schedule work without knowing the platform.
 - `bukkit/util` — experience math, the buffered passive base profession EXP
-  service, item and skull serialization, cooldown tracking, and message helpers.
+  service and cooldown tracking.
 
 ---
 
-## 6. Platform entry point
+## 6. Platform module
 
-[`platforms/engine/`](../../platforms/engine/) supplies the plugin class, the Folia
-scheduler, and `plugin.yml`, `config.yml`, `textures.yml` and the default `professions/`.
-At start-up the plugin detects the server and installs the matching `PlatformScheduler`, so
-shared code runs unchanged on SpigotMC, PaperMC and Folia.
+[`platforms/engine/`](../../platforms/engine/) holds `plugin.yml`, `config.yml`,
+`textures.yml` and the default `professions/`, and builds the jar. It has no code: at
+start-up the plugin asks MCLibs for the scheduler of the server it runs on, so the same
+code runs unchanged on SpigotMC, PaperMC and Folia.
 
 ---
 

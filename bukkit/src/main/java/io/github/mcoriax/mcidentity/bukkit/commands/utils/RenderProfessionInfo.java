@@ -2,7 +2,6 @@ package io.github.mcoriax.mcidentity.bukkit.commands.utils;
 
 import io.github.mcoriax.mcidentity.api.model.ActiveProfessionSession;
 import io.github.mcoriax.mcidentity.api.model.PlayerStats;
-import io.github.mcoriax.mcidentity.bukkit.util.MessageComponents;
 import io.github.mcoriax.mcidentity.common.MCIdentityManager;
 import org.bukkit.ChatColor;
 import org.bukkit.entity.Player;
@@ -24,33 +23,30 @@ public final class RenderProfessionInfo {
         PlayerStats stats = session.stats();
         player.sendMessage("" + ChatColor.GOLD + ChatColor.BOLD + "--- Profession Data ---");
 
-        player.sendMessage(infoLine("mcidentity.info.profession", "Profession",
-                MCIdentityManager.getProfessionDisplayName(session.professionCode()), ChatColor.GREEN));
-        player.sendMessage(infoLine("mcidentity.info.level", "Level", String.valueOf(session.progress().getLevel()), ChatColor.YELLOW));
-        player.sendMessage(infoLine("mcidentity.info.exp", "Exp", String.valueOf(session.progress().getExp()), ChatColor.YELLOW));
-        player.sendMessage(infoLine("mcidentity.info.stat_points", "Stat Points", String.valueOf(stats.getStatPoints()), ChatColor.YELLOW));
+        player.sendMessage(infoLine("Profession", MCIdentityManager.getProfessionDisplayName(session.professionCode()), ChatColor.GREEN));
+        player.sendMessage(infoLine("Level", String.valueOf(session.progress().getLevel()), ChatColor.YELLOW));
+        player.sendMessage(infoLine("Exp", String.valueOf(session.progress().getExp()), ChatColor.YELLOW));
+        player.sendMessage(infoLine("Stat Points", String.valueOf(stats.getStatPoints()), ChatColor.YELLOW));
 
-        player.sendMessage(infoLine("mcidentity.info.health", "Health", String.valueOf(stats.getHealth()), ChatColor.RED));
-        player.sendMessage(infoLine("mcidentity.info.food", "Food", String.valueOf(stats.getFood()), ChatColor.GOLD));
-        player.sendMessage(infoLine("mcidentity.info.energy", "Energy", String.valueOf(stats.getEnergy()), ChatColor.BLUE));
-        player.sendMessage(infoLine("mcidentity.info.strength", "Strength", String.valueOf(stats.getStrength()), ChatColor.DARK_RED));
-        player.sendMessage(infoLine("mcidentity.info.defense", "Defense", String.valueOf(stats.getDefense()), ChatColor.GRAY));
-        player.sendMessage(infoLine("mcidentity.info.wisdom", "Wisdom", String.valueOf(stats.getWisdom()), ChatColor.LIGHT_PURPLE));
-        player.sendMessage(infoLine("mcidentity.info.luck", "Luck", String.valueOf(stats.getLuck()), ChatColor.GOLD));
-        player.sendMessage(infoLine("mcidentity.info.agility", "Agility", String.valueOf(stats.getAgility()), ChatColor.YELLOW));
-        player.sendMessage(infoLine("mcidentity.info.resilience", "Resilience", String.valueOf(stats.getResilience()), ChatColor.DARK_GREEN));
+        player.sendMessage(infoLine("Health", String.valueOf(stats.getHealth()), ChatColor.RED));
+        player.sendMessage(infoLine("Food", String.valueOf(stats.getFood()), ChatColor.GOLD));
+        player.sendMessage(infoLine("Energy", String.valueOf(stats.getEnergy()), ChatColor.BLUE));
+        player.sendMessage(infoLine("Strength", String.valueOf(stats.getStrength()), ChatColor.DARK_RED));
+        player.sendMessage(infoLine("Defense", String.valueOf(stats.getDefense()), ChatColor.GRAY));
+        player.sendMessage(infoLine("Wisdom", String.valueOf(stats.getWisdom()), ChatColor.LIGHT_PURPLE));
+        player.sendMessage(infoLine("Luck", String.valueOf(stats.getLuck()), ChatColor.GOLD));
+        player.sendMessage(infoLine("Agility", String.valueOf(stats.getAgility()), ChatColor.YELLOW));
+        player.sendMessage(infoLine("Resilience", String.valueOf(stats.getResilience()), ChatColor.DARK_GREEN));
     }
 
     /**
      * Creates a formatted info line.
-     * @param key The translation key.
      * @param label The label text.
      * @param value The value text.
      * @param valueColor The color for the value text.
      * @return The formatted line.
      */
-    private static String infoLine(String key, String label, String value, ChatColor valueColor) {
-        return ChatColor.GRAY + label + ": " + valueColor
-                + MessageComponents.value(key + ".value.prefix", "", value, key + ".value.suffix", "");
+    private static String infoLine(String label, String value, ChatColor valueColor) {
+        return ChatColor.GRAY + label + ": " + valueColor + value;
     }
 }

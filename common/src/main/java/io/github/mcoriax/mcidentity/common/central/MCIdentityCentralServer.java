@@ -27,9 +27,8 @@ import java.util.concurrent.CompletableFuture;
  *
  * <p>Instead of opening a database connection, every operation is a JSON call
  * to the MCIdentity central REST server, which owns the data for the whole
- * network. A single pooled {@link CentralHttpClient} with keep-alive connections is
- * reused for all requests, and every call stays fully asynchronous on the
- * client's executor, so the game thread is never blocked. Every player
+ * network. One {@link CentralStorageClient} serves every request asynchronously,
+ * so the game thread is never blocked. Every player
  * resource lives under {@code /v1/players/{playerUuid}}.</p>
  *
  * <p>Failure semantics mirror the database backends: reads resolve to their
@@ -52,7 +51,7 @@ public class MCIdentityCentralServer implements IMCIdentityDB {
     /**
      * The pooled HTTP client carrying the bearer token.
      */
-    private final CentralHttpClient http;
+    private final CentralStorageClient http;
 
     /**
      * Creates the client for a central server.
@@ -61,7 +60,7 @@ public class MCIdentityCentralServer implements IMCIdentityDB {
      * @param timeoutSeconds The request timeout.
      */
     public MCIdentityCentralServer(String baseUrl, String token, int timeoutSeconds) {
-        this.http = new CentralHttpClient(baseUrl, token, timeoutSeconds);
+        this.http = new CentralStorageClient(baseUrl, token, timeoutSeconds);
     }
 
     /** {@inheritDoc} */

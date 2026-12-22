@@ -1,5 +1,6 @@
 package io.github.mcoriax.mcidentity.bukkit.listeners;
 
+import io.github.mcoriax.mcidentity.bukkit.MCIdentityPlugin;
 import io.github.mcoriax.mcidentity.bukkit.util.BlockFlag;
 import io.github.mcoriax.mcidentity.bukkit.util.CooldownTracker;
 import io.github.mcoriax.mcidentity.bukkit.util.ExpAction;
@@ -18,7 +19,6 @@ import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.plugin.java.JavaPlugin;
 
 import java.util.UUID;
 
@@ -35,10 +35,9 @@ public class InteractionAndArtExpListener implements Listener {
     /** Metadata flag marking a pumpkin that was already rewarded for carving. */
     private static final String CARVED_FLAG = "mcidentity_carved";
 
-    /**
-     * The plugin instance.
-     */
-    private final JavaPlugin plugin;
+    private final MCIdentityPlugin plugin;
+    private final ExperienceManager exp;
+
     /**
      * Cooldown for bell-ring rewards.
      */
@@ -49,11 +48,12 @@ public class InteractionAndArtExpListener implements Listener {
     private final CooldownTracker dyeCooldown = new CooldownTracker(3_000L);
 
     /**
-     * Creates a new InteractionAndArtExpListener.
-     * @param plugin The plugin instance.
+     * Creates the listener.
+     * @param plugin The plugin.
      */
-    public InteractionAndArtExpListener(JavaPlugin plugin) {
+    public InteractionAndArtExpListener(MCIdentityPlugin plugin) {
         this.plugin = plugin;
+        this.exp = plugin.experience();
     }
 
     /**
@@ -103,11 +103,6 @@ public class InteractionAndArtExpListener implements Listener {
             return;
         }
 
-        ExperienceManager exp = ExperienceManager.get();
-        if (exp == null) {
-            return;
-        }
-
         exp.awardExp(player, ExpAction.DYE_ITEM, item.getType().name().toLowerCase());
     }
 
@@ -129,11 +124,6 @@ public class InteractionAndArtExpListener implements Listener {
             }
         }
 
-        ExperienceManager exp = ExperienceManager.get();
-        if (exp == null) {
-            return;
-        }
-
         exp.awardExp(player, ExpAction.PLAY_MUSIC_DISC);
     }
 
@@ -152,11 +142,6 @@ public class InteractionAndArtExpListener implements Listener {
         }
         BlockFlag.set(block, plugin, CARVED_FLAG);
 
-        ExperienceManager exp = ExperienceManager.get();
-        if (exp == null) {
-            return;
-        }
-
         exp.awardExp(player, ExpAction.CARVE_PUMPKIN);
     }
 
@@ -166,11 +151,6 @@ public class InteractionAndArtExpListener implements Listener {
      */
     private void handleRingBell(Player player) {
         if (!bellCooldown.tryAcquire(player.getUniqueId())) {
-            return;
-        }
-
-        ExperienceManager exp = ExperienceManager.get();
-        if (exp == null) {
             return;
         }
 

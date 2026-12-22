@@ -6,4 +6,5 @@ plugins {
 
 mcengineBuild {
     pluginName = 'MCIdentity'
+    packageRepositories = ['MCEngine/plugin-libs']
 }

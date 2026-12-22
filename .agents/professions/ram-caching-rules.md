@@ -11,7 +11,7 @@ source-paths:
   - common/src/main/java/io/github/mcoriax/mcidentity/common/SessionCache.java
   - common/src/main/java/io/github/mcoriax/mcidentity/common/MCIdentityProvider.java
   - bukkit/src/main/java/io/github/mcoriax/mcidentity/bukkit/util/PassiveExpService.java
-updated: 2026-12-04
+updated: 2026-12-22
 ---
 
 # RAM Caching Rules
@@ -31,6 +31,7 @@ In-memory session state is updated first and persisted asynchronously.
 - Passive base-profession EXP accrues in memory keyed by player UUID.
   `bukkit/util/PassiveExpService` flushes it in bulk on a fixed async interval
   (`FLUSH_PERIOD_MILLIS`), not per tick.
+- A player's buffer is also flushed when they quit, before their session leaves RAM.
 - On shutdown `PassiveExpService` flushes everything still buffered and waits up to
   10 seconds, logging a warning if the flush does not finish.
 

@@ -1,11 +1,11 @@
 package io.github.mcoriax.mcidentity.bukkit.listeners.utils;
 
+import io.github.mcoriax.mcidentity.bukkit.MCIdentityPlugin;
 import io.github.mcoriax.mcidentity.bukkit.commands.utils.OpenIdentityGui;
 import io.github.mcoriax.mcidentity.bukkit.commands.utils.OpenProfessionGui;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryAction;
 import org.bukkit.event.inventory.InventoryClickEvent;
-import org.bukkit.plugin.java.JavaPlugin;
 
 /**
  * Handles clicks in the main identity GUI.
@@ -21,7 +21,7 @@ public final class HandleIdentityGuiClick {
      * @param plugin The plugin instance.
      * @param event The inventory click event.
      */
-    public static void execute(JavaPlugin plugin, InventoryClickEvent event) {
+    public static void execute(MCIdentityPlugin plugin, InventoryClickEvent event) {
         Player player = (Player) event.getWhoClicked();
         int slot = event.getRawSlot();
 

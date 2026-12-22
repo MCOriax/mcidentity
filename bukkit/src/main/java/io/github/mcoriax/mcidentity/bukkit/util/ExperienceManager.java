@@ -1,184 +1,141 @@
 package io.github.mcoriax.mcidentity.bukkit.util;
-import org.bukkit.ChatColor;
-import io.github.mcoriax.mcidentity.bukkit.scheduler.Schedulers;
 
 import io.github.mcoriax.mcidentity.api.model.ActiveProfessionSession;
 import io.github.mcoriax.mcidentity.api.model.PlayerStats;
 import io.github.mcoriax.mcidentity.api.model.ProfessionProgress;
+import io.github.mcoriax.mcidentity.bukkit.MCIdentityPlugin;
+import io.github.mcoriax.mcidentity.bukkit.commands.utils.OpenIdentityGui;
 import io.github.mcoriax.mcidentity.common.BaseProfession;
 import io.github.mcoriax.mcidentity.common.MCIdentityManager;
 import io.github.mcoriax.mcidentity.common.MCIdentityProvider;
 import io.github.mcoriax.mcidentity.common.model.PlayerStatsRecord;
 import io.github.mcoriax.mcidentity.common.model.ProfessionProgressRecord;
-import org.bukkit.plugin.java.JavaPlugin;
-import io.github.mcoriax.mcidentity.bukkit.commands.MCIdentityCommand;
+import org.bukkit.ChatColor;
 import org.bukkit.entity.Player;
 
 import java.util.Map;
-import java.util.Optional;
+import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
+import java.util.function.Function;
 
 /**
- * Handles experience gain and leveling logic.
+ * Awards the EXP a profession file configures for an action, and levels the
+ * worn profession up.
+ *
+ * <p>An action is configured either with one reward or with a reward per target
+ * or per amount range. A reward is a number or a range such as {@code 3~7}.</p>
  */
 public class ExperienceManager {
 
-    /**
-     * The plugin instance.
-     */
-    private final JavaPlugin plugin;
+    private final MCIdentityPlugin plugin;
 
     /**
-     * Creates a new ExperienceManager.
-     * @param plugin The plugin instance.
+     * Creates the service.
+     * @param plugin The plugin.
      */
-    public ExperienceManager(JavaPlugin plugin) {
+    public ExperienceManager(MCIdentityPlugin plugin) {
         this.plugin = plugin;
     }
 
     /**
-     * Convenience accessor for the globally registered ExperienceManager.
-     * @return The active ExperienceManager, or null if none has been registered yet.
-     */
-    public static ExperienceManager get() {
-        Object manager = MCIdentityManager.getExperienceManager();
-        return (manager instanceof ExperienceManager) ? (ExperienceManager) manager : null;
-    }
-
-    /**
-     * Awards EXP to a player based on an action type and numerical amount (e.g., damage).
-     * @param player The player to award EXP to.
-     * @param action The type of action performed.
-     * @param amount The numerical amount associated with the action.
+     * Awards EXP for an action with an amount, such as damage dealt.
+     * @param player The player.
+     * @param action The action key.
+     * @param amount The amount, matched against the configured ranges.
      */
     public void awardExp(Player player, String action, double amount) {
-        Optional<ActiveProfessionSession> optSession = MCIdentityManager.getSession(player.getUniqueId());
-        if (optSession.isEmpty()) return;
-
-        ActiveProfessionSession session = optSession.get();
-        String professionCode = session.professionCode();
-        Map<String, Object> expConfig = MCIdentityManager.getProfessionExpConfig(professionCode);
-        Object configValue = expConfig.get(action);
-
-        if (configValue instanceof Map) {
-            Map<String, Object> nested = (Map<String, Object>) configValue;
-            for (Map.Entry<String, Object> entry : nested.entrySet()) {
-                String rangeKey = entry.getKey();
-                if (isAmountInRange(amount, rangeKey)) {
-                    processExpReward(player, session, entry.getValue().toString());
-                    return;
-                }
-            }
-        } else if (configValue != null) {
-            processExpReward(player, session, configValue.toString());
-        }
+        award(player, action, rewards -> rewards.entrySet().stream()
+            .filter(entry -> isAmountInRange(amount, entry.getKey()))
+            .map(Map.Entry::getValue)
+            .findFirst().orElse(null));
     }
 
     /**
-     * Awards EXP to a player based on an action type and string target (e.g., mob type).
-     * @param player The player to award EXP to.
-     * @param action The type of action performed.
-     * @param targetType The string target type (e.g., "zombie").
+     * Awards EXP for an action with a target, such as the kind of mob killed.
+     * @param player The player.
+     * @param action The action key.
+     * @param targetType The target, matched against the configured targets.
      */
     public void awardExp(Player player, String action, String targetType) {
-        Optional<ActiveProfessionSession> optSession = MCIdentityManager.getSession(player.getUniqueId());
-        if (optSession.isEmpty()) return;
-
-        ActiveProfessionSession session = optSession.get();
-        String professionCode = session.professionCode();
-        Map<String, Object> expConfig = MCIdentityManager.getProfessionExpConfig(professionCode);
-        Object configValue = expConfig.get(action);
-
-        if (configValue instanceof Map) {
-            Map<String, Object> nested = (Map<String, Object>) configValue;
-            Object reward = nested.get(targetType.toLowerCase());
-            if (reward != null) {
-                processExpReward(player, session, reward.toString());
-            }
-        } else if (configValue != null) {
-            processExpReward(player, session, configValue.toString());
-        }
+        award(player, action, rewards -> rewards.get(targetType.toLowerCase()));
     }
 
     /**
-     * Checks if a numerical amount falls within a specified range string.
-     * @param amount The numerical amount.
-     * @param rangeKey The range string (e.g., "1~10" or "5").
-     * @return true if the amount is in range, false otherwise.
-     */
-    private boolean isAmountInRange(double amount, String rangeKey) {
-        try {
-            if (rangeKey.contains("~") || rangeKey.contains("-")) {
-                String separator = rangeKey.contains("~") ? "~" : "-";
-                String[] parts = rangeKey.split(separator);
-                if (parts.length == 2) {
-                    double min = Double.parseDouble(parts[0].trim());
-                    double max = Double.parseDouble(parts[1].trim());
-                    return amount >= min && amount <= max;
-                }
-            } else {
-                double fixed = Double.parseDouble(rangeKey.trim());
-                return amount == fixed;
-            }
-        } catch (NumberFormatException ignored) {}
-        return false;
-    }
-
-    /**
-     * Processes and awards an experience reward based on a configuration string.
+     * Awards EXP for an action without a target. An action configured per target
+     * awards nothing here.
      * @param player The player.
-     * @param session The player's cached session.
-     * @param rewardStr The reward configuration string.
+     * @param action The action key.
      */
-    private void processExpReward(Player player, ActiveProfessionSession session, String rewardStr) {
-        int expGained = calculateDynamicExp(rewardStr);
-        if (expGained > 0) {
-            calculateExpAndLevel(player, session, expGained);
-        }
+    public void awardExp(Player player, String action) {
+        award(player, action, rewards -> null);
     }
 
     /**
-     * Awards EXP to a player based on an action type.
-     * @param player The player to award EXP to.
-     * @param actionType The type of action performed.
+     * Looks the reward of an action up in the worn profession and awards it.
+     * @param player The player.
+     * @param action The action key.
+     * @param choice Picks the reward of an action that is configured per target or range; null for none.
      */
-    public void awardExp(Player player, String actionType) {
-        Optional<ActiveProfessionSession> optSession = MCIdentityManager.getSession(player.getUniqueId());
-        if (optSession.isEmpty()) {
+    private void award(Player player, String action, Function<Map<String, Object>, Object> choice) {
+        ActiveProfessionSession session = MCIdentityManager.getSession(player.getUniqueId()).orElse(null);
+        if (session == null) {
             return;
         }
-
-        ActiveProfessionSession session = optSession.get();
-        String professionCode = session.professionCode();
-        Map<String, Object> expConfig = MCIdentityManager.getProfessionExpConfig(professionCode);
-        Object configValue = expConfig.get(actionType);
-
-        if (configValue != null && !(configValue instanceof Map)) {
-            processExpReward(player, session, configValue.toString());
+        Object reward = MCIdentityManager.getProfessionExpConfig(session.professionCode()).get(action);
+        if (reward instanceof Map) {
+            @SuppressWarnings("unchecked") // ProfessionConfigLoader keys every section by string.
+            Map<String, Object> rewards = (Map<String, Object>) reward;
+            reward = choice.apply(rewards);
+        }
+        if (reward == null) {
+            return;
+        }
+        int exp = rollReward(reward.toString());
+        if (exp > 0) {
+            calculateExpAndLevel(player, session, exp);
         }
     }
 
     /**
-     * Calculates dynamic experience gain from a potential range string.
-     * @param configValue The configuration value string.
-     * @return The calculated experience amount.
+     * Checks an amount against a configured range.
+     * @param amount The amount.
+     * @param rangeKey A range such as {@code 1~10} or {@code 1-10}, or one number.
+     * @return True when the range holds the amount; false for a key that is not a range.
      */
-    private int calculateDynamicExp(String configValue) {
+    private static boolean isAmountInRange(double amount, String rangeKey) {
         try {
-            if (configValue.contains("~")) {
-                String[] parts = configValue.split("~");
-                if (parts.length == 2) {
-                    int min = Integer.parseInt(parts[0].trim());
-                    int max = Integer.parseInt(parts[1].trim());
-                    if (min <= max) {
-                        return ThreadLocalRandom.current().nextInt((max - min) + 1) + min;
-                    }
+            if (rangeKey.contains("~") || rangeKey.contains("-")) {
+                String[] parts = rangeKey.split(rangeKey.contains("~") ? "~" : "-");
+                return parts.length == 2
+                    && amount >= Double.parseDouble(parts[0].trim())
+                    && amount <= Double.parseDouble(parts[1].trim());
+            }
+            return amount == Double.parseDouble(rangeKey.trim());
+        } catch (NumberFormatException e) {
+            return false;
+        }
+    }
+
+    /**
+     * Turns a configured reward into EXP.
+     * @param reward A number, or a range such as {@code 3~7} to roll in.
+     * @return The EXP, 0 for a reward that is not valid.
+     */
+    private int rollReward(String reward) {
+        try {
+            if (!reward.contains("~")) {
+                return Integer.parseInt(reward.trim());
+            }
+            String[] parts = reward.split("~");
+            if (parts.length == 2) {
+                int min = Integer.parseInt(parts[0].trim());
+                int max = Integer.parseInt(parts[1].trim());
+                if (min <= max) {
+                    return ThreadLocalRandom.current().nextInt(max - min + 1) + min;
                 }
-            } else {
-                return Integer.parseInt(configValue.trim());
             }
         } catch (NumberFormatException e) {
-            plugin.getLogger().warning("Invalid EXP configuration value: " + configValue);
+            plugin.getLogger().warning("Invalid EXP configuration value: " + reward);
         }
         return 0;
     }
@@ -191,82 +148,54 @@ public class ExperienceManager {
      * profession they wear next.</p>
      * @param player The player.
      * @param session The player's cached session.
-     * @param expGained The amount of experience gained.
+     * @param expGained The EXP to add.
      */
     public void calculateExpAndLevel(Player player, ActiveProfessionSession session, int expGained) {
+        UUID playerUuid = player.getUniqueId();
         String professionCode = session.professionCode();
-        MCIdentityManager.ProfessionLevelConfig levelConfig = MCIdentityManager.getProfessionLevelConfig(professionCode);
-
         ProfessionProgress before = session.progress();
-        ProfessionProgressRecord after = advance(player, before, expGained, levelConfig.maxLevel(), levelConfig.expUp());
+        ProfessionProgressRecord after = advance(before, expGained, MCIdentityManager.getProfessionLevelConfig(professionCode));
+
+        // RAM first, so the action bar moves at once; the provider writes storage
+        // and refreshes the cache again on completion.
+        MCIdentityManager.updateProgress(playerUuid, professionCode, after);
+        MCIdentityProvider.instance.updateProgress(playerUuid, professionCode, after);
+
         int levelsGained = after.level() - before.getLevel();
-
-        // Optimistic update first, so the action bar moves at once; the
-        // provider writes storage and refreshes the cache again on completion.
-        MCIdentityManager.updateProgress(player.getUniqueId(), professionCode, after);
-        MCIdentityProvider.instance.updateProgress(player.getUniqueId(), professionCode, after);
-
         if (levelsGained > 0) {
             PlayerStats stats = session.stats();
             PlayerStatsRecord newStats = PlayerStatsRecord.copyOf(stats)
                 .withStatPoints(stats.getStatPoints() + levelsGained * BaseProfession.STAT_POINTS_PER_LEVEL);
-            MCIdentityManager.updateStats(player.getUniqueId(), newStats);
-            MCIdentityProvider.instance.updateStats(player.getUniqueId(), newStats);
-        }
-    }
-
-    /**
-     * Applies the earned EXP, announcing every level crossed along the way.
-     * @param player The player earning the EXP.
-     * @param progress The profession's current progress.
-     * @param expGained The EXP just earned.
-     * @param maxLevel The profession's level cap.
-     * @param expUp The EXP one level costs.
-     * @return The profession's new level and EXP.
-     */
-    private ProfessionProgressRecord advance(Player player, ProfessionProgress progress, int expGained, int maxLevel, int expUp) {
-        int currentLevel = progress.getLevel();
-        if (currentLevel >= maxLevel) {
-            return new ProfessionProgressRecord(currentLevel, 0);
-        }
-
-        int currentExp = progress.getExp() + expGained;
-        while (expUp > 0 && currentExp >= expUp && currentLevel < maxLevel) {
-            currentExp -= expUp;
-            currentLevel++;
-            announceLevelUp(player, currentLevel);
-        }
-        if (currentLevel >= maxLevel) {
-            currentExp = 0;
-        }
-        return new ProfessionProgressRecord(currentLevel, currentExp);
-    }
-
-    /**
-     * Tells the player they levelled, and refreshes the GUI if it is open.
-     * @param player The player who levelled.
-     * @param level The level just reached.
-     */
-    private void announceLevelUp(Player player, int level) {
-        Schedulers.forEntity(player).run(plugin, st -> {
-            player.sendMessage(levelUpMessage(level));
-
-            // Re-open GUI if currently open to refresh stats/level display
-            String title = player.getOpenInventory().getTitle();
-            if (title.equals("Identity GUI") && plugin.getCommand("identity") != null
-                    && plugin.getCommand("identity").getExecutor() instanceof MCIdentityCommand cmd) {
-                cmd.openIdentityGui(player);
+            MCIdentityManager.updateStats(playerUuid, newStats);
+            MCIdentityProvider.instance.updateStats(playerUuid, newStats);
+            for (int level = before.getLevel() + 1; level <= after.level(); level++) {
+                announceLevelUp(player, level);
             }
-        }, null);
+        }
     }
 
-    private static String levelUpMessage(int level) {
-        return ChatColor.GREEN + MessageComponents.value(
-                        "mcidentity.experience.level_up.prefix",
-                        "Level Up! You are now level ",
-                        level,
-                        "mcidentity.experience.level_up.suffix",
-                        "!"
-                );
+    /**
+     * Adds EXP to a profession's progress. The EXP left at the level cap is dropped.
+     * @param progress The current progress.
+     * @param expGained The EXP to add.
+     * @param config The profession's level cap and the EXP one level costs.
+     * @return The new progress.
+     */
+    private static ProfessionProgressRecord advance(ProfessionProgress progress, int expGained,
+                                                    MCIdentityManager.ProfessionLevelConfig config) {
+        int level = progress.getLevel();
+        int exp = progress.getExp() + expGained;
+        while (config.expUp() > 0 && exp >= config.expUp() && level < config.maxLevel()) {
+            exp -= config.expUp();
+            level++;
+        }
+        return new ProfessionProgressRecord(level, level >= config.maxLevel() ? 0 : exp);
+    }
+
+    private void announceLevelUp(Player player, int level) {
+        plugin.scheduler().runForEntity(player, () -> {
+            player.sendMessage(ChatColor.GREEN + "Level Up! You are now level " + level + "!");
+            OpenIdentityGui.refresh(plugin, player);
+        });
     }
 }

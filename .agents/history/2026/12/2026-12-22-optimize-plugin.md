@@ -33,3 +33,12 @@ Less code to maintain with the same behaviour: the build comes from the conventi
 - `common` now exposes `api` to its consumers instead of hiding it.
 - `exportJar` and `ENGINE_PLUGIN_JAR_PATH` are gone; the GitHub release ships the jar.
 - `./gradlew build` passes, and the engine jar holds the same resources and classes as before apart from the removed entry points.
+
+### Task 2: refactor/single-responsibility
+
+- The scheduler, the `agents` block, the tool contract and registration, head textures, error text and the HTTP client come from MCLibs, which is now a required plugin. The local copies and their tests are gone.
+- `MCIdentityPlugin` in `bukkit` is the only plugin class; `platforms/engine` holds resources only. It replaces the abstract base, `StorageBootstrap` and `ListenerRegistrar`, and listeners get their services from it instead of static holders and `Object` handles in `MCIdentityManager`.
+- `MCIdentityStatsListener` is split into `StatsListener` (events) and `IdentityVisuals` (drawing). `ExperienceManager` has one reward lookup for its three award methods; tests written against the old code cover it.
+- `DatabaseWorker` and `CentralStorageClient` in `common`, and `DatabaseOptions` and `StorageRetry` in `bukkit`, are public so the add-ons can drop their copies.
+- `CentralStorageClient` stays local: the MCLibs client drops running requests on close, and the last writes of a stopping server must arrive.
+- A central server URL that is not http or https now disables the plugin with a message, instead of failing each request.
