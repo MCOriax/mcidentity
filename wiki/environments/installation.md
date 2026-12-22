@@ -2,7 +2,7 @@
 
 [← Back to README](../../README.md)
 
-The plugin runs on **SpigotMC**, **PaperMC**, and **Folia** servers. Use the build for your platform and follow the steps below.
+The plugin runs on **SpigotMC**, **PaperMC**, and **Folia** servers. One jar runs on all of them.
 
 1. Place the plugin JAR in your server's `plugins/` folder.
 2. Start the server once to generate the default configuration.

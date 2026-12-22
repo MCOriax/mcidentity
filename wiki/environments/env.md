@@ -48,8 +48,8 @@ env:
 
 ### Automatic releases
 
-You normally do not publish by hand. `.github/workflows/publish.yml` runs on
-every push to `master` and reads `project-version` from `gradle.properties`:
+You normally do not publish by hand. `.github/workflows/publish.yml` runs when
+a `release/{version}` pull request merges and reads `project-version` from `gradle.properties`:
 
 * If the tag `v{version}` (for example `v4.7.0`) already exists, it stops and
   publishes nothing — an ordinary merge is a no-op.

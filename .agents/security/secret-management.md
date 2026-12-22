@@ -9,10 +9,8 @@ related:
   - "[[central-server-rest-specs]]"
 source-paths:
   - settings.gradle
-  - platforms/spigotmc/src/main/resources/config.yml
-  - platforms/papermc/src/main/resources/config.yml
-  - platforms/foliamc/src/main/resources/config.yml
-updated: 2026-12-04
+  - platforms/engine/src/main/resources/config.yml
+updated: 2026-12-22
 ---
 
 # Secret Management

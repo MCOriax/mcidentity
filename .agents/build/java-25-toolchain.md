@@ -9,7 +9,7 @@ related:
 source-paths:
   - build.gradle
   - settings.gradle
-updated: 2026-12-04
+updated: 2026-12-22
 ---
 
 # Java 25 Toolchain
@@ -19,8 +19,7 @@ Every module builds and tests against a Java 25 toolchain provisioned by Gradle.
 ## Facts
 
 - The Java 25 toolchain is configured by the `io.github.mcengine.build-logic`
-  convention plugin applied in the root `build.gradle` (see the comment at the top of
-  that file).
+  convention plugin applied in the root `build.gradle`.
 - The `org.gradle.toolchains.foojay-resolver-convention` plugin (version `1.0.0`, in
   `settings.gradle`) downloads the JDK when it is not installed.
 

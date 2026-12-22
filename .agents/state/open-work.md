@@ -3,14 +3,15 @@ name: Open Work
 description: Work that is in progress or planned for this repository, with the evidence for each item.
 tags:
   - agents/state
-updated: 2026-12-04
+updated: 2026-12-22
 ---
 
 # Open Work
 
 ## In Progress
 
-- No code work is in progress. No `TODO`, `FIXME`, `HACK` or `XXX` marker exists in the Java, Gradle or workflow files.
+- [ ] Optimize the plugin for release 6.0.0, evidence: [[2026-12-22-optimize-plugin]].
+- No `TODO`, `FIXME`, `HACK` or `XXX` marker exists in the Java, Gradle or workflow files.
 
 ## Planned
 

@@ -9,8 +9,8 @@ related:
   - "[Folia Compatibility Check](../skills/folia-compatibility-check/SKILL.md)"
 source-paths:
   - bukkit/src/main/java/io/github/mcoriax/mcidentity/bukkit/scheduler/
-  - platforms/foliamc/src/main/java/io/github/mcoriax/mcidentity/foliamc/scheduler/
-updated: 2026-12-04
+  - platforms/engine/src/main/java/io/github/mcoriax/mcidentity/engine/scheduler/
+updated: 2026-12-22
 ---
 
 # Folia Threading Model
@@ -32,7 +32,7 @@ Folia replaces the single main thread with region threads; MCIdentity hides this
 | `bukkit/scheduler/PlatformScheduler` | The abstraction all plugin code schedules through. |
 | `bukkit/scheduler/Schedulers` | The registry holding the scheduler installed at enable time. |
 | `bukkit/scheduler/BukkitPlatformScheduler` | SpigotMC and PaperMC implementation (classic main thread). |
-| `platforms/foliamc/.../scheduler/FoliaPlatformScheduler` | Folia region-aware implementation. |
+| `platforms/engine/.../scheduler/FoliaPlatformScheduler` | Folia region-aware implementation. |
 
 ## Rules and Invariants
 
