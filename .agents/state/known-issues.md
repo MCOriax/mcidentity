@@ -29,6 +29,13 @@ updated: 2026-12-22
 - **Workaround:** Run `./gradlew :common:test` and `./gradlew build`.
 - **Evidence:** [[module-isolation]]
 
+## No `deal_damage` EXP against players ^pvp-damage-exp
+
+- **Where:** `bukkit/listeners/StatsListener`, `bukkit/listeners/CombatExpListener`
+- **Symptom:** A player with a session absorbs a hit into their own health, which sets the event damage to 0 before EXP is awarded. The attacker's `deal_damage`, `deal_ranged_damage` and `critical_hit` EXP then sees 0.
+- **Workaround:** None. `receive_damage` EXP of the victim is right.
+- **Evidence:** `StatsListener#onEntityDamage`
+
 ## Missing tag for 4.6.1 ^missing-tags
 
 - **Where:** Git tags on the remote
