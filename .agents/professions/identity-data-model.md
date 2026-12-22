@@ -12,7 +12,7 @@ source-paths:
   - common/src/main/java/io/github/mcoriax/mcidentity/common/BaseProfession.java
   - common/src/main/java/io/github/mcoriax/mcidentity/common/SessionCache.java
   - bukkit/src/main/java/io/github/mcoriax/mcidentity/bukkit/profession/ProfessionWearing.java
-updated: 2026-12-04
+updated: 2026-12-22
 ---
 
 # Identity Data Model
@@ -29,6 +29,9 @@ Since 5.0.0 MCIdentity is a profession manager: one character per player, keyed 
 - `player_profession_progress` holds level and EXP per (player, profession). A
   profession never worn starts at level 1 (`ProfessionProgressRecord.starting()` in
   `common/model`).
+- `/identity stats add` spends points through `commands/utils/UpdateIdentityStats`, which
+  fires the cancellable `MCIdentityStatAddEvent` first. `common` is pure Java, so
+  `MCIdentityProvider.addStat` cannot fire it.
 - Every level of any profession grants `BaseProfession.STAT_POINTS_PER_LEVEL` (100)
   stat points. Passive EXP goes to the base profession only.
 

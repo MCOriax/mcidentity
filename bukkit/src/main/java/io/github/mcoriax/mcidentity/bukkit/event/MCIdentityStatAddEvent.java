@@ -9,7 +9,10 @@ import org.jetbrains.annotations.Nullable;
 import java.util.UUID;
 
 /**
- * Called when a specific stat is added to or incremented for a player.
+ * Fired before a player spends stat points on a stat. Cancelling keeps the points
+ * and the stat as they are.
+ *
+ * <p>Writes through {@code MCIdentityProvider} do not fire it.</p>
  */
 public class MCIdentityStatAddEvent extends MCIdentityEvent implements Cancellable {
 
