@@ -3,6 +3,8 @@ import org.gradle.api.tasks.PathSensitivity
 dependencies {
     // spigot-api does not expose the annotations it uses.
     compileOnly 'org.jetbrains:annotations:26.1.0'
+
+    testImplementation 'org.mockito:mockito-core:5.23.0'
 }
 
 test {
