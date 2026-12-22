@@ -4,7 +4,7 @@ description: A review checklist for auditing a new listener or scheduled task fo
 metadata:
   tags: agents/skill area/threading
   related: "folia-threading-model async-first-policy"
-  updated: "2026-12-14"
+  updated: "2026-12-22"
 ---
 
 # Folia Compatibility Check
@@ -20,7 +20,7 @@ Outcome: a listener or task confirmed safe on Folia region threads, or a list of
 Answer each question YES or NO for the code under review; for every NO, record the
 offending line and the fix.
 
-1. Does it avoid Bukkit `getScheduler()` calls and use `PlatformScheduler` instead?
+1. Does it avoid Bukkit `getScheduler()` calls and use `plugin.scheduler()` instead?
 2. Are all world and block mutations run on the region that owns the location?
 3. Are all entity, player and inventory mutations run on that entity's scheduler?
 4. Does it avoid touching entities or blocks outside the region it currently owns?

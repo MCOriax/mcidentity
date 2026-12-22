@@ -1,6 +1,6 @@
 name: ${name}
 version: ${version}
-main: io.github.mcoriax.mcidentity.engine.MCIdentityEnginePlugin
+main: io.github.mcoriax.mcidentity.bukkit.MCIdentityPlugin
 commands:
   identity:
     description: Wear a profession and view your stats

@@ -12,7 +12,6 @@ import org.bukkit.event.inventory.InventoryAction;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryType;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.plugin.java.JavaPlugin;
 
 /**
  * Handles magic and economy related EXP actions:
@@ -27,17 +26,14 @@ public class MagicAndEconomyExpListener implements Listener {
     /** Result slot index of both merchant and anvil inventories. */
     private static final int RESULT_SLOT = 2;
 
-    /**
-     * The plugin instance.
-     */
-    private final JavaPlugin plugin;
+    private final ExperienceManager exp;
 
     /**
-     * Creates a new MagicAndEconomyExpListener.
-     * @param plugin The plugin instance.
+     * Creates the listener.
+     * @param exp Awards the EXP.
      */
-    public MagicAndEconomyExpListener(JavaPlugin plugin) {
-        this.plugin = plugin;
+    public MagicAndEconomyExpListener(ExperienceManager exp) {
+        this.exp = exp;
     }
 
     /**
@@ -46,11 +42,6 @@ public class MagicAndEconomyExpListener implements Listener {
      */
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onEnchantItem(EnchantItemEvent event) {
-        ExperienceManager exp = ExperienceManager.get();
-        if (exp == null) {
-            return;
-        }
-
         Player player = event.getEnchanter();
         ItemStack item = event.getItem();
         if (item == null || item.getType() == Material.AIR) {
@@ -82,11 +73,6 @@ public class MagicAndEconomyExpListener implements Listener {
 
         ItemStack result = event.getCurrentItem();
         if (result == null || result.getType() == Material.AIR) {
-            return;
-        }
-
-        ExperienceManager exp = ExperienceManager.get();
-        if (exp == null) {
             return;
         }
 

@@ -1,5 +1,7 @@
 package io.github.mcoriax.mcidentity.bukkit.listeners;
 
+import io.github.mcoriax.mcidentity.bukkit.MCIdentityPlugin;
+import io.github.mcoriax.mcidentity.bukkit.util.BlockFlag;
 import io.github.mcoriax.mcidentity.bukkit.util.ExpAction;
 import io.github.mcoriax.mcidentity.bukkit.util.ExperienceManager;
 import org.bukkit.block.Block;
@@ -11,9 +13,6 @@ import org.bukkit.event.block.BlockPlaceEvent;
 import org.bukkit.event.player.PlayerItemConsumeEvent;
 import org.bukkit.event.player.PlayerShearEntityEvent;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.metadata.FixedMetadataValue;
-import org.bukkit.metadata.MetadataValue;
-import org.bukkit.plugin.java.JavaPlugin;
 
 /**
  * Handles building and survival related EXP actions:
@@ -29,17 +28,16 @@ public class BuildingAndSurvivalExpListener implements Listener {
     /** Metadata key used to flag blocks that were already rewarded once. */
     private static final String PLACED_METADATA_KEY = "mcidentity_placed";
 
-    /**
-     * The plugin instance.
-     */
-    private final JavaPlugin plugin;
+    private final MCIdentityPlugin plugin;
+    private final ExperienceManager exp;
 
     /**
-     * Creates a new BuildingAndSurvivalExpListener.
-     * @param plugin The plugin instance.
+     * Creates the listener.
+     * @param plugin The plugin.
      */
-    public BuildingAndSurvivalExpListener(JavaPlugin plugin) {
+    public BuildingAndSurvivalExpListener(MCIdentityPlugin plugin) {
         this.plugin = plugin;
+        this.exp = plugin.experience();
     }
 
     /**
@@ -48,19 +46,14 @@ public class BuildingAndSurvivalExpListener implements Listener {
      */
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onBlockPlace(BlockPlaceEvent event) {
-        ExperienceManager exp = ExperienceManager.get();
-        if (exp == null) {
-            return;
-        }
-
         Player player = event.getPlayer();
         Block block = event.getBlockPlaced();
 
         // Anti-exploit: skip blocks placed where we have already rewarded a placement.
-        if (hasPlacedFlag(block)) {
+        if (BlockFlag.isSet(block, plugin, PLACED_METADATA_KEY)) {
             return;
         }
-        block.setMetadata(PLACED_METADATA_KEY, new FixedMetadataValue(plugin, Boolean.TRUE));
+        BlockFlag.set(block, plugin, PLACED_METADATA_KEY);
 
         exp.awardExp(player, ExpAction.PLACE_BLOCK, block.getType().name().toLowerCase());
     }
@@ -77,11 +70,6 @@ public class BuildingAndSurvivalExpListener implements Listener {
             return;
         }
 
-        ExperienceManager exp = ExperienceManager.get();
-        if (exp == null) {
-            return;
-        }
-
         exp.awardExp(event.getPlayer(), ExpAction.CONSUME_FOOD, item.getType().name().toLowerCase());
     }
 
@@ -91,29 +79,6 @@ public class BuildingAndSurvivalExpListener implements Listener {
      */
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onShearEntity(PlayerShearEntityEvent event) {
-        ExperienceManager exp = ExperienceManager.get();
-        if (exp == null) {
-            return;
-        }
-
         exp.awardExp(event.getPlayer(), ExpAction.SHEAR_ENTITY, event.getEntity().getType().name().toLowerCase());
-    }
-
-    /**
-     * Checks whether a block already carries our "rewarded placement" flag.
-     * @param block The block.
-     * @return true if the block was already rewarded for a placement.
-     */
-    private boolean hasPlacedFlag(Block block) {
-        if (!block.hasMetadata(PLACED_METADATA_KEY)) {
-            return false;
-        }
-        for (MetadataValue value : block.getMetadata(PLACED_METADATA_KEY)) {
-            // Only trust the flag written by this plugin instance.
-            if (value.getOwningPlugin() == plugin && value.asBoolean()) {
-                return true;
-            }
-        }
-        return false;
     }
 }

@@ -2,15 +2,14 @@ package io.github.mcoriax.mcidentity.bukkit.util;
 
 import io.github.mcoriax.mcidentity.api.db.IMCIdentityDB;
 import io.github.mcoriax.mcidentity.api.model.ActiveProfessionSession;
-import io.github.mcoriax.mcidentity.bukkit.scheduler.PlatformScheduler;
-import io.github.mcoriax.mcidentity.bukkit.scheduler.Schedulers;
+import io.github.mcengine.mclibs.bukkit.scheduler.PlatformScheduler;
+import io.github.mcoriax.mcidentity.bukkit.MCIdentityPlugin;
 import io.github.mcoriax.mcidentity.common.BaseProfession;
 import io.github.mcoriax.mcidentity.common.MCIdentityManager;
 import io.github.mcoriax.mcidentity.common.MCIdentityProvider;
 import io.github.mcoriax.mcidentity.common.model.PlayerStatsRecord;
 import io.github.mcoriax.mcidentity.common.model.ProfessionProgressRecord;
 import org.bukkit.entity.Player;
-import org.bukkit.plugin.java.JavaPlugin;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -52,9 +51,9 @@ class ExperienceManagerTest {
         new MCIdentityProvider(database);
         when(player.getUniqueId()).thenReturn(playerUuid);
 
-        JavaPlugin plugin = mock(JavaPlugin.class);
+        MCIdentityPlugin plugin = mock(MCIdentityPlugin.class);
         when(plugin.getLogger()).thenReturn(Logger.getAnonymousLogger());
-        Schedulers.set(scheduler);
+        when(plugin.scheduler()).thenReturn(scheduler);
         experience = new ExperienceManager(plugin);
 
         MCIdentityManager.setProfessionLevelConfig(MINER, MAX_LEVEL, EXP_UP);
@@ -154,7 +153,7 @@ class ExperienceManagerTest {
         assertProgress(4, 5);
         int perLevel = (statPoints() - 1) / 3;
         assertEquals(BaseProfession.STAT_POINTS_PER_LEVEL, perLevel);
-        verify(scheduler, times(3)).runForEntity(any(), any(), any());
+        verify(scheduler, times(3)).runForEntity(any(), any());
         verify(database).updateStats(any(), any());
     }
 

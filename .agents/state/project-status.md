@@ -25,10 +25,8 @@ updated: 2026-12-22
 | Check | Command | Last Result | Verified |
 |-------|---------|-------------|----------|
 | Full build and tests | `./gradlew build` | passed | 2026-12-22 |
-| Data-layer tests and boundary test | `./gradlew :common:test` | not run | 2026-12-04 |
-| Universal jar | `./gradlew :platforms:engine:shadowJar` | not run | 2026-12-04 |
 
-Test sources exist in `common` (17 test classes), `bukkit` (2), `tools` (3) and `platforms/engine` (2). `api` has none.
+Where the tests are: [[repository-map#Where the Tests Are]].
 
 ## Versions and Environment
 

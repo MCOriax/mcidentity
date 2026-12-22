@@ -17,7 +17,6 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.entity.ItemSpawnEvent;
 import org.bukkit.event.player.PlayerBucketEmptyEvent;
 import org.bukkit.event.player.PlayerShearEntityEvent;
-import org.bukkit.plugin.java.JavaPlugin;
 
 /**
  * Handles ranching and wildlife related EXP actions:
@@ -37,17 +36,14 @@ public class RanchingAndWildlifeExpListener implements Listener {
     /** Maximum distance from a sniffer dig to look for the player to credit. */
     private static final double SNIFFER_ATTRIBUTION_RADIUS = 12.0D;
 
-    /**
-     * The plugin instance.
-     */
-    private final JavaPlugin plugin;
+    private final ExperienceManager exp;
 
     /**
-     * Creates a new RanchingAndWildlifeExpListener.
-     * @param plugin The plugin instance.
+     * Creates the listener.
+     * @param exp Awards the EXP.
      */
-    public RanchingAndWildlifeExpListener(JavaPlugin plugin) {
-        this.plugin = plugin;
+    public RanchingAndWildlifeExpListener(ExperienceManager exp) {
+        this.exp = exp;
     }
 
     /**
@@ -56,11 +52,6 @@ public class RanchingAndWildlifeExpListener implements Listener {
      */
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onShearEntity(PlayerShearEntityEvent event) {
-        ExperienceManager exp = ExperienceManager.get();
-        if (exp == null) {
-            return;
-        }
-
         Player player = event.getPlayer();
         Entity entity = event.getEntity();
 
@@ -87,11 +78,6 @@ public class RanchingAndWildlifeExpListener implements Listener {
             return;
         }
 
-        ExperienceManager exp = ExperienceManager.get();
-        if (exp == null) {
-            return;
-        }
-
         exp.awardExp(event.getPlayer(), ExpAction.SPAWN_AXOLOTL_BUCKET);
     }
 
@@ -114,11 +100,6 @@ public class RanchingAndWildlifeExpListener implements Listener {
 
         Player farmer = PlayerProximity.findNearest(drop.getLocation(), SNIFFER_ATTRIBUTION_RADIUS);
         if (farmer == null) {
-            return;
-        }
-
-        ExperienceManager exp = ExperienceManager.get();
-        if (exp == null) {
             return;
         }
 

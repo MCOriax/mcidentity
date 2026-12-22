@@ -1,6 +1,7 @@
 package io.github.mcoriax.mcidentity.bukkit.commands;
 
 import io.github.mcoriax.mcidentity.api.model.ActiveProfessionSession;
+import io.github.mcoriax.mcidentity.bukkit.MCIdentityPlugin;
 import io.github.mcoriax.mcidentity.bukkit.commands.utils.HandleStatsCommand;
 import io.github.mcoriax.mcidentity.bukkit.commands.utils.OpenIdentityGui;
 import io.github.mcoriax.mcidentity.bukkit.commands.utils.RenderProfessionInfo;
@@ -14,7 +15,6 @@ import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
-import org.bukkit.plugin.java.JavaPlugin;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Locale;
@@ -29,13 +29,13 @@ public class MCIdentityCommand implements CommandExecutor {
     /**
      * The plugin instance.
      */
-    private final JavaPlugin plugin;
+    private final MCIdentityPlugin plugin;
 
     /**
      * Creates a new MCIdentityCommand.
      * @param plugin The plugin instance.
      */
-    public MCIdentityCommand(JavaPlugin plugin) {
+    public MCIdentityCommand(MCIdentityPlugin plugin) {
         this.plugin = plugin;
     }
 
@@ -56,7 +56,7 @@ public class MCIdentityCommand implements CommandExecutor {
 
         if (args.length == 0) {
             if (permitted(player, Permissions.USE)) {
-                openIdentityGui(player);
+                OpenIdentityGui.execute(plugin, player);
             }
             return true;
         }
@@ -129,13 +129,5 @@ public class MCIdentityCommand implements CommandExecutor {
             return;
         }
         RenderProfessionInfo.execute(player, session.get());
-    }
-
-    /**
-     * Opens the main identity GUI for the player.
-     * @param player The player to open the GUI for.
-     */
-    public void openIdentityGui(Player player) {
-        OpenIdentityGui.execute(plugin, player);
     }
 }

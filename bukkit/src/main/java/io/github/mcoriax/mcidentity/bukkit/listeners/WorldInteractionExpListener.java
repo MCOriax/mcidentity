@@ -1,5 +1,6 @@
 package io.github.mcoriax.mcidentity.bukkit.listeners;
 
+import io.github.mcoriax.mcidentity.bukkit.MCIdentityPlugin;
 import io.github.mcoriax.mcidentity.bukkit.util.BlockFlag;
 import io.github.mcoriax.mcidentity.bukkit.util.CooldownTracker;
 import io.github.mcoriax.mcidentity.bukkit.util.ExpAction;
@@ -23,7 +24,6 @@ import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ArmorMeta;
 import org.bukkit.inventory.meta.trim.ArmorTrim;
-import org.bukkit.plugin.java.JavaPlugin;
 
 import java.util.Set;
 import java.util.UUID;
@@ -65,10 +65,9 @@ public class WorldInteractionExpListener implements Listener {
             Material.PITCHER_PLANT
     );
 
-    /**
-     * The plugin instance.
-     */
-    private final JavaPlugin plugin;
+    private final MCIdentityPlugin plugin;
+    private final ExperienceManager exp;
+
     /**
      * Cooldown for campfire-lighting rewards.
      */
@@ -79,11 +78,12 @@ public class WorldInteractionExpListener implements Listener {
     private final CooldownTracker washCooldown = new CooldownTracker(3_000L);
 
     /**
-     * Creates a new WorldInteractionExpListener.
-     * @param plugin The plugin instance.
+     * Creates the listener.
+     * @param plugin The plugin.
      */
-    public WorldInteractionExpListener(JavaPlugin plugin) {
+    public WorldInteractionExpListener(MCIdentityPlugin plugin) {
         this.plugin = plugin;
+        this.exp = plugin.experience();
     }
 
     /**
@@ -134,11 +134,6 @@ public class WorldInteractionExpListener implements Listener {
         }
         BlockFlag.set(block, plugin, FLOWER_PLANTED_FLAG);
 
-        ExperienceManager exp = ExperienceManager.get();
-        if (exp == null) {
-            return;
-        }
-
         exp.awardExp(event.getPlayer(), ExpAction.PLANT_FLOWER, block.getType().name().toLowerCase());
     }
 
@@ -161,11 +156,6 @@ public class WorldInteractionExpListener implements Listener {
         }
         // Anti-exploit: rate-limit so repeated dips into the same cauldron cannot be farmed.
         if (!washCooldown.tryAcquire(player.getUniqueId())) {
-            return;
-        }
-
-        ExperienceManager exp = ExperienceManager.get();
-        if (exp == null) {
             return;
         }
 
@@ -196,11 +186,6 @@ public class WorldInteractionExpListener implements Listener {
             return;
         }
 
-        ExperienceManager exp = ExperienceManager.get();
-        if (exp == null) {
-            return;
-        }
-
         exp.awardExp(player, ExpAction.IGNITE_CAMPFIRE, block.getType().name().toLowerCase());
     }
 
@@ -212,11 +197,6 @@ public class WorldInteractionExpListener implements Listener {
     private void handleSweetBerries(Player player, Block block) {
         // Berries are only collected once the bush has grown them; harvesting resets the age.
         if (!(block.getBlockData() instanceof Ageable ageable) || ageable.getAge() < SWEET_BERRY_RIPE_AGE) {
-            return;
-        }
-
-        ExperienceManager exp = ExperienceManager.get();
-        if (exp == null) {
             return;
         }
 
@@ -238,11 +218,6 @@ public class WorldInteractionExpListener implements Listener {
             return;
         }
         BlockFlag.set(block, plugin, BRUSHED_FLAG);
-
-        ExperienceManager exp = ExperienceManager.get();
-        if (exp == null) {
-            return;
-        }
 
         exp.awardExp(player, ExpAction.BRUSH_ARCHAEOLOGY, block.getType().name().toLowerCase());
     }
@@ -266,11 +241,6 @@ public class WorldInteractionExpListener implements Listener {
         }
         BlockFlag.set(block, plugin, ENDER_EYE_FLAG);
 
-        ExperienceManager exp = ExperienceManager.get();
-        if (exp == null) {
-            return;
-        }
-
         exp.awardExp(player, ExpAction.USE_ENDER_EYE_PORTAL);
     }
 
@@ -290,11 +260,6 @@ public class WorldInteractionExpListener implements Listener {
             return;
         }
         BlockFlag.set(block, plugin, FLOWER_POTTED_FLAG);
-
-        ExperienceManager exp = ExperienceManager.get();
-        if (exp == null) {
-            return;
-        }
 
         exp.awardExp(player, ExpAction.PLANT_FLOWER, item.getType().name().toLowerCase());
     }

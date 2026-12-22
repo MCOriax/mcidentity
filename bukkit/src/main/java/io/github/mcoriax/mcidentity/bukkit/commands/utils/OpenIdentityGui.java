@@ -1,7 +1,7 @@
 package io.github.mcoriax.mcidentity.bukkit.commands.utils;
 
 import io.github.mcoriax.mcidentity.api.model.ActiveProfessionSession;
-import io.github.mcoriax.mcidentity.bukkit.scheduler.Schedulers;
+import io.github.mcoriax.mcidentity.bukkit.MCIdentityPlugin;
 import io.github.mcoriax.mcidentity.common.MCIdentityManager;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
@@ -10,7 +10,6 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
-import org.bukkit.plugin.java.JavaPlugin;
 
 import java.util.List;
 
@@ -43,8 +42,8 @@ public final class OpenIdentityGui {
      * @param plugin The plugin instance.
      * @param player The player to open the GUI for.
      */
-    public static void execute(JavaPlugin plugin, Player player) {
-        Schedulers.forEntity(player).run(plugin, st -> {
+    public static void execute(MCIdentityPlugin plugin, Player player) {
+        plugin.scheduler().runForEntity(player, () -> {
             Inventory gui = Bukkit.createInventory(player, 9, TITLE);
 
             ItemStack blackGlass = new ItemStack(Material.BLACK_STAINED_GLASS_PANE);
@@ -62,7 +61,18 @@ public final class OpenIdentityGui {
             gui.setItem(PROFESSIONS_SLOT, professionsButton());
             gui.setItem(WORN_SLOT, wornProfession(player));
             player.openInventory(gui);
-        }, null);
+        });
+    }
+
+    /**
+     * Redraws the GUI when the player has it open. Call it on the player's thread.
+     * @param plugin The plugin instance.
+     * @param player The player.
+     */
+    public static void refresh(MCIdentityPlugin plugin, Player player) {
+        if (TITLE.equals(player.getOpenInventory().getTitle())) {
+            execute(plugin, player);
+        }
     }
 
     /**

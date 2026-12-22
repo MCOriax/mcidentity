@@ -11,7 +11,6 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.entity.CreatureSpawnEvent;
 import org.bukkit.event.raid.RaidFinishEvent;
 import org.bukkit.event.raid.RaidTriggerEvent;
-import org.bukkit.plugin.java.JavaPlugin;
 
 /**
  * Handles special event and boss related EXP actions:
@@ -27,17 +26,14 @@ public class SpecialEventsExpListener implements Listener {
     /** Maximum distance from a boss spawn to look for the summoning player. */
     private static final double BOSS_ATTRIBUTION_RADIUS = 16.0D;
 
-    /**
-     * The plugin instance.
-     */
-    private final JavaPlugin plugin;
+    private final ExperienceManager exp;
 
     /**
-     * Creates a new SpecialEventsExpListener.
-     * @param plugin The plugin instance.
+     * Creates the listener.
+     * @param exp Awards the EXP.
      */
-    public SpecialEventsExpListener(JavaPlugin plugin) {
-        this.plugin = plugin;
+    public SpecialEventsExpListener(ExperienceManager exp) {
+        this.exp = exp;
     }
 
     /**
@@ -51,11 +47,6 @@ public class SpecialEventsExpListener implements Listener {
             return;
         }
 
-        ExperienceManager exp = ExperienceManager.get();
-        if (exp == null) {
-            return;
-        }
-
         exp.awardExp(player, ExpAction.TRIGGER_RAID);
     }
 
@@ -65,11 +56,6 @@ public class SpecialEventsExpListener implements Listener {
      */
     @EventHandler(priority = EventPriority.MONITOR)
     public void onRaidFinish(RaidFinishEvent event) {
-        ExperienceManager exp = ExperienceManager.get();
-        if (exp == null) {
-            return;
-        }
-
         for (Player winner : event.getWinners()) {
             if (winner != null) {
                 exp.awardExp(winner, ExpAction.WIN_RAID);
@@ -84,11 +70,6 @@ public class SpecialEventsExpListener implements Listener {
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onCreatureSpawn(CreatureSpawnEvent event) {
         if (event.getSpawnReason() != CreatureSpawnEvent.SpawnReason.BUILD_WITHER) {
-            return;
-        }
-
-        ExperienceManager exp = ExperienceManager.get();
-        if (exp == null) {
             return;
         }
 

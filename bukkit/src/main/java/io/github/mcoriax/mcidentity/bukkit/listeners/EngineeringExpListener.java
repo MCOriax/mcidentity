@@ -1,5 +1,6 @@
 package io.github.mcoriax.mcidentity.bukkit.listeners;
 
+import io.github.mcoriax.mcidentity.bukkit.MCIdentityPlugin;
 import io.github.mcoriax.mcidentity.bukkit.util.BlockFlag;
 import io.github.mcoriax.mcidentity.bukkit.util.ExpAction;
 import io.github.mcoriax.mcidentity.bukkit.util.ExperienceManager;
@@ -13,7 +14,6 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.BlockPlaceEvent;
 import org.bukkit.event.entity.CreatureSpawnEvent;
-import org.bukkit.plugin.java.JavaPlugin;
 
 import java.util.Set;
 
@@ -60,17 +60,16 @@ public class EngineeringExpListener implements Listener {
             Material.NOTE_BLOCK
     );
 
-    /**
-     * The plugin instance.
-     */
-    private final JavaPlugin plugin;
+    private final MCIdentityPlugin plugin;
+    private final ExperienceManager exp;
 
     /**
-     * Creates a new EngineeringExpListener.
-     * @param plugin The plugin instance.
+     * Creates the listener.
+     * @param plugin The plugin.
      */
-    public EngineeringExpListener(JavaPlugin plugin) {
+    public EngineeringExpListener(MCIdentityPlugin plugin) {
         this.plugin = plugin;
+        this.exp = plugin.experience();
     }
 
     /**
@@ -79,11 +78,6 @@ public class EngineeringExpListener implements Listener {
      */
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onBlockPlace(BlockPlaceEvent event) {
-        ExperienceManager exp = ExperienceManager.get();
-        if (exp == null) {
-            return;
-        }
-
         Player player = event.getPlayer();
         Block block = event.getBlockPlaced();
         Material type = block.getType();
@@ -114,11 +108,6 @@ public class EngineeringExpListener implements Listener {
         CreatureSpawnEvent.SpawnReason reason = event.getSpawnReason();
         if (reason != CreatureSpawnEvent.SpawnReason.BUILD_IRONGOLEM
                 && reason != CreatureSpawnEvent.SpawnReason.BUILD_SNOWMAN) {
-            return;
-        }
-
-        ExperienceManager exp = ExperienceManager.get();
-        if (exp == null) {
             return;
         }
 

@@ -16,4 +16,3 @@ updated: 2026-12-22
 ## Planned
 
 - [ ] Fill in the license: `LICENSE` contains only the heading `# License`, evidence: `LICENSE`.
-- [ ] Share the remaining add-on code through the core (`MCIdentityBridge`, the Folia scheduler, an abstract plugin base): recorded as deferred, evidence: [[2026-10-11-phase-2-findings]].

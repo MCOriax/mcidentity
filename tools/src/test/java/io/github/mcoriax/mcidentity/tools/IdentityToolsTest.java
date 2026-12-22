@@ -1,5 +1,7 @@
 package io.github.mcoriax.mcidentity.tools;
 
+import io.github.mcengine.mclibs.api.agent.AgentTool;
+import io.github.mcengine.mclibs.api.agent.ToolCaller;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -57,7 +59,7 @@ class IdentityToolsTest {
             5, 100, 250, 1000, 3, stats, 18.5, 10, 20);
     }
 
-    private static List<PluginTool> tools(IdentityToolPort port) {
+    private static List<AgentTool> tools(IdentityToolPort port) {
         return List.of(new MyIdentityTool(port), new MyIdentityStatsTool(port));
     }
 
@@ -66,11 +68,11 @@ class IdentityToolsTest {
     void refusesNonPlayers() {
         FakePort port = new FakePort(Optional.of(sample()));
         List<ToolCaller> callers = List.of(
-            ToolCaller.UNKNOWN,
+            new ToolCaller(null, null),
             new ToolCaller("server", PLAYER.toString()),
             new ToolCaller("player", "not-a-uuid"),
             new ToolCaller("player", UUID.randomUUID().toString()));
-        for (PluginTool tool : tools(port)) {
+        for (AgentTool tool : tools(port)) {
             for (ToolCaller caller : callers) {
                 assertEquals(PlayerToolSupport.NOT_A_PLAYER, tool.execute(Map.of(), caller).join(),
                     tool.getName() + " for " + caller);
@@ -114,8 +116,9 @@ class IdentityToolsTest {
     @Test
     @DisplayName("Names are snake_case and schemas are valid JSON objects")
     void contractShape() {
-        for (PluginTool tool : tools(new FakePort(Optional.empty()))) {
+        for (AgentTool tool : tools(new FakePort(Optional.empty()))) {
             assertTrue(tool.getName().matches("[a-z][a-z0-9_]*"), tool.getName());
+            assertEquals("mcoriax.mcidentity.tool." + tool.getName(), tool.getPermission());
             assertTrue(!tool.getDescription().isBlank());
             assertTrue(!tool.getCategories().isEmpty());
             String schema = tool.getParametersJsonSchema();

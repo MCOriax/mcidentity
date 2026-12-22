@@ -18,11 +18,9 @@ import org.bukkit.event.player.PlayerItemConsumeEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.potion.PotionEffect;
 
 import java.util.Set;
-import java.util.UUID;
 
 /**
  * Handles magic, utility and combat related EXP actions:
@@ -53,21 +51,19 @@ public class UtilityAndCombatExpListener implements Listener {
             "darkness"
     );
 
-    /**
-     * The plugin instance.
-     */
-    private final JavaPlugin plugin;
+    private final ExperienceManager exp;
+
     /**
      * Cooldown for fire-ignition rewards.
      */
     private final CooldownTracker igniteCooldown = new CooldownTracker(3_000L);
 
     /**
-     * Creates a new UtilityAndCombatExpListener.
-     * @param plugin The plugin instance.
+     * Creates the listener.
+     * @param exp Awards the EXP.
      */
-    public UtilityAndCombatExpListener(JavaPlugin plugin) {
-        this.plugin = plugin;
+    public UtilityAndCombatExpListener(ExperienceManager exp) {
+        this.exp = exp;
     }
 
     /**
@@ -84,11 +80,6 @@ public class UtilityAndCombatExpListener implements Listener {
             return;
         }
 
-        ExperienceManager exp = ExperienceManager.get();
-        if (exp == null) {
-            return;
-        }
-
         exp.awardExp(player, ExpAction.IGNITE_FIRE);
     }
 
@@ -100,11 +91,6 @@ public class UtilityAndCombatExpListener implements Listener {
     public void onConsumePotion(PlayerItemConsumeEvent event) {
         ItemStack item = event.getItem();
         if (item == null || item.getType() != Material.POTION) {
-            return;
-        }
-
-        ExperienceManager exp = ExperienceManager.get();
-        if (exp == null) {
             return;
         }
 
@@ -134,11 +120,6 @@ public class UtilityAndCombatExpListener implements Listener {
             return;
         }
 
-        ExperienceManager exp = ExperienceManager.get();
-        if (exp == null) {
-            return;
-        }
-
         exp.awardExp(player, ExpAction.APPLY_DEBUFF);
     }
 
@@ -163,11 +144,6 @@ public class UtilityAndCombatExpListener implements Listener {
         }
         // A cure only starts when the zombie villager is under Weakness.
         if (!hasWeakness(zombie)) {
-            return;
-        }
-
-        ExperienceManager exp = ExperienceManager.get();
-        if (exp == null) {
             return;
         }
 

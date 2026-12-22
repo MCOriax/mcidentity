@@ -17,7 +17,7 @@ import java.util.UUID;
  * through the static methods here; nothing outside the {@code common} package
  * touches the underlying collections.</p>
  *
- * <p>Four kinds of state live behind this facade, each in its own package-private
+ * <p>Three kinds of state live behind this facade, each in its own package-private
  * holder so this class stays a facade rather than a container:</p>
  * <ul>
  *   <li><strong>Active sessions</strong> — {@link SessionCache}: which profession
@@ -26,8 +26,6 @@ import java.util.UUID;
  *   everything the profession files declare.</li>
  *   <li><strong>Per-player gameplay state</strong> — {@link PlayerStateStore}:
  *   swap cooldowns and the in-flight equip guard.</li>
- *   <li><strong>Platform handles</strong> — the three {@link Object} fields
- *   below, which let {@code common} hold Bukkit objects it must not import.</li>
  * </ul>
  *
  * <p>Every method is static and safe to call from any thread: the state holders
@@ -36,29 +34,6 @@ import java.util.UUID;
  * asynchronous database callbacks.</p>
  */
 public class MCIdentityManager {
-
-    /**
-     * The Bukkit {@code FileConfiguration} holding {@code textures.yml}.
-     *
-     * <p>Typed as {@link Object} because {@code common} is pure Java and must
-     * never import a platform type; the platform module casts it back on the
-     * way out. Set once during plugin enable.</p>
-     */
-    private static volatile Object texturesConfig;
-
-    /**
-     * The platform's experience manager instance.
-     *
-     * <p>Typed as {@link Object} for the same reason as {@link #texturesConfig}.</p>
-     */
-    private static volatile Object experienceManager;
-
-    /**
-     * The platform's registered stats listener instance.
-     *
-     * <p>Typed as {@link Object} for the same reason as {@link #texturesConfig}.</p>
-     */
-    private static volatile Object statsListener;
 
     /**
      * The level ceiling and per-level EXP requirement of one profession.
@@ -136,59 +111,6 @@ public class MCIdentityManager {
      */
     public static String formatTime(long millis) {
         return PlayerStateStore.formatTime(millis);
-    }
-
-    // --- Platform handles ---
-
-    /**
-     * Gets the {@code textures.yml} configuration handle.
-     * @return The configuration, or null before the plugin has enabled. The
-     *         platform module casts it back to its Bukkit type.
-     */
-    public static Object getTexturesConfig() {
-        return texturesConfig;
-    }
-
-    /**
-     * Stores the {@code textures.yml} configuration handle.
-     * @param config The platform's configuration object.
-     */
-    public static void setTexturesConfig(Object config) {
-        texturesConfig = config;
-    }
-
-    /**
-     * Gets the experience manager handle.
-     * @return The manager, or null before the plugin has enabled. The platform
-     *         module casts it back to its Bukkit type.
-     */
-    public static Object getExperienceManager() {
-        return experienceManager;
-    }
-
-    /**
-     * Stores the experience manager handle.
-     * @param manager The platform's experience manager.
-     */
-    public static void setExperienceManager(Object manager) {
-        experienceManager = manager;
-    }
-
-    /**
-     * Gets the stats listener handle.
-     * @return The listener, or null before the plugin has enabled. The platform
-     *         module casts it back to its Bukkit type.
-     */
-    public static Object getStatsListener() {
-        return statsListener;
-    }
-
-    /**
-     * Stores the stats listener handle.
-     * @param listener The platform's stats listener.
-     */
-    public static void setStatsListener(Object listener) {
-        statsListener = listener;
     }
 
     // --- Profession configuration ---

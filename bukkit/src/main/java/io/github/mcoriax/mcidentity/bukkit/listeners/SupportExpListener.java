@@ -9,7 +9,6 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.PotionSplashEvent;
-import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.projectiles.ProjectileSource;
 
@@ -47,17 +46,14 @@ public class SupportExpListener implements Listener {
             "hero_of_the_village"
     );
 
-    /**
-     * The plugin instance.
-     */
-    private final JavaPlugin plugin;
+    private final ExperienceManager exp;
 
     /**
-     * Creates a new SupportExpListener.
-     * @param plugin The plugin instance.
+     * Creates the listener.
+     * @param exp Awards the EXP.
      */
-    public SupportExpListener(JavaPlugin plugin) {
-        this.plugin = plugin;
+    public SupportExpListener(ExperienceManager exp) {
+        this.exp = exp;
     }
 
     /**
@@ -66,11 +62,6 @@ public class SupportExpListener implements Listener {
      */
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onPotionSplash(PotionSplashEvent event) {
-        ExperienceManager exp = ExperienceManager.get();
-        if (exp == null) {
-            return;
-        }
-
         ThrownPotion potion = event.getPotion();
         ProjectileSource source = potion.getShooter();
         if (!(source instanceof Player thrower) || !containsBeneficialEffect(potion)) {

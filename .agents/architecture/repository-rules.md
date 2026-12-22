@@ -40,6 +40,8 @@ file that owns its detail. Layout and commands are in [[repository-map]].
   with one `plugin.yml`.
 - **Storage facade.** All persistence goes through `IMCIdentityDB`. See
   [[storage-abstraction]].
+- **Shared code.** The scheduler, the AI contract, head textures, the central client and
+  error text come from MCLibs (`io.github.mcengine.mclibs`). Never copy or shade them.
 - **Async and Folia.** Never block the game thread, and route world or player work
   through `PlatformScheduler`. See [[async-first-policy]] and [[folia-threading-model]].
 - **Bottom-up changes.** Define contracts in `api` before implementing them. See
@@ -72,7 +74,7 @@ Never change any of these without explicit approval from the owner.
 
 Every pull request says which of these it is:
 
-- **Engine or cross-platform adjustment.** Touches `bukkit` schedulers or `platforms:engine`. Call this out in the pull
+- **Engine or cross-platform adjustment.** Touches scheduling in `bukkit`, or `platforms:engine`. Call this out in the pull
   request body.
 - **Pure API addition.** Confined to `api` and `common`, with no platform impact.
   Lower risk and reviewable on its own.

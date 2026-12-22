@@ -21,7 +21,6 @@ import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.plugin.java.JavaPlugin;
 
 /**
  * Handles specialty farming and pet related EXP actions:
@@ -34,21 +33,19 @@ import org.bukkit.plugin.java.JavaPlugin;
  */
 public class SpecialtyFarmingExpListener implements Listener {
 
-    /**
-     * The plugin instance.
-     */
-    private final JavaPlugin plugin;
+    private final ExperienceManager exp;
+
     /**
      * Cooldown for pet-feeding rewards.
      */
     private final CooldownTracker feedCooldown = new CooldownTracker(1_500L);
 
     /**
-     * Creates a new SpecialtyFarmingExpListener.
-     * @param plugin The plugin instance.
+     * Creates the listener.
+     * @param exp Awards the EXP.
      */
-    public SpecialtyFarmingExpListener(JavaPlugin plugin) {
-        this.plugin = plugin;
+    public SpecialtyFarmingExpListener(ExperienceManager exp) {
+        this.exp = exp;
     }
 
     /**
@@ -81,11 +78,6 @@ public class SpecialtyFarmingExpListener implements Listener {
             return;
         }
 
-        ExperienceManager exp = ExperienceManager.get();
-        if (exp == null) {
-            return;
-        }
-
         exp.awardExp(player, ExpAction.FEED_PET, target.getType().name().toLowerCase());
     }
 
@@ -97,11 +89,6 @@ public class SpecialtyFarmingExpListener implements Listener {
     public void onEggThrow(PlayerEggThrowEvent event) {
         // Only reward when the vanilla roll actually spawns at least one chick.
         if (!event.isHatching()) {
-            return;
-        }
-
-        ExperienceManager exp = ExperienceManager.get();
-        if (exp == null) {
             return;
         }
 
@@ -130,11 +117,6 @@ public class SpecialtyFarmingExpListener implements Listener {
         }
         // Only a full hive actually yields honey, which prevents instant re-harvesting.
         if (hive.getHoneyLevel() < hive.getMaximumHoneyLevel()) {
-            return;
-        }
-
-        ExperienceManager exp = ExperienceManager.get();
-        if (exp == null) {
             return;
         }
 

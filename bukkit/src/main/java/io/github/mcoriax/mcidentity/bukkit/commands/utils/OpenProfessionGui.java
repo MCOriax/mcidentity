@@ -1,8 +1,7 @@
 package io.github.mcoriax.mcidentity.bukkit.commands.utils;
 
+import io.github.mcoriax.mcidentity.bukkit.MCIdentityPlugin;
 import io.github.mcoriax.mcidentity.bukkit.permission.Permissions;
-import io.github.mcoriax.mcidentity.bukkit.scheduler.Schedulers;
-import io.github.mcoriax.mcidentity.bukkit.util.HeadTexture;
 import io.github.mcoriax.mcidentity.common.BaseProfession;
 import io.github.mcoriax.mcidentity.common.MCIdentityManager;
 import org.bukkit.Bukkit;
@@ -13,7 +12,6 @@ import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.persistence.PersistentDataType;
-import org.bukkit.plugin.java.JavaPlugin;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -48,6 +46,12 @@ public final class OpenProfessionGui {
      */
     private static final int MAX_PROFESSIONS = 45;
 
+    /**
+     * The back button's head texture when textures.yml has none.
+     */
+    private static final String DEFAULT_BACK_TEXTURE =
+        "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvZGNlYzgwN2RjYzE0MzYzMzRmZDRkYzlhYjM0OTM0MmY2YzUyYzllN2IyYmYzNDY3MTJkYjcyYTBkNmQ3YTQifX19";
+
     private OpenProfessionGui() {
     }
 
@@ -56,7 +60,7 @@ public final class OpenProfessionGui {
      * @param plugin The plugin instance.
      * @return The key.
      */
-    public static NamespacedKey professionKey(JavaPlugin plugin) {
+    public static NamespacedKey professionKey(MCIdentityPlugin plugin) {
         return new NamespacedKey(plugin, "profession_code");
     }
 
@@ -65,8 +69,8 @@ public final class OpenProfessionGui {
      * @param plugin The plugin instance.
      * @param player The player to open it for.
      */
-    public static void execute(JavaPlugin plugin, Player player) {
-        Schedulers.forEntity(player).run(plugin, st -> {
+    public static void execute(MCIdentityPlugin plugin, Player player) {
+        plugin.scheduler().runForEntity(player, () -> {
             Inventory gui = Bukkit.createInventory(player, SIZE, TITLE);
             String worn = MCIdentityManager.getActiveProfession(player.getUniqueId()).orElse(BaseProfession.CODE);
             NamespacedKey key = professionKey(plugin);
@@ -79,10 +83,18 @@ public final class OpenProfessionGui {
                 gui.setItem(slot++, professionItem(player, key, code, worn));
             }
 
-            gui.setItem(BACK_SLOT, CreateCustomHead.execute(HeadTexture.getBackButton(plugin),
-                    "mcidentity.gui.back", ChatColor.YELLOW + "Back"));
+            gui.setItem(BACK_SLOT, CreateCustomHead.execute(backTexture(plugin), ChatColor.YELLOW + "Back"));
             player.openInventory(gui);
-        }, null);
+        });
+    }
+
+    private static String backTexture(MCIdentityPlugin plugin) {
+        String texture = plugin.textures().getString("gui.buttons.back");
+        if (texture == null) {
+            plugin.getLogger().warning("Back button texture missing in textures.yml! Using fallback.");
+            return DEFAULT_BACK_TEXTURE;
+        }
+        return texture;
     }
 
     /**

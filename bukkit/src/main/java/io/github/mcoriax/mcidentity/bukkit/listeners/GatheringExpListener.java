@@ -12,7 +12,6 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.player.PlayerFishEvent;
-import org.bukkit.plugin.java.JavaPlugin;
 
 /**
  * Handles gathering related EXP actions:
@@ -20,17 +19,14 @@ import org.bukkit.plugin.java.JavaPlugin;
  */
 public class GatheringExpListener implements Listener {
 
-    /**
-     * The plugin instance.
-     */
-    private final JavaPlugin plugin;
+    private final ExperienceManager exp;
 
     /**
-     * Creates a new GatheringExpListener.
-     * @param plugin The plugin instance.
+     * Creates the listener.
+     * @param exp Awards the EXP.
      */
-    public GatheringExpListener(JavaPlugin plugin) {
-        this.plugin = plugin;
+    public GatheringExpListener(ExperienceManager exp) {
+        this.exp = exp;
     }
 
     /**
@@ -39,11 +35,6 @@ public class GatheringExpListener implements Listener {
      */
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onBlockBreak(BlockBreakEvent event) {
-        ExperienceManager exp = ExperienceManager.get();
-        if (exp == null) {
-            return;
-        }
-
         Player player = event.getPlayer();
         Block block = event.getBlock();
         Material type = block.getType();
@@ -65,11 +56,6 @@ public class GatheringExpListener implements Listener {
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onPlayerFish(PlayerFishEvent event) {
         if (event.getState() != PlayerFishEvent.State.CAUGHT_FISH) {
-            return;
-        }
-
-        ExperienceManager exp = ExperienceManager.get();
-        if (exp == null) {
             return;
         }
 

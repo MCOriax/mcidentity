@@ -12,7 +12,6 @@ import org.bukkit.event.inventory.FurnaceExtractEvent;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryType;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.plugin.java.JavaPlugin;
 
 /**
  * Handles crafting and processing related EXP actions:
@@ -23,17 +22,14 @@ public class CraftingExpListener implements Listener {
     /** Highest result-slot index of a brewing stand inventory. */
     private static final int BREWING_RESULT_SLOT_MAX = 2;
 
-    /**
-     * The plugin instance.
-     */
-    private final JavaPlugin plugin;
+    private final ExperienceManager exp;
 
     /**
-     * Creates a new CraftingExpListener.
-     * @param plugin The plugin instance.
+     * Creates the listener.
+     * @param exp Awards the EXP.
      */
-    public CraftingExpListener(JavaPlugin plugin) {
-        this.plugin = plugin;
+    public CraftingExpListener(ExperienceManager exp) {
+        this.exp = exp;
     }
 
     /**
@@ -42,11 +38,6 @@ public class CraftingExpListener implements Listener {
      */
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onCraftItem(CraftItemEvent event) {
-        ExperienceManager exp = ExperienceManager.get();
-        if (exp == null) {
-            return;
-        }
-
         if (!(event.getWhoClicked() instanceof Player player) || event.getRecipe() == null) {
             return;
         }
@@ -65,11 +56,6 @@ public class CraftingExpListener implements Listener {
      */
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onFurnaceExtract(FurnaceExtractEvent event) {
-        ExperienceManager exp = ExperienceManager.get();
-        if (exp == null) {
-            return;
-        }
-
         Player player = event.getPlayer();
         if (player == null || event.getItemType() == null) {
             return;
@@ -98,11 +84,6 @@ public class CraftingExpListener implements Listener {
 
         ItemStack current = event.getCurrentItem();
         if (current == null || !isPotion(current.getType())) {
-            return;
-        }
-
-        ExperienceManager exp = ExperienceManager.get();
-        if (exp == null) {
             return;
         }
 

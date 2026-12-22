@@ -12,7 +12,6 @@ import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.player.PlayerBedEnterEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
-import org.bukkit.plugin.java.JavaPlugin;
 
 import java.util.UUID;
 
@@ -27,10 +26,8 @@ import java.util.UUID;
  */
 public class SurvivalExpListener implements Listener {
 
-    /**
-     * The plugin instance.
-     */
-    private final JavaPlugin plugin;
+    private final ExperienceManager exp;
+
     /**
      * Cooldown for bed-sleep rewards.
      */
@@ -41,11 +38,11 @@ public class SurvivalExpListener implements Listener {
     private final CooldownTracker extinguishCooldown = new CooldownTracker(3_000L);
 
     /**
-     * Creates a new SurvivalExpListener.
-     * @param plugin The plugin instance.
+     * Creates the listener.
+     * @param exp Awards the EXP.
      */
-    public SurvivalExpListener(JavaPlugin plugin) {
-        this.plugin = plugin;
+    public SurvivalExpListener(ExperienceManager exp) {
+        this.exp = exp;
     }
 
     /**
@@ -61,11 +58,6 @@ public class SurvivalExpListener implements Listener {
 
         Player player = event.getPlayer();
         if (!sleepCooldown.tryAcquire(player.getUniqueId())) {
-            return;
-        }
-
-        ExperienceManager exp = ExperienceManager.get();
-        if (exp == null) {
             return;
         }
 
@@ -86,11 +78,6 @@ public class SurvivalExpListener implements Listener {
         Player player = event.getPlayer();
         // Anti-exploit: rate-limit to defeat the ignite / extinguish farm.
         if (!extinguishCooldown.tryAcquire(player.getUniqueId())) {
-            return;
-        }
-
-        ExperienceManager exp = ExperienceManager.get();
-        if (exp == null) {
             return;
         }
 
@@ -115,11 +102,6 @@ public class SurvivalExpListener implements Listener {
         // The damage is not applied yet at MONITOR priority, so compare against current health.
         double finalDamage = event.getFinalDamage();
         if (player.getHealth() - finalDamage <= 0.0D) {
-            return;
-        }
-
-        ExperienceManager exp = ExperienceManager.get();
-        if (exp == null) {
             return;
         }
 

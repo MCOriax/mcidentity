@@ -13,7 +13,6 @@ import org.bukkit.event.entity.EntityResurrectEvent;
 import org.bukkit.event.player.PlayerMoveEvent;
 import org.bukkit.event.player.PlayerPortalEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
-import org.bukkit.plugin.java.JavaPlugin;
 
 import java.util.Map;
 import java.util.UUID;
@@ -33,10 +32,8 @@ public class DimensionsExpListener implements Listener {
     /** Number of swum blocks that must accumulate before a swim reward is granted. */
     private static final double SWIM_SEGMENT_BLOCKS = 10.0D;
 
-    /**
-     * The plugin instance.
-     */
-    private final JavaPlugin plugin;
+    private final ExperienceManager exp;
+
     /**
      * Accumulated swim distance per player, in blocks, not yet converted into a reward.
      */
@@ -47,11 +44,11 @@ public class DimensionsExpListener implements Listener {
     private final CooldownTracker portalCooldown = new CooldownTracker(5_000L);
 
     /**
-     * Creates a new DimensionsExpListener.
-     * @param plugin The plugin instance.
+     * Creates the listener.
+     * @param exp Awards the EXP.
      */
-    public DimensionsExpListener(JavaPlugin plugin) {
-        this.plugin = plugin;
+    public DimensionsExpListener(ExperienceManager exp) {
+        this.exp = exp;
     }
 
     /**
@@ -81,11 +78,6 @@ public class DimensionsExpListener implements Listener {
             return;
         }
 
-        ExperienceManager exp = ExperienceManager.get();
-        if (exp == null) {
-            return;
-        }
-
         UUID id = player.getUniqueId();
         double total = swimProgress.getOrDefault(id, 0.0D) + moved;
         // Drain whole segments so a long single move still rewards the right amount.
@@ -111,11 +103,6 @@ public class DimensionsExpListener implements Listener {
             return;
         }
 
-        ExperienceManager exp = ExperienceManager.get();
-        if (exp == null) {
-            return;
-        }
-
         // Keyed by the destination environment so configs can reward the nether and end differently.
         exp.awardExp(player, ExpAction.ENTER_PORTAL, target.getWorld().getEnvironment().name().toLowerCase());
     }
@@ -128,11 +115,6 @@ public class DimensionsExpListener implements Listener {
     public void onEntityResurrect(EntityResurrectEvent event) {
         // ignoreCancelled = true means a totem was actually present and consumed.
         if (!(event.getEntity() instanceof Player player)) {
-            return;
-        }
-
-        ExperienceManager exp = ExperienceManager.get();
-        if (exp == null) {
             return;
         }
 

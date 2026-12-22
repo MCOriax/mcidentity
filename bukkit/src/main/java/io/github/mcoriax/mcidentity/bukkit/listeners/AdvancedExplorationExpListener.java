@@ -12,7 +12,6 @@ import org.bukkit.event.entity.EntityToggleGlideEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.world.LootGenerateEvent;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.plugin.java.JavaPlugin;
 
 import java.util.Map;
 import java.util.UUID;
@@ -32,21 +31,19 @@ public class AdvancedExplorationExpListener implements Listener {
     /** Minimum delay between two consecutive glide rewards for the same player. */
     private static final long GLIDE_REWARD_COOLDOWN_MILLIS = 5_000L;
 
-    /**
-     * The plugin instance.
-     */
-    private final JavaPlugin plugin;
+    private final ExperienceManager exp;
+
     /**
      * Tracks the last glide-reward timestamp per player to rate-limit gains.
      */
     private final Map<UUID, Long> lastGlideReward = new ConcurrentHashMap<>();
 
     /**
-     * Creates a new AdvancedExplorationExpListener.
-     * @param plugin The plugin instance.
+     * Creates the listener.
+     * @param exp Awards the EXP.
      */
-    public AdvancedExplorationExpListener(JavaPlugin plugin) {
-        this.plugin = plugin;
+    public AdvancedExplorationExpListener(ExperienceManager exp) {
+        this.exp = exp;
     }
 
     /**
@@ -56,11 +53,6 @@ public class AdvancedExplorationExpListener implements Listener {
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onLootGenerate(LootGenerateEvent event) {
         if (!(event.getEntity() instanceof Player player)) {
-            return;
-        }
-
-        ExperienceManager exp = ExperienceManager.get();
-        if (exp == null) {
             return;
         }
 
@@ -91,11 +83,6 @@ public class AdvancedExplorationExpListener implements Listener {
         }
         lastGlideReward.put(player.getUniqueId(), now);
 
-        ExperienceManager exp = ExperienceManager.get();
-        if (exp == null) {
-            return;
-        }
-
         exp.awardExp(player, ExpAction.GLIDE_ELYTRA);
     }
 
@@ -113,11 +100,6 @@ public class AdvancedExplorationExpListener implements Listener {
         // The damage is not applied yet at MONITOR priority, so compare against current health.
         double finalDamage = event.getFinalDamage();
         if (player.getHealth() - finalDamage <= 0.0D) {
-            return;
-        }
-
-        ExperienceManager exp = ExperienceManager.get();
-        if (exp == null) {
             return;
         }
 

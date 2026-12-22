@@ -1,6 +1,6 @@
 package io.github.mcoriax.mcidentity.bukkit.commands.utils;
 
-import io.github.mcoriax.mcidentity.bukkit.util.SkullTextures;
+import io.github.mcengine.mclibs.bukkit.item.SkullTextures;
 import io.github.mcoriax.mcidentity.common.MCIdentityManager;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;

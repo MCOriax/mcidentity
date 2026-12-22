@@ -1,6 +1,6 @@
 ---
 name: Folia Threading Model
-description: How MCIdentity routes world and player work through the PlatformScheduler abstraction so the same code runs on SpigotMC, PaperMC and Folia's region threads.
+description: How MCIdentity routes world and player work through the MCLibs PlatformScheduler so the same code runs on SpigotMC, PaperMC and Folia's region threads.
 tags:
   - agents/domain
   - area/threading
@@ -8,8 +8,7 @@ related:
   - "[[async-first-policy]]"
   - "[Folia Compatibility Check](../skills/folia-compatibility-check/SKILL.md)"
 source-paths:
-  - bukkit/src/main/java/io/github/mcoriax/mcidentity/bukkit/scheduler/
-  - platforms/engine/src/main/java/io/github/mcoriax/mcidentity/engine/scheduler/
+  - bukkit/src/main/java/io/github/mcoriax/mcidentity/bukkit/MCIdentityPlugin.java
 updated: 2026-12-22
 ---
 
@@ -27,12 +26,11 @@ Folia replaces the single main thread with region threads; MCIdentity hides this
 
 ## Structure
 
-| Path | Role |
-|---|---|
-| `bukkit/scheduler/PlatformScheduler` | The abstraction all plugin code schedules through. |
-| `bukkit/scheduler/Schedulers` | The registry holding the scheduler installed at enable time. |
-| `bukkit/scheduler/BukkitPlatformScheduler` | SpigotMC and PaperMC implementation (classic main thread). |
-| `platforms/engine/.../scheduler/FoliaPlatformScheduler` | Folia region-aware implementation. |
+`PlatformScheduler` and its Bukkit and Folia implementations come from MCLibs
+(`io.github.mcengine.mclibs.bukkit.scheduler`). `MCIdentityPlugin` creates one at enable
+time with `PlatformSchedulers.create(this)`, and every class reaches it through
+`plugin.scheduler()`. Player work uses `runForEntity(player, task)`, which drops the task
+when the player has left, so nothing that must always happen belongs in that task.
 
 ## Rules and Invariants
 

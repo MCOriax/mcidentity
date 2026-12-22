@@ -28,9 +28,10 @@ Outcome: a new lowercase EXP action key (such as `break_ore`) that profession YA
 1. **Declare the key.** Add a constant to `bukkit/util/ExpAction`, in the matching
    category block.
 2. **Listen for the event.** Add or extend one of the category listeners in
-   `bukkit/listeners/` (for example `GatheringExpListener`). One responsibility per class.
-3. **Grant EXP.** Go through `bukkit/util/ExperienceManager` rather than computing
-   curves inline. Passive gains go through `PassiveExpService`.
+   `bukkit/listeners/` (for example `GatheringExpListener`). A new listener class is
+   added to `ExpListeners`.
+3. **Grant EXP.** Call `awardExp` on the listener's `ExperienceManager` rather than
+   computing curves inline. Passive gains go through `PassiveExpService`.
 4. **Folia safety.** Review the listener with [Folia Compatibility Check](../folia-compatibility-check/SKILL.md).
 5. **Defaults.** Add the key to the default profession files that should reward it, in
    the engine module (`platforms/engine/src/main/resources/professions/`).

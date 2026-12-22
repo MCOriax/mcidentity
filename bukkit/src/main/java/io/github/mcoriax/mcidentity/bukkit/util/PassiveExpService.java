@@ -1,147 +1,114 @@
 package io.github.mcoriax.mcidentity.bukkit.util;
-import org.bukkit.ChatColor;
-import io.github.mcoriax.mcidentity.bukkit.scheduler.Schedulers;
 
+import io.github.mcengine.mclibs.bukkit.scheduler.PlatformTask;
 import io.github.mcoriax.mcidentity.api.model.ActiveProfessionSession;
 import io.github.mcoriax.mcidentity.api.model.PlayerStats;
 import io.github.mcoriax.mcidentity.api.model.ProfessionProgress;
-import io.github.mcoriax.mcidentity.bukkit.scheduler.PlatformTask;
+import io.github.mcoriax.mcidentity.bukkit.MCIdentityPlugin;
 import io.github.mcoriax.mcidentity.common.BaseProfession;
 import io.github.mcoriax.mcidentity.common.MCIdentityManager;
 import io.github.mcoriax.mcidentity.common.MCIdentityProvider;
 import io.github.mcoriax.mcidentity.common.model.PlayerStatsRecord;
 import io.github.mcoriax.mcidentity.common.model.ProfessionProgressRecord;
 import org.bukkit.Bukkit;
+import org.bukkit.ChatColor;
 import org.bukkit.entity.Player;
-import org.bukkit.plugin.java.JavaPlugin;
 
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.TimeUnit;
 
 /**
  * Grants passive playtime EXP to the player's base {@code player} profession.
  *
  * <p>One EXP accrues per online second, whichever profession is worn, and the
- * base profession levels at {@link BaseProfession#EXP_PER_LEVEL} EXP per level.
- * Each level grants {@link BaseProfession#STAT_POINTS_PER_LEVEL} stat points to
- * the player's own stats.</p>
+ * base profession levels at {@link BaseProfession#EXP_PER_LEVEL} EXP per level,
+ * without a cap. Each level grants {@link BaseProfession#STAT_POINTS_PER_LEVEL}
+ * stat points to the player's own stats.</p>
  *
- * <p>The EXP is never written to the database per tick: gains accumulate in a
- * memory buffer keyed by the player's UUID and are flushed in bulk every five
- * minutes, when a player quits, and when the plugin disables. Leveling has no
- * cap.</p>
+ * <p>The EXP is buffered in memory and written in bulk every five minutes, when
+ * a player quits, and when the plugin disables.</p>
  */
 public final class PassiveExpService {
 
-    /**
-     * Milliseconds between passive EXP ticks (one second, i.e. 20 ticks).
-     */
     private static final long TICK_PERIOD_MILLIS = 1_000L;
-
-    /**
-     * Milliseconds between bulk flushes of the buffer to the database.
-     */
     private static final long FLUSH_PERIOD_MILLIS = 5 * 60 * 1_000L;
+    private static final long STOP_WAIT_SECONDS = 10L;
+
+    private final MCIdentityPlugin plugin;
+
+    /** EXP earned and not stored yet, by player UUID. */
+    private final Map<UUID, Integer> buffer = new ConcurrentHashMap<>();
+
+    private PlatformTask tickTask;
+    private PlatformTask flushTask;
 
     /**
-     * Buffered, not yet persisted passive EXP per player UUID.
+     * Creates the service, without starting it.
+     * @param plugin The plugin.
      */
-    private static final Map<UUID, Integer> BUFFER = new ConcurrentHashMap<>();
-
-    private static JavaPlugin plugin;
-    private static PlatformTask tickTask;
-    private static PlatformTask flushTask;
-
-    private PassiveExpService() {
+    public PassiveExpService(MCIdentityPlugin plugin) {
+        this.plugin = plugin;
     }
 
-    /**
-     * Starts the passive EXP tick and the periodic bulk flush.
-     * @param owningPlugin The plugin instance.
-     */
-    public static synchronized void start(JavaPlugin owningPlugin) {
-        stopTasks();
-        plugin = owningPlugin;
-        tickTask = Schedulers.runAsyncAtFixedRate(PassiveExpService::tick, TICK_PERIOD_MILLIS, TICK_PERIOD_MILLIS);
-        flushTask = Schedulers.runAsyncAtFixedRate(PassiveExpService::flushAll, FLUSH_PERIOD_MILLIS, FLUSH_PERIOD_MILLIS);
+    /** Starts the EXP tick and the periodic bulk write. */
+    public void start() {
+        tickTask = plugin.scheduler().runAsyncTimer(this::tick, TICK_PERIOD_MILLIS, TICK_PERIOD_MILLIS);
+        flushTask = plugin.scheduler().runAsyncTimer(this::flushAll, FLUSH_PERIOD_MILLIS, FLUSH_PERIOD_MILLIS);
     }
 
-    /**
-     * Stops the tasks and flushes everything still buffered, waiting briefly
-     * so the writes reach the database before the HTTP client shuts down.
-     */
-    public static synchronized void stop() {
-        stopTasks();
+    /** Stops the tasks and stores everything still buffered, waiting briefly for the writes. */
+    public void stop() {
+        tickTask.cancel();
+        flushTask.cancel();
         try {
-            flushAllAsFuture().get(10, java.util.concurrent.TimeUnit.SECONDS);
+            flushAll().get(STOP_WAIT_SECONDS, TimeUnit.SECONDS);
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
             warnFlushIncomplete(e);
         } catch (Exception e) {
             warnFlushIncomplete(e);
         }
-        plugin = null;
+    }
+
+    private void warnFlushIncomplete(Exception cause) {
+        plugin.getLogger().warning("Passive EXP flush on shutdown did not complete: " + cause.getMessage());
     }
 
     /**
-     * Logs that the shutdown flush did not finish, leaving buffered EXP unwritten.
-     * @param cause Why the flush did not complete.
+     * Stores the buffered EXP of one player.
+     * @param playerUuid The player's UUID.
+     * @return Completes when the EXP is stored, or is back in the buffer after a failed write.
      */
-    private static void warnFlushIncomplete(Exception cause) {
-        if (plugin != null) {
-            plugin.getLogger().warning("Passive EXP flush on shutdown did not complete: " + cause.getMessage());
-        }
-    }
-
-    /**
-     * Flushes the buffered passive EXP of one player to the database. Called on
-     * quit and by the periodic bulk flush.
-     * @param playerUuid The UUID of the player.
-     * @return A CompletableFuture that completes when the flush is done.
-     */
-    public static CompletableFuture<Void> flush(UUID playerUuid) {
+    public CompletableFuture<Void> flush(UUID playerUuid) {
         if (!MCIdentityProvider.hasDatabase()) {
             return CompletableFuture.completedFuture(null);
         }
-        Integer pending = BUFFER.remove(playerUuid);
-        if (pending == null || pending <= 0) {
+        Integer pending = buffer.remove(playerUuid);
+        if (pending == null) {
             return CompletableFuture.completedFuture(null);
         }
         return creditExp(playerUuid, pending).exceptionally(ex -> {
             // Storage refused the write: keep the EXP for the next flush.
-            BUFFER.merge(playerUuid, pending, Integer::sum);
+            buffer.merge(playerUuid, pending, Integer::sum);
             return null;
         });
     }
 
-    /**
-     * Flushes the buffered passive EXP of every player to the database.
-     */
-    public static void flushAll() {
-        flushAllAsFuture();
-    }
-
-    private static CompletableFuture<Void> flushAllAsFuture() {
-        List<CompletableFuture<Void>> flushes = new ArrayList<>();
-        for (UUID playerUuid : new ArrayList<>(BUFFER.keySet())) {
-            flushes.add(flush(playerUuid));
-        }
-        return CompletableFuture.allOf(flushes.toArray(CompletableFuture[]::new));
+    private CompletableFuture<Void> flushAll() {
+        return CompletableFuture.allOf(buffer.keySet().stream().map(this::flush).toArray(CompletableFuture[]::new));
     }
 
     /**
-     * Credits buffered EXP to the base profession, levelling it at
-     * {@link BaseProfession#EXP_PER_LEVEL} and granting stat points per level.
+     * Credits EXP to the base profession and grants the stat points of the levels gained.
      * @param playerUuid The player's UUID.
-     * @param gained The buffered EXP amount.
-     * @return A CompletableFuture that completes when storage is updated.
+     * @param gained The EXP.
+     * @return Completes when storage is updated.
      */
-    private static CompletableFuture<Void> creditExp(UUID playerUuid, int gained) {
+    private CompletableFuture<Void> creditExp(UUID playerUuid, int gained) {
         MCIdentityProvider provider = MCIdentityProvider.instance;
         return provider.getProgress(playerUuid, BaseProfession.CODE).thenCompose(optProgress -> {
             ProfessionProgress progress = optProgress.orElseGet(ProfessionProgressRecord::starting);
@@ -166,7 +133,7 @@ public final class PassiveExpService {
      * @param provider The provider.
      * @param playerUuid The player's UUID.
      * @param points The stat points to add.
-     * @return A CompletableFuture that completes when the stats are stored.
+     * @return Completes when the stats are stored.
      */
     private static CompletableFuture<Void> grantStatPoints(MCIdentityProvider provider, UUID playerUuid, int points) {
         Optional<PlayerStats> cached = MCIdentityManager.getSession(playerUuid).map(ActiveProfessionSession::stats);
@@ -183,37 +150,18 @@ public final class PassiveExpService {
         });
     }
 
-    /**
-     * Tells an online player their base profession levelled from passive EXP.
-     * @param playerUuid The player's UUID.
-     * @param level The level just reached.
-     */
-    private static void announceLevelUp(UUID playerUuid, int level) {
-        if (plugin == null) {
-            return;
-        }
+    private void announceLevelUp(UUID playerUuid, int level) {
         Player player = Bukkit.getPlayer(playerUuid);
-        if (player == null || !player.isOnline()) {
-            return;
-        }
-        String message = ChatColor.GREEN + "Your base Player profession is now level " + level + "!";
-        Schedulers.forEntity(player).run(plugin, st -> player.sendMessage(message), null);
-    }
-
-    private static void tick() {
-        for (Player player : new ArrayList<>(Bukkit.getOnlinePlayers())) {
-            BUFFER.merge(player.getUniqueId(), 1, Integer::sum);
+        // A disabled plugin cannot schedule: the flush on shutdown levels silently.
+        if (player != null && plugin.isEnabled()) {
+            plugin.scheduler().runForEntity(player, () -> player.sendMessage(
+                ChatColor.GREEN + "Your base Player profession is now level " + level + "!"));
         }
     }
 
-    private static void stopTasks() {
-        if (tickTask != null) {
-            tickTask.cancel();
-            tickTask = null;
-        }
-        if (flushTask != null) {
-            flushTask.cancel();
-            flushTask = null;
+    private void tick() {
+        for (Player player : Bukkit.getOnlinePlayers()) {
+            buffer.merge(player.getUniqueId(), 1, Integer::sum);
         }
     }
 }

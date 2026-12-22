@@ -1,11 +1,10 @@
 package io.github.mcoriax.mcidentity.bukkit.listeners.utils;
 
-import io.github.mcoriax.mcidentity.bukkit.listeners.MCIdentityStatsListener;
-import io.github.mcoriax.mcidentity.bukkit.util.PassiveExpService;
+import io.github.mcoriax.mcidentity.bukkit.MCIdentityPlugin;
 import io.github.mcoriax.mcidentity.common.MCIdentityManager;
-import org.bukkit.entity.Player;
 import org.bukkit.event.player.PlayerQuitEvent;
-import org.bukkit.plugin.java.JavaPlugin;
+
+import java.util.UUID;
 
 /**
  * Handles a player leaving.
@@ -21,12 +20,9 @@ public final class OnPlayerQuit {
      * @param plugin The plugin instance.
      * @param event The player quit event.
      */
-    public static void execute(JavaPlugin plugin, PlayerQuitEvent event) {
-        Player player = event.getPlayer();
-        PassiveExpService.flush(player.getUniqueId());
-        MCIdentityManager.removeSession(player.getUniqueId());
-        if (MCIdentityManager.getStatsListener() instanceof MCIdentityStatsListener statsListener) {
-            statsListener.restoreVisuals(player);
-        }
+    public static void execute(MCIdentityPlugin plugin, PlayerQuitEvent event) {
+        UUID playerUuid = event.getPlayer().getUniqueId();
+        plugin.passiveExp().flush(playerUuid);
+        MCIdentityManager.removeSession(playerUuid);
     }
 }
