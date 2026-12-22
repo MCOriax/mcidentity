@@ -10,7 +10,7 @@ related:
 source-paths:
   - gradle.properties
   - platforms/
-updated: 2026-12-04
+updated: 2026-12-22
 ---
 
 # Repository Rules
@@ -61,7 +61,7 @@ Never change any of these without explicit approval from the owner.
 | Carrier | Where |
 |---|---|
 | `project-version` | `gradle.properties` |
-| Plugin manifest version | `platforms/*/src/main/resources/plugin.yml`, interpolated from `project-version` |
+| Plugin manifest version | `platforms/engine/src/main/resources/plugin.yml`, interpolated from `project-version` |
 | Gradle wrapper and plugin versions | `gradle/`, `build.gradle`, `settings.gradle` |
 | Log directories | `wiki/logs/{Major}/{Minor}/{Patch}/` |
 | Git tags `v{Major}.{Minor}.{Patch}` | Created by `.github/workflows/publish.yml`. See [Publish a Release](../skills/publish-release/SKILL.md). |
@@ -72,8 +72,7 @@ Never change any of these without explicit approval from the owner.
 
 Every pull request says which of these it is:
 
-- **Engine or cross-platform adjustment.** Touches `bukkit` schedulers or any
-  `platforms:*` module, and so the shaded engine jar. Call this out in the pull
+- **Engine or cross-platform adjustment.** Touches `bukkit` schedulers or `platforms:engine`. Call this out in the pull
   request body.
 - **Pure API addition.** Confined to `api` and `common`, with no platform impact.
   Lower risk and reviewable on its own.

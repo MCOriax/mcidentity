@@ -5,8 +5,7 @@
 This document describes how the **MCOriax Identity Plugin** is structured: its
 Gradle modules, the dependency rules between them, the storage abstraction, and
 how the platform entry points fit together. For how the build itself is
-assembled — the eight projects, the layer order, the publishing gate, and the
-shaded universal jar — see [Project Structure](project-structure.md). For
+assembled see [Project Structure](project-structure.md). For
 configuration see
 [Installation & Setup](../environments/installation.md) and [Data Storage](../reference/database.md); for the
 public integration surface see [Developer API Usage](../reference/api.md).
@@ -18,7 +17,7 @@ public integration surface see [Developer API Usage](../reference/api.md).
 3. [Dependency rules](#3-dependency-rules)
 4. [Storage layer](#4-storage-layer)
 5. [Bukkit platform layer](#5-bukkit-platform-layer)
-6. [Platform entry points](#6-platform-entry-points)
+6. [Platform entry point](#6-platform-entry-point)
 7. [Execution model](#7-execution-model)
 
 ---
@@ -37,7 +36,7 @@ common     cross platform data layer (storage backends, managers)
   ▲
 bukkit     shared Bukkit platform core (lifecycle, commands, listeners, events)
   ▲
-platforms  spigotmc | papermc | foliamc entry points
+platforms  the engine: entry point, resources and the universal jar
 ```
 
 Higher modules depend on lower ones, never the reverse. The pure Java modules
@@ -95,14 +94,8 @@ The shared Bukkit platform core reused by every entry point (see
 
 ### `platforms` — [`platforms/`](../../platforms/)
 
-The three concrete plugin entry points (see
-[Platform entry points](#6-platform-entry-points)), plus the `platforms:engine`
-module that bundles them into a single universal jar.
-
-`platforms` is a container directory, not a Gradle project — it holds no
-sources and no `build.gradle` of its own. How the eight projects, the
-dependency scoping, the publishing gate, and the shaded jar fit together is
-covered in [Project Structure](project-structure.md).
+The `platforms:engine` module: the plugin's entry point, its resources and the
+single universal jar (see [Platform entry point](#6-platform-entry-point)).
 
 ---
 
@@ -110,11 +103,11 @@ covered in [Project Structure](project-structure.md).
 
 - `api` and `common` are pure Java and must never import a Bukkit or platform
   type; they can be unit tested without a server.
-- Platform code lives only in `bukkit` and the `platforms:*` modules.
+- Platform code lives only in `bukkit` and `platforms:engine`.
 - Every storage backend implements the same `IMCIdentityDB` contract from `api`,
   so gameplay code never knows which storage is active.
 - The `api`, `common`, and `bukkit` modules are published to GitHub Packages for
-  third party consumers; the platform jars are distributed as plugin artifacts.
+  third party consumers; the engine jar is distributed as the plugin.
 
 ### The two facades
 
@@ -139,7 +132,7 @@ Three rules keep that boundary intact:
    `ProfessionRegistry`, `PlayerStateStore`, `BaseIdentityRegistrar`), which are
    unreachable from outside `common` because they are package-private.
 3. **The rule is tested, not just documented.** `ArchitectureBoundaryTest` reads
-   the `bukkit` and `platforms:*` sources and fails the build when one of them
+   the `bukkit` and `platforms:engine` sources and fails the build when one of them
    mentions `IMCIdentityDB`, a concrete backend, or the `common.db` /
    `common.central` packages. Those trees are declared as inputs of the test
    task, so a new violation always re-runs the check. When it fires, the fix is
@@ -170,7 +163,7 @@ for the table list and backend configuration.
 ## 5. Bukkit platform layer
 
 The `bukkit` module holds everything that touches the server API and is shared
-by all three entry points:
+on every server:
 
 - `bukkit` — `AbstractMCIdentityPlugin`, the enable/disable lifecycle, which
   delegates to `ProfessionConfigLoader` (profession files), `StorageBootstrap`
@@ -192,20 +185,12 @@ by all three entry points:
 
 ---
 
-## 6. Platform entry points
+## 6. Platform entry point
 
-Each module in `platforms/` supplies a concrete plugin class extending the
-`bukkit` core, plus its own `plugin.yml`, `config.yml`, `textures.yml`, and
-default `professions/`:
-
-| Module | Path | Purpose |
-|---|---|---|
-| `platforms:spigotmc` | [`platforms/spigotmc/`](../../platforms/spigotmc/) | SpigotMC entry point and resources. |
-| `platforms:papermc` | [`platforms/papermc/`](../../platforms/papermc/) | PaperMC entry point and resources. |
-| `platforms:foliamc` | [`platforms/foliamc/`](../../platforms/foliamc/) | Folia entry point plus its regionized scheduler under `foliamc/scheduler`. |
-
-The `PlatformScheduler` abstraction is what lets Folia's `RegionScheduler` and
-`GlobalRegionScheduler` slot in without changing shared code.
+[`platforms/engine/`](../../platforms/engine/) supplies the plugin class, the Folia
+scheduler, and `plugin.yml`, `config.yml`, `textures.yml` and the default `professions/`.
+At start-up the plugin detects the server and installs the matching `PlatformScheduler`, so
+shared code runs unchanged on SpigotMC, PaperMC and Folia.
 
 ---
 

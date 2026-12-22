@@ -1,6 +1,6 @@
 ---
 name: Module Isolation
-description: The constraint keeping api and common pure Java, with Minecraft types confined to bukkit and the platform modules, and how ArchitectureBoundaryTest enforces it.
+description: The constraint keeping api and common pure Java, with Minecraft types confined to bukkit and the engine module, and how ArchitectureBoundaryTest enforces it.
 tags:
   - agents/domain
   - area/architecture
@@ -11,18 +11,18 @@ source-paths:
   - api/
   - common/
   - common/src/test/java/io/github/mcoriax/mcidentity/common/ArchitectureBoundaryTest.java
-updated: 2026-12-04
+updated: 2026-12-22
 ---
 
 # Module Isolation
 
-`api` and `common` are pure Java; every Minecraft type stays in `bukkit` and `platforms:*`.
+`api` and `common` are pure Java; every Minecraft type stays in `bukkit` and `platforms:engine`.
 
 ## Rules and Invariants
 
 - `api` and `common` must never import a Bukkit, Paper, Spigot or Folia type. ^pure-java-rule
 - All Minecraft-specific logic is confined to the `bukkit` module and the
-  `platforms:*` entry points.
+  `platforms:engine` entry point.
 - If core logic seems to need a Minecraft type, invert the dependency: expose a pure
   abstraction from `api` or `common` and implement it in `bukkit`.
 - Threading belongs to the `PlatformScheduler` abstraction in `bukkit/scheduler`, not
@@ -35,7 +35,6 @@ updated: 2026-12-04
 
 ## Enforcement
 
-`ArchitectureBoundaryTest` in `common` reads the `bukkit` and `platforms:*` sources and
-fails when one of them names a storage internal. How it is wired into the build, and
-how a new platform module can silently escape it, is in
+`ArchitectureBoundaryTest` in `common` reads the `bukkit` and `platforms:engine` sources and
+fails when one of them names a storage internal. How it is wired into the build is in
 [[gradle-multi-project-rules#ArchitectureBoundaryTest Is Wired Into the Build Graph]].

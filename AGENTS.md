@@ -28,8 +28,7 @@ MCIdentity is a Minecraft profession manager for SpigotMC, PaperMC and Folia, sh
 | `common/` | Storage backends, central server client, `SessionCache`, `MCIdentityManager`, `MCIdentityProvider`. Published. |
 | `bukkit/` | Shared platform core: lifecycle, commands, listeners, events, schedulers. Published. |
 | `tools/` | MCAgents tool definitions. Bundled, not published. |
-| `platforms/spigotmc/`, `platforms/papermc/`, `platforms/foliamc/` | Per-platform entry points and resources. Bundled into engine. |
-| `platforms/engine/` | Universal entry point and the only distributed jar. |
+| `platforms/engine/` | Universal entry point, Folia scheduler, all plugin resources and the only distributed jar. |
 | `.github/workflows/` | `publish.yml` and `release.yml`. |
 | `wiki/` | Human documentation. |
 
@@ -57,7 +56,7 @@ MCIdentity is a Minecraft profession manager for SpigotMC, PaperMC and Folia, sh
 
 ### Build and CI
 
-- [Gradle Multi-Project Rules](.agents/build/gradle-multi-project-rules.md): module scoping, shading, publishing gate
+- [Gradle Multi-Project Rules](.agents/build/gradle-multi-project-rules.md): convention plugin, module scoping, test inputs
 - [Java 25 Toolchain](.agents/build/java-25-toolchain.md): toolchain provisioning and language level
 - [Engine Jar Export](.agents/build/engine-jar-export.md): building and copying the universal jar
 - [CI Pipeline](.agents/ci/ci-pipeline.md): the Publish and Release workflows
@@ -78,7 +77,6 @@ MCIdentity is a Minecraft profession manager for SpigotMC, PaperMC and Folia, sh
 ## Skills
 
 - [Feature Implementation Steps](.agents/skills/feature-implementation-steps/SKILL.md): any feature that crosses modules
-- [Create Platform Implementation](.agents/skills/create-platform-implementation/SKILL.md): add a target platform module
 - [Add EXP Action](.agents/skills/add-exp-action/SKILL.md): add a rewardable EXP action key
 - [Create Custom Profession](.agents/skills/create-custom-profession/SKILL.md): write a profession YAML file
 - [Create Database Backend](.agents/skills/create-database-backend/SKILL.md): add a storage backend

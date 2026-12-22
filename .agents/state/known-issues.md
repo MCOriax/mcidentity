@@ -3,7 +3,7 @@ name: Known Issues
 description: Known bugs, limitations, and technical debt currently present in the repository.
 tags:
   - agents/state
-updated: 2026-12-04
+updated: 2026-12-22
 ---
 
 # Known Issues
@@ -22,10 +22,10 @@ updated: 2026-12-04
 - **Workaround:** None. Do not invent a license.
 - **Evidence:** `LICENSE`
 
-## No tests for `api` and `platforms/engine` ^untested-modules
+## No tests for `api` ^untested-modules
 
-- **Where:** `api/`, `platforms/engine/`
-- **Symptom:** No test sources. A change there is verified only by compilation and `ArchitectureBoundaryTest`.
+- **Where:** `api/`
+- **Symptom:** No test sources. A change there is verified only by compilation.
 - **Workaround:** Run `./gradlew :common:test` and `./gradlew build`.
 - **Evidence:** [[module-isolation]]
 

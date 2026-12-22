@@ -3,7 +3,7 @@ package io.github.mcoriax.mcidentity.engine;
 import io.github.mcoriax.mcidentity.bukkit.AbstractMCIdentityPlugin;
 import io.github.mcoriax.mcidentity.bukkit.scheduler.BukkitPlatformScheduler;
 import io.github.mcoriax.mcidentity.bukkit.scheduler.PlatformScheduler;
-import io.github.mcoriax.mcidentity.foliamc.scheduler.FoliaPlatformScheduler;
+import io.github.mcoriax.mcidentity.engine.scheduler.FoliaPlatformScheduler;
 
 /**
  * Universal entry point.

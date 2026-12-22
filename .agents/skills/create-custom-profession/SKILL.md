@@ -4,7 +4,7 @@ description: How to write a balanced custom profession YAML file in the format P
 metadata:
   tags: agents/skill area/professions
   related: "add-exp-action identity-data-model"
-  updated: "2026-12-14"
+  updated: "2026-12-22"
 ---
 
 # Create Custom Profession
@@ -18,7 +18,7 @@ Outcome: a valid profession YAML file that `bukkit/ProfessionConfigLoader` loads
 
 ## Prerequisites
 
-- Defaults live in `platforms/{spigotmc,papermc,foliamc}/src/main/resources/professions/`
+- Defaults live in `platforms/engine/src/main/resources/professions/`
   (21 files, identical copies per platform). On first start `ProfessionConfigLoader`
   copies them into the plugin data folder's `professions/` and loads every `.yml` there.
 
@@ -37,7 +37,7 @@ Outcome: a valid profession YAML file that `bukkit/ProfessionConfigLoader` loads
 4. For a new default, add the file to all three platform modules and to the default
    list `ProfessionConfigLoader` saves.
 
-Trimmed example from `platforms/spigotmc/src/main/resources/professions/acrobat.yml`:
+Trimmed example from `platforms/engine/src/main/resources/professions/acrobat.yml`:
 
 ```yaml
 system_code: acrobat

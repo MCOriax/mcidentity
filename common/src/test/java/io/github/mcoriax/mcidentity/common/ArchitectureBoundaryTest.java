@@ -21,7 +21,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * (persistence) are the only entry points the platform modules may use. Java
  * cannot express "public within this Gradle project", so the boundary is
  * enforced here instead: this test reads the {@code bukkit} and
- * {@code platforms:*} sources and fails the build when one of them names a
+ * {@code platforms:engine} sources and fails the build when one of them names a
  * storage internal.</p>
  *
  * <p>When this test fails, the fix is to add what the caller needs to
@@ -34,9 +34,6 @@ class ArchitectureBoundaryTest {
      */
     private static final String[] PLATFORM_SOURCE_ROOTS = {
         "../bukkit/src/main/java",
-        "../platforms/spigotmc/src/main/java",
-        "../platforms/papermc/src/main/java",
-        "../platforms/foliamc/src/main/java",
         "../platforms/engine/src/main/java"
     };
 
@@ -56,8 +53,7 @@ class ArchitectureBoundaryTest {
         for (String root : PLATFORM_SOURCE_ROOTS) {
             Path sourceRoot = Path.of(root);
             if (!Files.isDirectory(sourceRoot)) {
-                // The module layout changed; that is a separate problem from
-                // this rule, so skip rather than fail on a missing directory.
+                // An engine module without code has no source root.
                 continue;
             }
             try (Stream<Path> files = Files.walk(sourceRoot)) {

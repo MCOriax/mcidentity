@@ -3,7 +3,7 @@ name: Project Status
 description: Current state of the MCIdentity repository, including implemented capabilities, build and test health, and versions, as last verified.
 tags:
   - agents/state
-updated: 2026-12-04
+updated: 2026-12-22
 ---
 
 # Project Status
@@ -24,18 +24,18 @@ updated: 2026-12-04
 
 | Check | Command | Last Result | Verified |
 |-------|---------|-------------|----------|
-| Full build and tests | `./gradlew build` | not run | 2026-12-04 |
+| Full build and tests | `./gradlew build` | passed | 2026-12-22 |
 | Data-layer tests and boundary test | `./gradlew :common:test` | not run | 2026-12-04 |
 | Universal jar | `./gradlew :platforms:engine:shadowJar` | not run | 2026-12-04 |
 
-Test sources exist in `common` (17 test classes), `bukkit` (2), `tools` (3), `platforms/spigotmc` (1), `platforms/papermc` (1) and `platforms/foliamc` (2). `api` and `platforms/engine` have none.
+Test sources exist in `common` (17 test classes), `bukkit` (2), `tools` (3) and `platforms/engine` (2). `api` has none.
 
 ## Versions and Environment
 
 - `project-version` 5.0.1, `project-group` `io.github.mcoriax`: `gradle.properties`
 - Gradle 9.5.0: `gradle/wrapper/gradle-wrapper.properties`
 - Java 25 toolchain, provisioned by the foojay resolver: `settings.gradle`, see [[java-25-toolchain]]
-- Build logic plugin `io.github.mcengine.build-logic` 0.1.0: `build.gradle`
+- Build logic plugin `io.github.mcengine.build-logic` 0.3.0: `build.gradle`
 - Latest remote tag: `v5.0.1`
 
 ## Last Change
