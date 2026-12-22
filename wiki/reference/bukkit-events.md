@@ -55,12 +55,13 @@ public class MCProfessionUnequipEvent extends MCIdentityEvent implements Cancell
 <details>
 <summary><code>MCIdentityStatAddEvent</code></summary>
 
-- **Description**: Fired when a stat is added to a player.
-- **Data**: `Player` (nullable), `UUID playerUuid`, `String statKey`, `int amount`.
-- **Cancellable**: Yes.
+- **Description**: Fired before a player spends stat points with `/identity stats add`. Nothing has changed yet when it fires. A stat written through `MCIdentityProvider` does not fire it.
+- **Data**: `Player`, `UUID playerUuid`, `String statKey`, `int amount`.
+- **Cancellable**: Yes. Cancelling keeps the stat and the points.
 
 ```java
 public class MCIdentityStatAddEvent extends MCIdentityEvent implements Cancellable {
+    public Player getPlayer();
     public UUID getPlayerUuid();
     public String getStatKey();
     public int getAmount();

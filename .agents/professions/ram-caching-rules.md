@@ -26,6 +26,12 @@ In-memory session state is updated first and persisted asynchronously.
 3. **Reconcile on failure.** If the write fails, keep the last known-good RAM state;
    see [[safe-degradation]].
 
+## Combat Order
+
+The strength bonus is added at `NORMAL`, dodges and shields resolve at `HIGH`, the
+player's session absorbs the damage at `HIGHEST`, and EXP is awarded at `MONITOR`. A
+`MONITOR` handler never changes the event.
+
 ## Passive EXP
 
 - Passive base-profession EXP accrues in memory keyed by player UUID.

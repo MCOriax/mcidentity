@@ -1,6 +1,6 @@
 ---
 name: 2026-12-22 Optimize Plugin
-description: Task record for building MCIdentity from one platform module, moving its shared code to MCLibs, splitting its large classes and fixing three gameplay bugs; closes with release 6.0.0.
+description: Task record for building MCIdentity from one platform module, moving its shared code to MCLibs, splitting its large classes and fixing three gameplay bugs and lost writes on shutdown; closes with release 6.0.0.
 tags:
   - agents/history
   - area/architecture
@@ -42,3 +42,11 @@ Less code to maintain with the same behaviour: the build comes from the conventi
 - `DatabaseWorker` and `CentralStorageClient` in `common`, and `DatabaseOptions` and `StorageRetry` in `bukkit`, are public so the add-ons can drop their copies.
 - `CentralStorageClient` stays local: the MCLibs client drops running requests on close, and the last writes of a stopping server must arrive.
 - A central server URL that is not http or https now disables the plugin with a message, instead of failing each request.
+
+### Task 3: fix/stat-events
+
+- `MCIdentityStatAddEvent` was documented but never fired. `/identity stats add` now fires it before the points are spent, and cancelling it changes nothing.
+- The strength bonus changed the damage at `MONITOR`, after other plugins and the victim's own absorption had read it. It is now added at `NORMAL`.
+- The healing timer map kept an entry for every player who had ever joined. Quitting drops it.
+- `DatabaseWorker.shutdown()` waits up to ten seconds for queued writes. Before, a stopping server lost them, and MongoDB closed its client under them.
+- Each fix has a test that failed before it. Found and left: `deal_damage` EXP against another player is computed from 0, see [[known-issues#^pvp-damage-exp]].

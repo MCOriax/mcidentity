@@ -24,5 +24,6 @@ public final class OnPlayerQuit {
         UUID playerUuid = event.getPlayer().getUniqueId();
         plugin.passiveExp().flush(playerUuid);
         MCIdentityManager.removeSession(playerUuid);
+        plugin.visuals().forget(playerUuid);
     }
 }

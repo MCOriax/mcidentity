@@ -3,9 +3,11 @@ package io.github.mcoriax.mcidentity.bukkit.commands.utils;
 import io.github.mcoriax.mcidentity.api.model.ActiveProfessionSession;
 import io.github.mcoriax.mcidentity.api.model.PlayerStats;
 import io.github.mcoriax.mcidentity.bukkit.MCIdentityPlugin;
+import io.github.mcoriax.mcidentity.bukkit.event.MCIdentityStatAddEvent;
 import io.github.mcoriax.mcidentity.common.MCIdentityManager;
 import io.github.mcoriax.mcidentity.common.MCIdentityProvider;
 import io.github.mcoriax.mcidentity.common.model.PlayerStatsRecord;
+import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.entity.Player;
 
@@ -20,7 +22,8 @@ public final class UpdateIdentityStats {
     }
 
     /**
-     * Spends the points and tells the player the result.
+     * Fires {@link MCIdentityStatAddEvent}, spends the points unless it is cancelled,
+     * and tells the player the result. Call it on the player's thread.
      * @param plugin The plugin instance.
      * @param player The player who triggered the update.
      * @param session The player's cached session.
@@ -31,6 +34,11 @@ public final class UpdateIdentityStats {
         PlayerStatsRecord newStats = spend(session.stats(), statType, amount);
         if (newStats == null) {
             player.sendMessage(ChatColor.RED + "Invalid stat type: " + statType);
+            return;
+        }
+        MCIdentityStatAddEvent event = new MCIdentityStatAddEvent(player, player.getUniqueId(), statType, amount);
+        Bukkit.getPluginManager().callEvent(event);
+        if (event.isCancelled()) {
             return;
         }
 

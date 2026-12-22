@@ -24,9 +24,10 @@ import java.util.concurrent.ThreadLocalRandom;
  * {@code shield_block} and {@code dodge_action}, and the strength and agility stats behind them.
  *
  * <p>The damage handlers listen to {@link EntityDamageByEntityEvent} so that the shield and
- * dodge mechanics only apply to genuine attacks (not fall or fire damage). The victim
- * handler runs at {@code HIGH} priority while the attacker reward runs at {@code MONITOR},
- * ensuring a successful dodge cancels the event before any attacker reward is granted.</p>
+ * dodge mechanics only apply to genuine attacks (not fall or fire damage). The strength
+ * bonus runs at {@code NORMAL} priority, the victim handler at {@code HIGH} and the
+ * attacker reward at {@code MONITOR}, so a successful dodge cancels the event before any
+ * attacker reward is granted.</p>
  */
 public class CombatExpListener implements Listener {
 
@@ -78,7 +79,24 @@ public class CombatExpListener implements Listener {
     }
 
     /**
-     * Adds the strength bonus to a melee hit, and awards EXP for the damage a player dealt.
+     * Adds the strength bonus to a melee hit, before the handlers that read the final damage.
+     * @param event The entity damage by entity event.
+     */
+    @EventHandler(priority = EventPriority.NORMAL, ignoreCancelled = true)
+    public void onPlayerMeleeHit(EntityDamageByEntityEvent event) {
+        if (!(event.getDamager() instanceof Player player)) {
+            return;
+        }
+        MCIdentityManager.getSession(player.getUniqueId()).ifPresent(session -> {
+            int strength = session.stats().getStrength();
+            if (strength > 0) {
+                event.setDamage(event.getDamage() + strength);
+            }
+        });
+    }
+
+    /**
+     * Awards EXP for the damage a player dealt.
      * @param event The entity damage by entity event.
      */
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
@@ -93,11 +111,6 @@ public class CombatExpListener implements Listener {
 
         if (!(event.getDamager() instanceof Player player)) {
             return;
-        }
-        int strength = MCIdentityManager.getSession(player.getUniqueId())
-            .map(session -> session.stats().getStrength()).orElse(0);
-        if (strength > 0) {
-            event.setDamage(event.getDamage() + strength);
         }
         exp.awardExp(player, ExpAction.DEAL_DAMAGE, event.getFinalDamage());
         if (isCriticalHit(player)) {
