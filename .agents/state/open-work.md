@@ -16,5 +16,4 @@ updated: 2026-12-22
 ## Planned
 
 - [ ] Fill in the license: `LICENSE` contains only the heading `# License`, evidence: `LICENSE`.
-- [ ] Remove `MCIdentityManager.createDatabase` once no caller remains: it is `@Deprecated` and delegates to `DatabaseFactory.create`, evidence: `common/src/main/java/io/github/mcoriax/mcidentity/common/MCIdentityManager.java`.
 - [ ] Share the remaining add-on code through the core (`MCIdentityBridge`, the Folia scheduler, an abstract plugin base): recorded as deferred, evidence: [[2026-10-11-phase-2-findings]].

@@ -105,13 +105,4 @@ class DatabaseFactoryTest {
             provider.shutdown();
         }
     }
-
-    @Test
-    @DisplayName("The deprecated manager entry point still delegates to the factory")
-    @SuppressWarnings("deprecation")
-    void deprecatedManagerDelegates() {
-        IMCIdentityDB db = MCIdentityManager.createDatabase("sqlite", Map.of("file", "test.db"));
-        assertInstanceOf(SQLiteDB.class, db);
-        db.shutdown();
-    }
 }

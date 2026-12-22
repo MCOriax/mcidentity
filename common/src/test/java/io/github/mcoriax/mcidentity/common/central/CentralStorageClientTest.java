@@ -22,11 +22,11 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Exercises {@link CentralHttpClient}, the transport every plugin shares,
+ * Exercises {@link CentralStorageClient}, the storage transport the add-ons share,
  * against a stub HTTP server: the authentication header, the failure
  * semantics of reads and writes, and the health probes.
  */
-class CentralHttpClientTest {
+class CentralStorageClientTest {
 
     /**
      * The stub server standing in for the central server.
@@ -41,7 +41,7 @@ class CentralHttpClientTest {
     /**
      * Client under test, pointed at the stub server.
      */
-    private CentralHttpClient client;
+    private CentralStorageClient client;
 
     /**
      * Starts a stub that answers 200 with a small JSON object on {@code /ok},
@@ -69,7 +69,7 @@ class CentralHttpClientTest {
             }
         });
         server.start();
-        client = new CentralHttpClient("http://127.0.0.1:" + server.getAddress().getPort() + "/", "secret", 5);
+        client = new CentralStorageClient("http://127.0.0.1:" + server.getAddress().getPort() + "/", "secret", 5);
     }
 
     /**
@@ -138,5 +138,26 @@ class CentralHttpClientTest {
         ExecutionException failure = assertThrows(ExecutionException.class, () -> client.checkHealth().get());
         assertNotNull(failure.getCause());
         assertFalse(client.pingHealth().get());
+    }
+
+    /**
+     * Closing waits for a write still running, so nothing sent while the
+     * server stops is lost.
+     */
+    @Test
+    void closeWaitsForRunningWrites() {
+        server.createContext("/slow", exchange -> {
+            try {
+                Thread.sleep(300);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+            auths.add("slow done");
+            exchange.sendResponseHeaders(204, -1);
+            exchange.close();
+        });
+        client.write("PUT", "/slow", new JsonObject());
+        client.close();
+        assertTrue(auths.contains("slow done"));
     }
 }

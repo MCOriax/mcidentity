@@ -1,6 +1,5 @@
 package io.github.mcoriax.mcidentity.common;
 
-import io.github.mcoriax.mcidentity.api.db.IMCIdentityDB;
 import io.github.mcoriax.mcidentity.api.model.ActiveProfessionSession;
 import io.github.mcoriax.mcidentity.api.model.PlayerStats;
 import io.github.mcoriax.mcidentity.api.model.ProfessionProgress;
@@ -67,30 +66,6 @@ public class MCIdentityManager {
      * @param expUp The experience needed to advance one level.
      */
     public record ProfessionLevelConfig(int maxLevel, int expUp) {}
-
-    // --- Database Initialization ---
-
-    /**
-     * Initializes the database backend matching the configured
-     * {@code database.type} value.
-     *
-     * @deprecated Handing out a raw {@link IMCIdentityDB} lets callers bypass
-     *     the {@link MCIdentityProvider} facade, which is what every other
-     *     operation goes through. Use
-     *     {@link MCIdentityProvider#create(String, Map)} instead: it builds the
-     *     same backend, installs it as the provider singleton, and keeps the
-     *     handle private. This method now delegates there and will be removed in
-     *     a future major release.
-     *
-     * @param type The configured database type.
-     * @param options The connection settings for that type.
-     * @return The database backend, not yet schema-initialized.
-     * @throws IllegalArgumentException When the type is unknown.
-     */
-    @Deprecated
-    public static IMCIdentityDB createDatabase(String type, Map<String, Object> options) {
-        return DatabaseFactory.create(type, options);
-    }
 
     // --- Per-player gameplay state ---
 

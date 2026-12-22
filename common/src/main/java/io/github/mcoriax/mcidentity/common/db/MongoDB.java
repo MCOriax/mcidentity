@@ -21,9 +21,6 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.ExecutorService;
-import java.util.function.Supplier;
-import java.util.logging.Level;
 import java.util.logging.Logger;
 
 import static io.github.mcoriax.mcidentity.common.db.MongoDocuments.COLLECTION_ACTIVE;
@@ -69,7 +66,7 @@ public class MongoDB implements IMCIdentityDB {
     /**
      * Runs every operation off the game thread.
      */
-    private final ExecutorService executor;
+    private final DatabaseWorker worker = new DatabaseWorker(4, "MCIdentity-MongoDB", LOGGER, RuntimeException.class);
 
     /**
      * Connects to a MongoDB deployment.
@@ -79,7 +76,6 @@ public class MongoDB implements IMCIdentityDB {
     public MongoDB(String uri, String dbName) {
         this.mongoClient = MongoClients.create(uri);
         this.database = this.mongoClient.getDatabase(dbName);
-        this.executor = DatabaseExecutors.daemonPool(4, "MCIdentity-MongoDB");
     }
 
     /**
@@ -89,19 +85,18 @@ public class MongoDB implements IMCIdentityDB {
     protected MongoDB(MongoDatabase database) {
         this.mongoClient = null;
         this.database = database;
-        this.executor = DatabaseExecutors.daemonPool(4, "MCIdentity-MongoDB");
     }
 
     /** {@inheritDoc} */
     @Override
     public CompletableFuture<Void> initializeSchema() {
-        return CompletableFuture.runAsync(() -> MongoSchema.initialize(database), executor);
+        return worker.writeOrThrow(() -> MongoSchema.initialize(database), "Failed to initialize the MongoDB schema");
     }
 
     /** {@inheritDoc} */
     @Override
     public CompletableFuture<Void> createProfession(String systemCode, String displayName) {
-        return runAsync(() -> database.getCollection(COLLECTION_PROFESSIONS).updateOne(
+        return worker.write(() -> database.getCollection(COLLECTION_PROFESSIONS).updateOne(
             Filters.eq(FIELD_SYSTEM_CODE, systemCode),
             new Document("$set", MongoDocuments.professionEntry(systemCode, displayName)),
             new UpdateOptions().upsert(true)));
@@ -110,7 +105,7 @@ public class MongoDB implements IMCIdentityDB {
     /** {@inheritDoc} */
     @Override
     public CompletableFuture<Collection<Profession>> getProfessions() {
-        return supplyAsync(Collections.emptyList(), () -> {
+        return worker.read(Collections.emptyList(), () -> {
             List<Profession> professions = new ArrayList<>();
             for (Document doc : database.getCollection(COLLECTION_PROFESSIONS).find()) {
                 professions.add(new ConfiguredProfession(doc.getString(FIELD_SYSTEM_CODE), doc.getString(FIELD_DISPLAY_NAME)));
@@ -122,21 +117,16 @@ public class MongoDB implements IMCIdentityDB {
     /** {@inheritDoc} */
     @Override
     public CompletableFuture<Void> createPlayer(UUID playerUuid, PlayerStats stats) {
-        return CompletableFuture.runAsync(() -> {
-            try {
-                database.getCollection(COLLECTION_STATS).updateOne(MongoDocuments.byPlayer(playerUuid),
-                    new Document("$setOnInsert", MongoDocuments.toStatsDocument(stats)),
-                    new UpdateOptions().upsert(true));
-            } catch (RuntimeException e) {
-                throw new IllegalStateException("Failed to create the player's stats in MongoDB", e);
-            }
-        }, executor);
+        return worker.writeOrThrow(() -> database.getCollection(COLLECTION_STATS).updateOne(
+            MongoDocuments.byPlayer(playerUuid),
+            new Document("$setOnInsert", MongoDocuments.toStatsDocument(stats)),
+            new UpdateOptions().upsert(true)), "Failed to create the player's stats in MongoDB");
     }
 
     /** {@inheritDoc} */
     @Override
     public CompletableFuture<Optional<ProfessionProgress>> getProgress(UUID playerUuid, String professionCode) {
-        return supplyAsync(Optional.empty(), () -> {
+        return worker.read(Optional.empty(), () -> {
             Document doc = database.getCollection(COLLECTION_PROGRESS)
                 .find(MongoDocuments.byProgress(playerUuid, professionCode)).first();
             return doc == null ? Optional.empty() : Optional.of(MongoDocuments.readProgress(doc));
@@ -146,7 +136,7 @@ public class MongoDB implements IMCIdentityDB {
     /** {@inheritDoc} */
     @Override
     public CompletableFuture<Void> updateProgress(UUID playerUuid, String professionCode, ProfessionProgress progress) {
-        return runAsync(() -> database.getCollection(COLLECTION_PROGRESS).updateOne(
+        return worker.write(() -> database.getCollection(COLLECTION_PROGRESS).updateOne(
             MongoDocuments.byProgress(playerUuid, professionCode),
             new Document("$set", MongoDocuments.toProgressDocument(progress)),
             new UpdateOptions().upsert(true)));
@@ -155,7 +145,7 @@ public class MongoDB implements IMCIdentityDB {
     /** {@inheritDoc} */
     @Override
     public CompletableFuture<Optional<PlayerStats>> getStats(UUID playerUuid) {
-        return supplyAsync(Optional.empty(), () -> {
+        return worker.read(Optional.empty(), () -> {
             Document doc = database.getCollection(COLLECTION_STATS).find(MongoDocuments.byPlayer(playerUuid)).first();
             return doc == null ? Optional.empty() : Optional.of(MongoDocuments.readStats(doc));
         });
@@ -167,7 +157,7 @@ public class MongoDB implements IMCIdentityDB {
         if (!StatKeys.isValid(statKey)) {
             return CompletableFuture.completedFuture(0);
         }
-        return supplyAsync(0, () -> {
+        return worker.read(0, () -> {
             Document doc = database.getCollection(COLLECTION_STATS).find(MongoDocuments.byPlayer(playerUuid)).first();
             return doc == null ? 0 : doc.getInteger(statKey, 0);
         });
@@ -176,7 +166,7 @@ public class MongoDB implements IMCIdentityDB {
     /** {@inheritDoc} */
     @Override
     public CompletableFuture<Optional<String>> getActiveProfession(UUID playerUuid) {
-        return supplyAsync(Optional.empty(), () -> {
+        return worker.read(Optional.empty(), () -> {
             Document doc = database.getCollection(COLLECTION_ACTIVE).find(MongoDocuments.byPlayer(playerUuid)).first();
             return doc == null ? Optional.empty() : Optional.ofNullable(doc.getString(FIELD_ACTIVE_PROFESSION));
         });
@@ -185,7 +175,7 @@ public class MongoDB implements IMCIdentityDB {
     /** {@inheritDoc} */
     @Override
     public CompletableFuture<Void> setActiveProfession(UUID playerUuid, String professionCode) {
-        return runAsync(() -> database.getCollection(COLLECTION_ACTIVE).updateOne(
+        return worker.write(() -> database.getCollection(COLLECTION_ACTIVE).updateOne(
             MongoDocuments.byPlayer(playerUuid),
             new Document("$set", MongoDocuments.activeProfession(professionCode)),
             new UpdateOptions().upsert(true)));
@@ -194,14 +184,14 @@ public class MongoDB implements IMCIdentityDB {
     /** {@inheritDoc} */
     @Override
     public CompletableFuture<Void> logAction(UUID playerUuid, String professionCode, ActionType actionType) {
-        return runAsync(() -> database.getCollection(COLLECTION_LOGS)
+        return worker.write(() -> database.getCollection(COLLECTION_LOGS)
             .insertOne(MongoDocuments.logEntry(playerUuid, professionCode, actionType)));
     }
 
     /** {@inheritDoc} */
     @Override
     public CompletableFuture<Void> updateStats(UUID playerUuid, PlayerStats stats) {
-        return runAsync(() -> database.getCollection(COLLECTION_STATS).updateOne(
+        return worker.write(() -> database.getCollection(COLLECTION_STATS).updateOne(
             MongoDocuments.byPlayer(playerUuid),
             new Document("$set", MongoDocuments.toStatsDocument(stats))));
     }
@@ -212,52 +202,16 @@ public class MongoDB implements IMCIdentityDB {
         if (!StatKeys.isValid(statKey)) {
             return CompletableFuture.completedFuture(null);
         }
-        return runAsync(() -> database.getCollection(COLLECTION_STATS).updateOne(
+        return worker.write(() -> database.getCollection(COLLECTION_STATS).updateOne(
             MongoDocuments.byPlayer(playerUuid), Updates.inc(statKey, amount)));
     }
 
     /** {@inheritDoc} */
     @Override
     public void shutdown() {
-        executor.shutdown();
+        worker.shutdown();
         if (mongoClient != null) {
             mongoClient.close();
         }
-    }
-
-    // --- Internal helpers ---
-
-    /**
-     * Runs a write asynchronously, logging any failure without failing the future.
-     * @param action The write.
-     * @return A future that completes once the write finishes.
-     */
-    private CompletableFuture<Void> runAsync(Runnable action) {
-        return CompletableFuture.runAsync(() -> {
-            try {
-                action.run();
-            } catch (RuntimeException e) {
-                LOGGER.log(Level.WARNING, "MongoDB write failed", e);
-            }
-        }, executor);
-    }
-
-    /**
-     * Runs a read asynchronously, resolving to a fallback on failure.
-     * @param fallback The value returned when the read fails.
-     * @param action The read.
-     * @param <T> The result type.
-     * @return A future with the result, or the fallback.
-     */
-    @SuppressWarnings("unchecked")
-    private <T> CompletableFuture<T> supplyAsync(Object fallback, Supplier<T> action) {
-        return CompletableFuture.supplyAsync(() -> {
-            try {
-                return action.get();
-            } catch (RuntimeException e) {
-                LOGGER.log(Level.WARNING, "MongoDB read failed", e);
-                return (T) fallback;
-            }
-        }, executor);
     }
 }

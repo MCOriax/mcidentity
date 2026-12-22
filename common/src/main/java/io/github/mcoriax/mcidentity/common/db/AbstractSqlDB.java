@@ -40,14 +40,14 @@ import java.util.logging.Logger;
 public abstract class AbstractSqlDB implements IMCIdentityDB {
 
     /**
-     * Logger for driver lookup failures.
+     * Logger for driver lookup, connection and statement failures.
      */
     private static final Logger LOGGER = Logger.getLogger(AbstractSqlDB.class.getName());
 
     /**
      * Runs every database operation off the game thread on this backend's own executor.
      */
-    private final SqlAsyncRunner runner;
+    private final DatabaseWorker worker;
 
     /**
      * Creates the backend with its own asynchronous executor.
@@ -56,7 +56,7 @@ public abstract class AbstractSqlDB implements IMCIdentityDB {
      * @param poolName The base name given to the worker threads.
      */
     protected AbstractSqlDB(int poolSize, String poolName) {
-        this.runner = new SqlAsyncRunner(DatabaseExecutors.daemonPool(poolSize, poolName), this::openConnection);
+        this.worker = new DatabaseWorker(poolSize, poolName, LOGGER, SQLException.class);
     }
 
     /**
@@ -121,7 +121,7 @@ public abstract class AbstractSqlDB implements IMCIdentityDB {
     /** {@inheritDoc} */
     @Override
     public CompletableFuture<Void> initializeSchema() {
-        return runAsyncOrThrow(conn -> SqlSchema.apply(conn, schemaStatements(), this::isIgnorableSchemaError),
+        return writeOrThrow(conn -> SqlSchema.apply(conn, schemaStatements(), this::isIgnorableSchemaError),
             "Failed to initialize the database schema");
     }
 
@@ -129,7 +129,7 @@ public abstract class AbstractSqlDB implements IMCIdentityDB {
     @Override
     public CompletableFuture<Void> createProfession(String systemCode, String displayName) {
         String sql = insertIgnoreStatements().profession();
-        return runAsync(conn -> {
+        return write(conn -> {
             try (PreparedStatement ps = conn.prepareStatement(sql)) {
                 ps.setString(1, systemCode);
                 ps.setString(2, displayName);
@@ -141,7 +141,7 @@ public abstract class AbstractSqlDB implements IMCIdentityDB {
     /** {@inheritDoc} */
     @Override
     public CompletableFuture<Collection<Profession>> getProfessions() {
-        return supplyAsync(Collections.emptyList(), conn -> {
+        return read(Collections.emptyList(), conn -> {
             List<Profession> professions = new ArrayList<>();
             String sql = "SELECT system_code, display_name FROM identity_professions";
             try (PreparedStatement ps = conn.prepareStatement(sql); ResultSet rs = ps.executeQuery()) {
@@ -157,7 +157,7 @@ public abstract class AbstractSqlDB implements IMCIdentityDB {
     @Override
     public CompletableFuture<Void> createPlayer(UUID playerUuid, PlayerStats stats) {
         String sql = insertIgnoreStatements().player();
-        return runAsyncOrThrow(conn -> {
+        return writeOrThrow(conn -> {
             try (PreparedStatement ps = conn.prepareStatement(sql)) {
                 ps.setString(1, playerUuid.toString());
                 SqlPlayerRows.bindStats(ps, 2, stats);
@@ -169,7 +169,7 @@ public abstract class AbstractSqlDB implements IMCIdentityDB {
     /** {@inheritDoc} */
     @Override
     public CompletableFuture<Optional<ProfessionProgress>> getProgress(UUID playerUuid, String professionCode) {
-        return supplyAsync(Optional.empty(), conn -> {
+        return read(Optional.empty(), conn -> {
             String sql = "SELECT current_level, exp FROM player_profession_progress WHERE player_uuid = ? AND profession_code = ?";
             try (PreparedStatement ps = conn.prepareStatement(sql)) {
                 ps.setString(1, playerUuid.toString());
@@ -187,7 +187,7 @@ public abstract class AbstractSqlDB implements IMCIdentityDB {
     /** {@inheritDoc} */
     @Override
     public CompletableFuture<Void> updateProgress(UUID playerUuid, String professionCode, ProfessionProgress progress) {
-        return runAsync(conn -> {
+        return write(conn -> {
             try (PreparedStatement ps = conn.prepareStatement(upsertProgressSql())) {
                 ps.setString(1, playerUuid.toString());
                 ps.setString(2, professionCode);
@@ -201,7 +201,7 @@ public abstract class AbstractSqlDB implements IMCIdentityDB {
     /** {@inheritDoc} */
     @Override
     public CompletableFuture<Optional<PlayerStats>> getStats(UUID playerUuid) {
-        return supplyAsync(Optional.empty(), conn -> {
+        return read(Optional.empty(), conn -> {
             try (PreparedStatement ps = conn.prepareStatement(SqlPlayerRows.SELECT_STATS_SQL)) {
                 ps.setString(1, playerUuid.toString());
                 try (ResultSet rs = ps.executeQuery()) {
@@ -221,7 +221,7 @@ public abstract class AbstractSqlDB implements IMCIdentityDB {
         if (sql == null) {
             return CompletableFuture.completedFuture(0);
         }
-        return supplyAsync(0, conn -> {
+        return read(0, conn -> {
             try (PreparedStatement ps = conn.prepareStatement(sql)) {
                 ps.setString(1, playerUuid.toString());
                 try (ResultSet rs = ps.executeQuery()) {
@@ -237,7 +237,7 @@ public abstract class AbstractSqlDB implements IMCIdentityDB {
     /** {@inheritDoc} */
     @Override
     public CompletableFuture<Optional<String>> getActiveProfession(UUID playerUuid) {
-        return supplyAsync(Optional.empty(), conn -> {
+        return read(Optional.empty(), conn -> {
             String sql = "SELECT active_profession FROM player_professions WHERE player_uuid = ?";
             try (PreparedStatement ps = conn.prepareStatement(sql)) {
                 ps.setString(1, playerUuid.toString());
@@ -254,7 +254,7 @@ public abstract class AbstractSqlDB implements IMCIdentityDB {
     /** {@inheritDoc} */
     @Override
     public CompletableFuture<Void> setActiveProfession(UUID playerUuid, String professionCode) {
-        return runAsync(conn -> {
+        return write(conn -> {
             try (PreparedStatement ps = conn.prepareStatement(upsertActiveProfessionSql())) {
                 ps.setString(1, playerUuid.toString());
                 ps.setString(2, professionCode);
@@ -266,7 +266,7 @@ public abstract class AbstractSqlDB implements IMCIdentityDB {
     /** {@inheritDoc} */
     @Override
     public CompletableFuture<Void> logAction(UUID playerUuid, String professionCode, ActionType actionType) {
-        return runAsync(conn -> {
+        return write(conn -> {
             String sql = "INSERT INTO profession_logs (player_uuid, profession_code, action_type) VALUES (?, ?, ?)";
             try (PreparedStatement ps = conn.prepareStatement(sql)) {
                 ps.setString(1, playerUuid.toString());
@@ -280,7 +280,7 @@ public abstract class AbstractSqlDB implements IMCIdentityDB {
     /** {@inheritDoc} */
     @Override
     public CompletableFuture<Void> updateStats(UUID playerUuid, PlayerStats stats) {
-        return runAsync(conn -> {
+        return write(conn -> {
             String sql = "UPDATE player_stats SET stat_points = ?, energy = ?, health = ?, food = ?, strength = ?, defense = ?, wisdom = ?, luck = ?, agility = ?, resilience = ? WHERE player_uuid = ?";
             try (PreparedStatement ps = conn.prepareStatement(sql)) {
                 SqlPlayerRows.bindStats(ps, 1, stats);
@@ -297,7 +297,7 @@ public abstract class AbstractSqlDB implements IMCIdentityDB {
         if (sql == null) {
             return CompletableFuture.completedFuture(null);
         }
-        return runAsync(conn -> {
+        return write(conn -> {
             try (PreparedStatement ps = conn.prepareStatement(sql)) {
                 ps.setInt(1, amount);
                 ps.setString(2, playerUuid.toString());
@@ -309,71 +309,45 @@ public abstract class AbstractSqlDB implements IMCIdentityDB {
     /** {@inheritDoc} */
     @Override
     public void shutdown() {
-        runner.shutdown();
+        worker.shutdown();
     }
 
-    // --- Internal helpers ---
+    // --- Internal helpers: each opens a connection for one unit of work ---
 
-    /**
-     * Runs a connection-scoped write asynchronously, logging any SQL failure
-     * without failing the returned future.
-     * @param action The action to run with an open connection.
-     * @return A future that completes once the write finishes.
-     */
-    protected CompletableFuture<Void> runAsync(SqlConsumer action) {
-        return runner.run(action);
+    private CompletableFuture<Void> write(SqlConsumer action) {
+        return worker.write(() -> withConnection(action));
     }
 
-    /**
-     * Runs a connection-scoped write asynchronously, wrapping any SQL failure
-     * in an unchecked exception so the returned future completes exceptionally.
-     * @param action The action to run with an open connection.
-     * @param failureMessage The message for the wrapping exception.
-     * @return A future that completes once the write finishes.
-     */
-    protected CompletableFuture<Void> runAsyncOrThrow(SqlConsumer action, String failureMessage) {
-        return runner.runOrThrow(action, failureMessage);
+    private CompletableFuture<Void> writeOrThrow(SqlConsumer action, String failureMessage) {
+        return worker.writeOrThrow(() -> withConnection(action), failureMessage);
     }
 
-    /**
-     * Supplies a connection-scoped read asynchronously, returning a fallback
-     * on failure.
-     * @param fallback The value to return if the read fails.
-     * @param action The action that produces the result from an open connection.
-     * @param <T> The result type.
-     * @return A future that completes with the result, or the fallback on failure.
-     */
-    protected <T> CompletableFuture<T> supplyAsync(Object fallback, SqlFunction<T> action) {
-        return runner.supply(fallback, action);
+    private <T> CompletableFuture<T> read(T fallback, SqlFunction<T> action) {
+        return worker.read(fallback, () -> {
+            try (Connection conn = openConnection()) {
+                return action.apply(conn);
+            }
+        });
     }
 
-    /**
-     * Supplies a connection-scoped result asynchronously, wrapping any SQL
-     * failure in an unchecked exception so the returned future completes
-     * exceptionally and the caller can react.
-     * @param failureMessage The message for the wrapping exception.
-     * @param action The action that produces the result from an open connection.
-     * @param <T> The result type.
-     * @return A future that completes with the result, or exceptionally on failure.
-     */
-    protected <T> CompletableFuture<T> supplyAsyncOrThrow(String failureMessage, SqlFunction<T> action) {
-        return runner.supplyOrThrow(failureMessage, action);
+    private void withConnection(SqlConsumer action) throws SQLException {
+        try (Connection conn = openConnection()) {
+            action.accept(conn);
+        }
     }
 
-    /**
-     * A connection-scoped action that may throw {@link SQLException}.
-     */
+    /** A write on an open connection. */
     @FunctionalInterface
-    protected interface SqlConsumer {
+    private interface SqlConsumer {
         void accept(Connection conn) throws SQLException;
     }
 
     /**
-     * A connection-scoped function that may throw {@link SQLException}.
+     * A read on an open connection.
      * @param <T> The result type.
      */
     @FunctionalInterface
-    protected interface SqlFunction<T> {
+    private interface SqlFunction<T> {
         T apply(Connection conn) throws SQLException;
     }
 

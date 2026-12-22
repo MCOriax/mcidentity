@@ -25,6 +25,8 @@ updated: 2026-12-22
   `platforms:engine` entry point.
 - If core logic seems to need a Minecraft type, invert the dependency: expose a pure
   abstraction from `api` or `common` and implement it in `bukkit`.
+- `common` may use the pure-Java MCLibs libraries (`plugin-libs-api`,
+  `plugin-libs-common`), never `plugin-libs-bukkit`.
 - Threading belongs to the `PlatformScheduler` abstraction in `bukkit/scheduler`, not
   to `common`. See [[folia-threading-model]].
 

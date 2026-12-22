@@ -11,7 +11,7 @@ source-paths:
   - api/src/main/java/io/github/mcoriax/mcidentity/api/db/
   - common/src/main/java/io/github/mcoriax/mcidentity/common/DatabaseFactory.java
   - common/src/main/java/io/github/mcoriax/mcidentity/common/db/
-updated: 2026-12-04
+updated: 2026-12-22
 ---
 
 # Storage Abstraction
@@ -24,7 +24,7 @@ updated: 2026-12-04
 |---|---|
 | `api/.../api/db/IMCIdentityDB.java` | The persistence contract. |
 | `common/.../common/DatabaseFactory.java` | Maps a `database.type` value to a backend. |
-| `common/.../common/db/` | `SQLiteDB`, `MySQLDB`, `PostgreSQLDB`, `MongoDB`, the shared `AbstractSqlDB` and its single-purpose helpers. |
+| `common/.../common/db/` | `SQLiteDB`, `MySQLDB`, `PostgreSQLDB`, `MongoDB`, the shared `AbstractSqlDB` and its single-purpose helpers, and `DatabaseWorker`, the thread pool with the failure rules every backend shares. |
 | `common/.../common/central/` | `MCIdentityCentralServer`, the backend for the central REST server. See [[central-server-rest-specs]]. |
 
 ## Rules and Invariants
@@ -34,11 +34,11 @@ updated: 2026-12-04
 - Backend selection happens once, in `DatabaseFactory.create`, driven by the
   `database.type` config value (`sqlite`, `mysql`/`mariadb`, `postgresql`/`postgres`,
   `mongodb`/`mongo`, `central`/`central_server`).
-- `MCIdentityManager.createDatabase` is `@Deprecated` and only delegates to
-  `DatabaseFactory.create`; do not add new callers.
 - Share SQL logic through `AbstractSqlDB` and its helpers; keep dialect specifics inside
   the concrete backend.
 - `MCIdentityProvider` layers the RAM session cache on top of the facade. Callers use
   the provider, not a concrete backend.
 - New backends implement the full contract; follow [Create Database Backend](../skills/create-database-backend/SKILL.md). Do not
   add backend-specific methods to game-facing code.
+- `DatabaseWorker` and `CentralStorageClient` are public because the add-ons build their
+  own backends on them. Treat a change to either as a change to a published contract.
