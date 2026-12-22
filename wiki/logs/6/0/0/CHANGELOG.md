@@ -40,6 +40,8 @@ is required. The published libraries changed, so this is a major version.
 - The strength bonus is added before other plugins read the damage of a hit. Before, it was
   added last, so protection plugins and the health of the player hit ignored it.
 - The healing timer of a player is dropped when they leave.
+- Stopping the server waits up to ten seconds for storage writes that are still queued.
+  Before, the last changes of the players online could be lost.
 
 ## Upgrading
 
