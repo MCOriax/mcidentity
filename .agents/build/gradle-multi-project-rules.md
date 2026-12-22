@@ -57,7 +57,7 @@ configure any of these again in a module.
 `ArchitectureBoundaryTest` in `common` reads the sources of `bukkit` and
 `platforms/engine`, which are not on its classpath. `common/build.gradle` declares them as
 `inputs.files(...)` of the `test` task, and `bukkit/build.gradle` declares `plugin.yml`
-the same way for `PermissionsTest`.
+and `config.yml` the same way for `PermissionsTest` and `PluginDescriptorTest`.
 
 - **Never drop these inputs.** Without them Gradle treats the test as up to date, and a new
   violation is never checked.

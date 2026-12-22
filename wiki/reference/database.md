@@ -67,8 +67,8 @@ The `central` type reads the existing `central_server` section (`url`,
 ## Drivers
 
 The SQLite and MySQL JDBC drivers ship with SpigotMC, PaperMC, and Folia.
-The PostgreSQL driver and the MongoDB client are packaged inside the plugin
-jar, so no backend requires extra downloads.
+The server downloads the PostgreSQL driver and the MongoDB client from the
+`libraries:` list in `plugin.yml` when it first starts with the plugin.
 
 ## Schema
 
