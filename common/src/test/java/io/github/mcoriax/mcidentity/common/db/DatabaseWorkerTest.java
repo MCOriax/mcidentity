@@ -5,6 +5,7 @@ import org.junit.jupiter.api.Test;
 
 import java.sql.SQLException;
 import java.util.concurrent.CompletionException;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
@@ -49,6 +50,19 @@ class DatabaseWorkerTest {
         assertInstanceOf(IllegalStateException.class, failure.getCause());
         assertEquals("No schema", failure.getCause().getMessage());
         assertInstanceOf(SQLException.class, failure.getCause().getCause());
+    }
+
+    @Test
+    void shutdownWaitsForQueuedWrites() {
+        AtomicInteger written = new AtomicInteger();
+        for (int i = 0; i < 3; i++) {
+            worker.write(() -> {
+                Thread.sleep(50);
+                written.incrementAndGet();
+            });
+        }
+        worker.shutdown();
+        assertEquals(3, written.get());
     }
 
     @Test

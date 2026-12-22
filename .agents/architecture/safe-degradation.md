@@ -32,5 +32,7 @@ Storage and central server failures must never corrupt player state or reach the
 - **Storage start-up repeats.** `StorageRetry` tries every ten seconds until the schema
   exists and the professions are registered. An unknown `database.type` or an invalid
   connection setting disables the plugin instead.
+- **Closing waits for the queue.** `DatabaseWorker.shutdown()` waits up to ten seconds for
+  the writes already queued, before the driver closes.
 
 ^degradation-rules

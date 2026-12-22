@@ -4,6 +4,7 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.logging.Level;
 import java.util.logging.Logger;
@@ -18,6 +19,8 @@ import java.util.logging.Logger;
  * returned future.</p>
  */
 public final class DatabaseWorker {
+
+    private static final long STOP_WAIT_SECONDS = 10L;
 
     private final ExecutorService executor;
     private final Logger logger;
@@ -81,9 +84,20 @@ public final class DatabaseWorker {
         return submit(fallback, read, "Database read failed");
     }
 
-    /** Stops accepting work. Operations already queued still finish. */
+    /**
+     * Stops accepting work and waits for the operations already queued. Without the wait
+     * the last writes of a stopping server are lost: the threads are daemons, and the
+     * caller closes the driver next.
+     */
     public void shutdown() {
         executor.shutdown();
+        try {
+            if (!executor.awaitTermination(STOP_WAIT_SECONDS, TimeUnit.SECONDS)) {
+                logger.warning("Storage closed before every write finished");
+            }
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
     }
 
     private <T> CompletableFuture<T> submit(T fallback, Work<T> work, String logMessage) {
