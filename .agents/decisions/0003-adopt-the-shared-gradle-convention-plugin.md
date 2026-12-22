@@ -17,7 +17,7 @@ The root `build.gradle` copied build logic that the other plugin repositories al
 
 ## Decision
 
-Apply `id 'io.github.mcengine.build-logic' version '0.1.0'`, resolved from the plugin repository declared in `settings.gradle`, and keep only an `mcengineBuild { }` block for local differences. No module names a Shadow version.
+Apply `id 'io.github.mcengine.build-logic' version '0.3.0'`, resolved from the Gradle Plugin Portal, and keep only an `mcengineBuild { }` block for local differences. No module names a Shadow version.
 
 ## Consequences
 

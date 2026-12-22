@@ -9,7 +9,7 @@ date: 2026-12-22
 
 # Optimize Plugin
 
-**Status:** in progress
+**Status:** done, merged through release 6.0.0
 
 ## Goal
 
@@ -36,7 +36,7 @@ Less code to maintain with the same behaviour: the build comes from the conventi
 
 ### Task 2: refactor/single-responsibility
 
-- The scheduler, the `agents` block, the tool contract and registration, head textures, error text and the HTTP client come from MCLibs, which is now a required plugin. The local copies and their tests are gone.
+- The scheduler, the `agents` block, the tool contract and registration, head textures, error text and the HTTP client come from MCLibs, which is now a required plugin: [[0005-shared-code-from-mclibs]]. The local copies and their tests are gone.
 - `MCIdentityPlugin` in `bukkit` is the only plugin class; `platforms/engine` holds resources only. It replaces the abstract base, `StorageBootstrap` and `ListenerRegistrar`, and listeners get their services from it instead of static holders and `Object` handles in `MCIdentityManager`.
 - `MCIdentityStatsListener` is split into `StatsListener` (events) and `IdentityVisuals` (drawing). `ExperienceManager` has one reward lookup for its three award methods; tests written against the old code cover it.
 - `DatabaseWorker` and `CentralStorageClient` in `common`, and `DatabaseOptions` and `StorageRetry` in `bukkit`, are public so the add-ons can drop their copies.
@@ -50,3 +50,8 @@ Less code to maintain with the same behaviour: the build comes from the conventi
 - The healing timer map kept an entry for every player who had ever joined. Quitting drops it.
 - `DatabaseWorker.shutdown()` waits up to ten seconds for queued writes. Before, a stopping server lost them, and MongoDB closed its client under them.
 - Each fix has a test that failed before it. Found and left: `deal_damage` EXP against another player is computed from 0, see [[known-issues#^pvp-damage-exp]].
+
+### Task 4: release/6.0.0
+
+- `project-version` is 6.0.0, with `wiki/logs/6/0/0/CHANGELOG.md`. A major version: published library classes are gone and MCLibs is required. Add-ons built for 5.x must be rebuilt.
+- `./gradlew build` passes. Not run on a live server.

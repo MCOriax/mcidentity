@@ -9,7 +9,7 @@ updated: 2026-12-22
 # Project Status
 
 > [!abstract] Snapshot
-> MCIdentity is at `project-version` 5.0.1 on `master`. The agent docs were rebuilt on 2026-12-04; no code changed in that run.
+> MCIdentity is at `project-version` 6.0.0. It needs the MCLibs plugin at runtime. The build and tests pass; 6.0.0 has not been run on a live server.
 
 ## Implemented Capabilities
 
@@ -17,6 +17,7 @@ updated: 2026-12-22
 - Storage backends SQLite, MySQL, PostgreSQL, MongoDB and the central REST server: complete, see [[storage-abstraction]]
 - RAM session cache with asynchronous writes: complete, see [[ram-caching-rules]]
 - Universal jar for SpigotMC, PaperMC and Folia from `platforms/engine`: complete, see [[engine-jar-export]]
+- Storage helpers shared with the add-ons: complete, see [[0005-shared-code-from-mclibs]]
 - MCAgents tool definitions with permission nodes in `tools/`: complete, see [[repository-map]]
 - Publish and Release workflows: complete, see [[ci-pipeline]]
 
@@ -30,7 +31,7 @@ Where the tests are: [[repository-map#Where the Tests Are]].
 
 ## Versions and Environment
 
-- `project-version` 5.0.1, `project-group` `io.github.mcoriax`: `gradle.properties`
+- `project-version` 6.0.0, `project-group` `io.github.mcoriax`: `gradle.properties`
 - Gradle 9.5.0: `gradle/wrapper/gradle-wrapper.properties`
 - Java 25 toolchain, provisioned by the foojay resolver: `settings.gradle`, see [[java-25-toolchain]]
 - Build logic plugin `io.github.mcengine.build-logic` 0.3.0: `build.gradle`
@@ -38,4 +39,4 @@ Where the tests are: [[repository-map#Where the Tests Are]].
 
 ## Last Change
 
-- [[2026-12-04-update-agent-docs|2026-12-04 Update Agent Docs]]
+- [[2026-12-22-optimize-plugin|2026-12-22 Optimize Plugin]]

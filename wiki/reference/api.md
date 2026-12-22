@@ -15,6 +15,7 @@ layer in `bukkit`, all published to GitHub Packages.
 2. [API Usage](#2-api-usage)
 3. [Bukkit Integration](#3-bukkit-integration)
 4. [Keying your data — one player is one account](#4-keying-your-data--one-player-is-one-account)
+5. [Storage helpers](#5-storage-helpers)
 
 ---
 
@@ -59,15 +60,15 @@ repositories {
 MCIdentity is present on the server at runtime, so you compile against it but do
 **not** bundle/shade it — use the `compileOnly` configuration for all three
 artifacts. The published coordinates are group `io.github.mcoriax`, version
-`5.0.0`:
+`6.0.0`:
 
 ```groovy
 // build.gradle
 dependencies {
     // MCIdentity — provided by the server at runtime, so compileOnly only.
-    compileOnly 'io.github.mcoriax:mcidentity-api:5.0.0'      // interfaces & models
-    compileOnly 'io.github.mcoriax:mcidentity-common:5.0.0'   // MCIdentityProvider + data layer
-    compileOnly 'io.github.mcoriax:mcidentity-bukkit:5.0.0'   // Bukkit events & helpers
+    compileOnly 'io.github.mcoriax:mcidentity-api:6.0.0'      // interfaces & models
+    compileOnly 'io.github.mcoriax:mcidentity-common:6.0.0'   // MCIdentityProvider + data layer
+    compileOnly 'io.github.mcoriax:mcidentity-bukkit:6.0.0'   // Bukkit events & helpers
 
     // Your own server platform API (example)
     compileOnly 'org.spigotmc:spigot-api:1.20.1-R0.1-SNAPSHOT'
@@ -212,3 +213,33 @@ Wearing a different profession never changes the account, so a wallet, a members
 a backpack stays the same whatever the player wears. Read the worn profession only to
 gate a feature (for example a skill only miners may cast), never to choose where data
 is stored.
+
+---
+
+## 5. Storage helpers
+
+A plugin that keeps its own tables and offers the same `database` and `central_server`
+settings as MCIdentity can use these classes instead of writing its own. They need the
+MCLibs plugin, which MCIdentity requires anyway.
+
+| Class | Module | What it does |
+|---|---|---|
+| `bukkit.config.DatabaseOptions` | `mcidentity-bukkit` | `read(config, dataFolder, type, defaultSqliteFile)` returns the connection settings of a `database.type`. |
+| `bukkit.storage.StorageRetry` | `mcidentity-bukkit` | Repeats a storage start-up every ten seconds until it succeeds: `start()`, `isInitialized()`, `stop()`. |
+| `common.db.DatabaseWorker` | `mcidentity-common` | Runs database work on its own threads: `write`, `writeOrThrow`, `read` with a fallback, `shutdown()`. |
+| `common.central.CentralStorageClient` | `mcidentity-common` | Sends requests to the central server. Failed writes are logged, failed reads answer a fallback, and `close()` waits for running requests. |
+
+All packages start with `io.github.mcoriax.mcidentity`.
+
+```java
+String type = getConfig().getString("database.type", "sqlite");
+Map<String, Object> options = DatabaseOptions.read(getConfig(), getDataFolder(), type, "bank.db");
+MyStorage storage = MyStorage.create(type, options);
+
+StorageRetry start = new StorageRetry(PlatformSchedulers.create(this), getLogger(), type,
+    "created the bank schema", storage::createSchema);
+start.start(); // call start.stop() in onDisable
+```
+
+`PlatformSchedulers` and `PlatformScheduler` come from MCLibs
+(`io.github.mcengine.mclibs.bukkit.scheduler`).
