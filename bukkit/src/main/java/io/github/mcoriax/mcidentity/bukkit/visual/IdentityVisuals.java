@@ -62,6 +62,14 @@ public final class IdentityVisuals {
     }
 
     /**
+     * Drops what is kept for a player who left.
+     * @param playerUuid The player's UUID.
+     */
+    public void forget(UUID playerUuid) {
+        lastRegenTime.remove(playerUuid);
+    }
+
+    /**
      * Refreshes one player now. A player without a loaded session is left alone.
      * @param player The player.
      */
