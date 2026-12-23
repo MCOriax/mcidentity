@@ -3,7 +3,7 @@ name: Project Status
 description: Current state of the MCIdentity repository, including implemented capabilities, build and test health, and versions, as last verified.
 tags:
   - agents/state
-updated: 2026-12-22
+updated: 2026-12-23
 ---
 
 # Project Status
@@ -39,4 +39,4 @@ Where the tests are: [[repository-map#Where the Tests Are]].
 
 ## Last Change
 
-- [[2026-12-22-optimize-plugin|2026-12-22 Optimize Plugin]]
+- [[2026-12-23-skills-repository-name|Skills Repository Name]]

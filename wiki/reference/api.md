@@ -80,7 +80,7 @@ dependencies {
 > under those same coordinates, so nothing could depend on this plugin and an
 > add-on at once. The artifactId now matches the jar file name — for example
 > `mcidentity-api-4.0.0.jar` resolves as `io.github.mcoriax:mcidentity-api`. The
-> add-ons follow the same scheme: `mcidentity-skill-api`, `mcidentity-rune-api`,
+> add-ons follow the same scheme: `mcidentity-skills-api`, `mcidentity-rune-api`,
 > `mcidentity-cosmetic-api`, and so on.
 
 ### 1.3 Load order

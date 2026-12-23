@@ -93,7 +93,7 @@ The full feature list is in [Key Features](../information/features.md); commands
   ([`server-expressjs`](https://github.com/MCOriax/server-expressjs)) owns that
   when the `central` backend is used.
 - Skills, runes, and cosmetics are **out of scope**. They live in the
-  standalone [MCIdentitySkill](https://github.com/MCOriax/mcidentity-skill),
+  standalone [MCIdentitySkills](https://github.com/MCOriax/mcidentity-skills),
   [MCIdentityRune](https://github.com/MCOriax/mcidentity-rune), and
   [MCIdentityCosmetic](https://github.com/MCOriax/mcidentity-cosmetic) add-ons.
   Each owns its own tables, keyed by the player UUID, and decides its own
