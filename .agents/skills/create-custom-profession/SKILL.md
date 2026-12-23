@@ -1,10 +1,10 @@
 ---
 name: create-custom-profession
-description: How to write a balanced custom profession YAML file in the format ProfessionConfigLoader reads. Use when adding a default profession or drafting one for a server.
+description: How to write a balanced custom profession YAML file in the format ProfessionConfigLoader reads. Use when drafting a profession for a server or for an add-on.
 metadata:
   tags: agents/skill area/professions
   related: "add-exp-action identity-data-model"
-  updated: "2026-12-22"
+  updated: "2026-12-23"
 ---
 
 # Create Custom Profession
@@ -13,14 +13,13 @@ Outcome: a valid profession YAML file that `bukkit/ProfessionConfigLoader` loads
 
 ## When to Use
 
-- Adding a default profession to the platform modules, or drafting one for a server's
-  `plugins/<plugin data folder>/professions/` directory.
+- Drafting a profession for a server's `plugins/MCIdentity/professions/` directory, or for an
+  add-on that calls `MCIdentityPlugin#registerProfessions`.
 
 ## Prerequisites
 
-- Defaults live in `platforms/engine/src/main/resources/professions/`
-  (21 files, identical copies per platform). On first start `ProfessionConfigLoader`
-  copies them into the plugin data folder's `professions/` and loads every `.yml` there.
+- This repository ships no profession file. The 21 example professions belong to the
+  MCIdentityProfessionExamples add-on.
 
 ## Steps
 
@@ -28,16 +27,13 @@ Outcome: a valid profession YAML file that `bukkit/ProfessionConfigLoader` loads
    `stats_random` (a string, default `"0"`), `stats` and `skins` (a list of base64
    texture values).
 2. Fill `stats` with the nine stats: `energy`, `health`, `food`, `strength`, `defense`,
-   `wisdom`, `luck`, `agility`, `resilience`. Keep the total comparable to the default
-   professions, with no single stat dominating.
+   `wisdom`, `luck`, `agility`, `resilience`. Keep the total comparable to the example
+   below, with no single stat dominating.
 3. Add EXP actions as the remaining top-level keys. Each must be a constant in
    `bukkit/util/ExpAction`; a missing one needs [Add EXP Action](../add-exp-action/SKILL.md) first. A value is a
    fixed amount (`20`), a range (`10~15`), or a map of level bands to amounts
    (`"1-5": 5`).
-4. For a new default, add the file to all three platform modules and to the default
-   list `ProfessionConfigLoader` saves.
-
-Trimmed example from `platforms/engine/src/main/resources/professions/acrobat.yml`:
+Example:
 
 ```yaml
 system_code: acrobat

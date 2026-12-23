@@ -2,14 +2,21 @@
 
 [← Back to README](../../README.md)
 
-Server owners can customize how professions gain experience by defining action-based EXP configurations in YAML files within the `professions/` folder.
+A profession is one YAML file. It names the profession, sets its levels and starting stats, and lists the actions that give EXP.
+
+MCIdentity ships with no profession but the built-in `player`. Professions come from two places:
+
+- **Your own files** in `plugins/MCIdentity/professions/`.
+- **Add-ons.** [MCIdentityProfessionExamples](https://github.com/MCOriax/mcidentity-profession-examples) brings 21 ready-made professions, such as `miner`, `farmer` and `archer`, and keeps their files in its own data folder.
+
+When both have a profession with the same `system_code`, your own file wins.
 
 ## Creating a Custom Profession
 1. Create a new YAML file in the `professions/` directory (e.g., `professions/warrior.yml`).
 2. Define the display name and custom EXP gain rules.
 
 ## Profession Configuration
-New professions are created by adding a `.yml` file to the `professions/` folder. The plugin will automatically register these into the database upon the first execution.
+Add a `.yml` file to the `professions/` folder and restart the server. MCIdentity registers it in the database on the next start.
 
 **Key Requirements:**
 - `system_code`: Must be unique and provided in **lowercase**.
@@ -1627,32 +1634,3 @@ clean_armor_trim:
 ```
 
 </details>
-
-## Bundled Default Professions
-The plugin ships with the following default professions, written to the `professions/` folder on first run. They double as ready-made examples of the action keys above:
-
-| Profession | Theme | Highlighted Actions |
-| --- | --- | --- |
-| `acrobat` | Agility & acrobatics | `survive_fall`, `glide_elytra`, `dodge_action` |
-| `archaeologist` | Discovery & excavation | `discover_structure`, `open_loot_chest`, `explore_biome`, `brush_archaeology`, `sniff_sniffer_egg` |
-| `archer` | Ranged combat | `deal_ranged_damage` |
-| `builder` | Building & art | `place_block`, `dye_item`, `carve_pumpkin`, `play_music_disc`, `ignite_campfire`, `plant_flower` |
-| `chef` | Cooking & provisions | `smelt_furnace`, `consume_food`, `milk_entity` |
-| `crafter` | Crafting & processing | `craft_item`, `smelt_furnace`, `brew_potion`, `sculpt_chiseled_block`, `use_smithing_template` |
-| `enchanter` | Magic, alchemy & repair | `enchant_item`, `repair_item`, `brew_potion`, `consume_potion`, `repair_trident`, `clean_armor_trim` |
-| `engineer` | Engineering & mechanics | `place_redstone`, `create_golem`, `activate_conduit` |
-| `explorer` | Exploration & travel | `open_loot_chest`, `explore_biome`, `ride_vehicle`, `enter_portal`, `sleep_in_bed`, `complete_map_fill`, `use_ender_eye_portal` |
-| `farmer` | Agriculture & ranching | `harvest_crop`, `plant_crop`, `milk_entity`, `hatch_egg`, `shear_sheep_color`, `shear_mushroom_cow` |
-| `fighter` | Melee combat & bosses | `deal_damage`, `kill_mob`, `apply_debuff`, `summon_boss` |
-| `fisher` | Fishing | `fish_caught`, `catch_entity_bucket`, `spawn_axolotl_bucket` |
-| `gatherer` | Foraging | `strip_log`, `collect_honey`, `harvest_sweet_berries` |
-| `guard` | Raid defense & protection | `trigger_raid`, `win_raid`, `use_totem`, `extinguish_fire` |
-| `lumberjack` | Woodcutting | `chop_tree`, `strip_log` |
-| `mariner` | Seafaring & aquatic | `swim_distance`, `ride_vehicle`, `catch_entity_bucket` |
-| `merchant` | Trade & economy | `villager_trade`, `cure_zombie_villager`, `trade_special_wandering` |
-| `miner` | Mining & cave hazards | `break_ore`, `survive_explosion` |
-| `supporter` | Team & community aid | `apply_buff`, `heal_target`, `ring_bell`, `cure_zombie_villager` |
-| `tamer` | Animal handling | `tame_animal`, `breed_animal`, `leash_entity`, `feed_pet` |
-| `tanker` | Defense & mitigation | `receive_damage`, `shield_block`, `dodge_action` |
-
-> Editing or deleting a default file does not bring it back automatically; defaults are only written when the file is missing.

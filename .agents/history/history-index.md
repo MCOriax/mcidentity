@@ -10,6 +10,7 @@ updated: 2026-12-23
 
 ## 2026
 
+- 2026-12-23: [[2026-12-23-extension-professions|Extension Professions]]
 - 2026-12-23: [[2026-12-23-skills-repository-name|Skills Repository Name]]
 - 2026-12-22: [[2026-12-22-optimize-plugin|Optimize Plugin]]
 - 2026-12-14: [[2026-12-14-convert-skills-to-skill-md|Convert Skills To SKILL.md]]

@@ -168,7 +168,8 @@ for the table list and backend configuration.
 The `bukkit` module holds everything that touches the server API:
 
 - `bukkit` — `MCIdentityPlugin`, the plugin class: the enable and disable order and the
-  services every other class uses. `ProfessionConfigLoader` reads the profession files.
+  services every other class uses. `ProfessionConfigLoader` reads the profession files, its own
+  and those an add-on hands to `MCIdentityPlugin#registerProfessions`.
 - `bukkit/config` and `bukkit/storage` — `DatabaseOptions` reads the connection settings
   and `StorageRetry` repeats the storage start-up until it succeeds. Add-ons use both.
 - `bukkit/commands` (+ `utils`) — the `/identity` command executor and its per
@@ -188,7 +189,7 @@ The `bukkit` module holds everything that touches the server API:
 ## 6. Platform module
 
 [`platforms/engine/`](../../platforms/engine/) holds `plugin.yml`, `config.yml`,
-`textures.yml` and the default `professions/`, and builds the jar. It has no code: at
+and `textures.yml`, and builds the jar. It has no code: at
 start-up the plugin asks MCLibs for the scheduler of the server it runs on, so the same
 code runs unchanged on SpigotMC, PaperMC and Folia.
 

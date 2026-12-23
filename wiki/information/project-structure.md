@@ -19,7 +19,7 @@ api  ←  common  ←  bukkit  ←  platforms:engine
 | `common` | Pure Java data layer: storage backends, session cache, provider. | `mcidentity-common` |
 | `tools` | Pure Java MCAgents tool definitions. | no |
 | `bukkit` | The shared platform core: lifecycle, commands, listeners, events, menus. | `mcidentity-bukkit` |
-| `platforms:engine` | `plugin.yml`, `config.yml`, `textures.yml`, the default `professions/` and the shaded jar. | no |
+| `platforms:engine` | `plugin.yml`, `config.yml`, `textures.yml` and the shaded jar. | no |
 
 A module may use the ones to its left, never the ones to its right. `api`, `common` and
 `tools` never see a Minecraft type, so they are tested without a server. Every package sits

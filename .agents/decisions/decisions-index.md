@@ -3,7 +3,7 @@ name: Decisions Index
 description: Numbered index of the significant technical decisions recorded for this repository.
 tags:
   - agents/decision
-updated: 2026-12-22
+updated: 2026-12-23
 ---
 
 # Decisions Index
@@ -13,3 +13,4 @@ updated: 2026-12-22
 - 0003 accepted: [[0003-adopt-the-shared-gradle-convention-plugin|Adopt the Shared Gradle Convention Plugin]]
 - 0004 accepted: [[0004-key-characters-by-player-uuid|Key Characters by Player UUID]]
 - 0005 accepted: [[0005-shared-code-from-mclibs|Shared Code from MCLibs]]
+- 0006 accepted: [[0006-professions-come-from-add-ons|Professions Come From Add-ons]]

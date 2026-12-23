@@ -20,6 +20,7 @@ import io.github.mcoriax.mcidentity.bukkit.tabcompleter.MCIdentityTabCompleter;
 import io.github.mcoriax.mcidentity.bukkit.util.ExperienceManager;
 import io.github.mcoriax.mcidentity.bukkit.util.PassiveExpService;
 import io.github.mcoriax.mcidentity.bukkit.visual.IdentityVisuals;
+import io.github.mcoriax.mcidentity.common.BaseProfession;
 import io.github.mcoriax.mcidentity.common.MCIdentityManager;
 import io.github.mcoriax.mcidentity.common.MCIdentityProvider;
 import io.github.mcoriax.mcidentity.tools.MyIdentityStatsTool;
@@ -33,6 +34,7 @@ import org.bukkit.plugin.java.JavaPlugin;
 import java.io.File;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 
 /**
@@ -63,8 +65,8 @@ public class MCIdentityPlugin extends JavaPlugin {
 
         scheduler = PlatformSchedulers.create(this);
         textures = loadTextures();
-        new ProfessionConfigLoader(this).loadProfessions();
         ProfessionConfigLoader.registerBaseProfession();
+        loadOwnProfessions();
         logLicense(getConfig().getString("license", "free"));
         agentsSettings = AgentsConfig.read(getConfig());
         getLogger().info("AI agent model: " + (agentsSettings.globalModel(Modality.TEXT)
@@ -127,8 +129,32 @@ public class MCIdentityPlugin extends JavaPlugin {
         if (provider.isRemoteStorage()) {
             register(new PlayerLoginListener(this, storage::isInitialized));
         }
-        storage.start();
+        // The first tick runs after every plugin is enabled, so the add-ons' professions are stored too.
+        scheduler.runGlobalLater(() -> {
+            if (MCIdentityManager.getRegisteredProfessions().size() == 1) {
+                getLogger().warning("No professions are configured. Add files to the professions folder, or install "
+                    + "an add-on such as MCIdentityProfessionExamples.");
+            }
+            storage.start();
+        }, 1L);
         return true;
+    }
+
+    private void loadOwnProfessions() {
+        File folder = new File(getDataFolder(), "professions");
+        folder.mkdirs();
+        new ProfessionConfigLoader(getLogger()).load(folder, Set.of(BaseProfession.CODE));
+    }
+
+    /**
+     * Registers the professions of an add-on. Call it from the add-on's
+     * {@code onEnable}: MCIdentity stores the registered professions on the
+     * first tick. A profession that already exists is kept, so the files in
+     * MCIdentity's own {@code professions} folder win.
+     * @param folder The folder with one YAML file per profession.
+     */
+    public void registerProfessions(File folder) {
+        new ProfessionConfigLoader(getLogger()).load(folder, Set.copyOf(MCIdentityManager.getRegisteredProfessions().keySet()));
     }
 
     private static CompletableFuture<Void> registerProfessions(MCIdentityProvider provider) {

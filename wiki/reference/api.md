@@ -16,6 +16,7 @@ layer in `bukkit`, all published to GitHub Packages.
 3. [Bukkit Integration](#3-bukkit-integration)
 4. [Keying your data — one player is one account](#4-keying-your-data--one-player-is-one-account)
 5. [Storage helpers](#5-storage-helpers)
+6. [Adding professions](#6-adding-professions)
 
 ---
 
@@ -60,15 +61,15 @@ repositories {
 MCIdentity is present on the server at runtime, so you compile against it but do
 **not** bundle/shade it — use the `compileOnly` configuration for all three
 artifacts. The published coordinates are group `io.github.mcoriax`, version
-`6.0.0`:
+`6.1.0`:
 
 ```groovy
 // build.gradle
 dependencies {
     // MCIdentity — provided by the server at runtime, so compileOnly only.
-    compileOnly 'io.github.mcoriax:mcidentity-api:6.0.0'      // interfaces & models
-    compileOnly 'io.github.mcoriax:mcidentity-common:6.0.0'   // MCIdentityProvider + data layer
-    compileOnly 'io.github.mcoriax:mcidentity-bukkit:6.0.0'   // Bukkit events & helpers
+    compileOnly 'io.github.mcoriax:mcidentity-api:6.1.0'      // interfaces & models
+    compileOnly 'io.github.mcoriax:mcidentity-common:6.1.0'   // MCIdentityProvider + data layer
+    compileOnly 'io.github.mcoriax:mcidentity-bukkit:6.1.0'   // Bukkit events & helpers
 
     // Your own server platform API (example)
     compileOnly 'org.spigotmc:spigot-api:1.20.1-R0.1-SNAPSHOT'
@@ -243,3 +244,24 @@ start.start(); // call start.stop() in onDisable
 
 `PlatformSchedulers` and `PlatformScheduler` come from MCLibs
 (`io.github.mcengine.mclibs.bukkit.scheduler`).
+
+---
+
+## 6. Adding professions
+
+An add-on can bring its own professions. Put one YAML file per profession in a folder of
+your plugin, in the format of [Custom Profession EXP Gain](../guides/custom-exp.md), and
+hand the folder to MCIdentity from your `onEnable`:
+
+```java
+getPlugin(MCIdentityPlugin.class).registerProfessions(new File(getDataFolder(), "professions"));
+```
+
+- Your plugin must list MCIdentity 6.1.0 or newer under `depend`.
+- Call it in `onEnable`. MCIdentity stores all registered professions on the first tick,
+  when every plugin is enabled.
+- A profession that already exists is kept and yours is skipped with a log line. The files
+  in MCIdentity's own `professions/` folder are read first, so a server owner can replace
+  any profession.
+- Check `isEnabled()` on MCIdentity first: it disables itself when its `config.yml` has
+  `enable: false`.
