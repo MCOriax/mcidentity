@@ -9,7 +9,7 @@ updated: 2026-12-23
 # Project Status
 
 > [!abstract] Snapshot
-> MCIdentity is at `project-version` 6.0.0. It needs the MCLibs plugin at runtime. The build and tests pass; 6.0.0 has not been run on a live server.
+> MCIdentity is at `project-version` 6.1.0. It needs the MCLibs plugin at runtime. The build and tests pass; 6.1.0 has not been run on a live server.
 
 ## Implemented Capabilities
 
@@ -32,7 +32,7 @@ Where the tests are: [[repository-map#Where the Tests Are]].
 
 ## Versions and Environment
 
-- `project-version` 6.0.0, `project-group` `io.github.mcoriax`: `gradle.properties`
+- `project-version` 6.1.0, `project-group` `io.github.mcoriax`: `gradle.properties`
 - Gradle 9.5.0: `gradle/wrapper/gradle-wrapper.properties`
 - Java 25 toolchain, provisioned by the foojay resolver: `settings.gradle`, see [[java-25-toolchain]]
 - Build logic plugin `io.github.mcengine.build-logic` 0.3.0: `build.gradle`
