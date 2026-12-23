@@ -10,6 +10,7 @@ updated: 2026-12-23
 
 ## 2026
 
+- 2026-12-23: [[2026-12-23-open-core-license|Open Core License]]
 - 2026-12-23: [[2026-12-23-extension-professions|Extension Professions]]
 - 2026-12-23: [[2026-12-23-skills-repository-name|Skills Repository Name]]
 - 2026-12-22: [[2026-12-22-optimize-plugin|Optimize Plugin]]

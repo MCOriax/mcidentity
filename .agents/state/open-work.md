@@ -3,7 +3,7 @@ name: Open Work
 description: Work that is in progress or planned for this repository, with the evidence for each item.
 tags:
   - agents/state
-updated: 2026-12-22
+updated: 2026-12-23
 ---
 
 # Open Work
@@ -14,4 +14,4 @@ updated: 2026-12-22
 
 ## Planned
 
-- [ ] Fill in the license: `LICENSE` contains only the heading `# License`, evidence: `LICENSE`.
+- Nothing planned.
