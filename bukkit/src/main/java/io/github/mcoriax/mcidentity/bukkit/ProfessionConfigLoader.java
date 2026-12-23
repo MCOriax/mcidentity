@@ -5,20 +5,20 @@ import io.github.mcoriax.mcidentity.common.MCIdentityManager;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.configuration.file.YamlConfiguration;
-import org.bukkit.plugin.java.JavaPlugin;
 
 import java.io.File;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.logging.Logger;
 
 /**
- * Reads every profession into {@link MCIdentityManager}: the built-in base
- * profession, and one YAML file per profession in the data folder.
+ * Reads professions into {@link MCIdentityManager}: the built-in base
+ * profession, and one YAML file per profession in a folder.
  *
- * <p><strong>Internal.</strong> Package-private, run once by
- * {@link AbstractMCIdentityPlugin} on enable.</p>
+ * <p><strong>Internal.</strong> Package-private; add-ons go through
+ * {@link MCIdentityPlugin#registerProfessions}.</p>
  */
 final class ProfessionConfigLoader {
 
@@ -34,32 +34,20 @@ final class ProfessionConfigLoader {
     private static final Set<String> RESERVED_PROFESSION_KEYS = Set.of(
         "system_code", "display_name", "level", STATS_SECTION, "stats_random", "skins");
 
-    /**
-     * Professions written into the data folder on first start.
-     */
-    private static final String[] DEFAULT_PROFESSIONS = {
-        "archer", "builder", "crafter", "enchanter", "explorer", "farmer", "fighter",
-        "fisher", "gatherer", "supporter", "tamer", "tanker", "acrobat", "archaeologist",
-        "chef", "engineer", "guard", "lumberjack", "mariner", "merchant", "miner"
-    };
-
-    /**
-     * The plugin whose data folder holds the profession files.
-     */
-    private final JavaPlugin plugin;
+    private final Logger logger;
 
     /**
      * Creates a loader.
-     * @param plugin The plugin whose data folder holds the profession files.
+     * @param logger Where loaded and skipped files are reported.
      */
-    ProfessionConfigLoader(JavaPlugin plugin) {
-        this.plugin = plugin;
+    ProfessionConfigLoader(Logger logger) {
+        this.logger = logger;
     }
 
     /**
      * Registers the built-in "player" base profession. Its configuration is
-     * hardcoded — unlimited levels at a fixed EXP cost per level, no action
-     * based EXP — and always overrides any profession file using its code.
+     * hardcoded: unlimited levels at a fixed EXP cost per level, no action
+     * based EXP, and no profession file can change it.
      */
     static void registerBaseProfession() {
         MCIdentityManager.setProfessionDisplayName(BaseProfession.CODE, BaseProfession.DISPLAY_NAME);
@@ -70,37 +58,32 @@ final class ProfessionConfigLoader {
     }
 
     /**
-     * Loads all profession configurations from the professions folder,
-     * writing the defaults first when the folder does not exist yet.
+     * Registers every {@code .yml} file of a folder as a profession.
+     * @param folder The folder; one that does not exist holds no professions.
+     * @param reserved The codes to leave as they are.
      */
-    void loadProfessions() {
-        File professionsFolder = new File(plugin.getDataFolder(), "professions");
-        if (!professionsFolder.exists()) {
-            professionsFolder.mkdirs();
-            // Save default professions if they don't exist
-            for (String profession : DEFAULT_PROFESSIONS) {
-                plugin.saveResource("professions/" + profession + ".yml", false);
-            }
-        }
-
-        File[] files = professionsFolder.listFiles((dir, name) -> name.endsWith(".yml"));
+    void load(File folder, Set<String> reserved) {
+        File[] files = folder.listFiles((dir, name) -> name.endsWith(".yml"));
         if (files == null) return;
 
         for (File file : files) {
-            loadProfession(file);
+            FileConfiguration config = YamlConfiguration.loadConfiguration(file);
+            String code = professionCode(config, file);
+            if (reserved.contains(code)) {
+                logger.info("Skipped " + file + ": the profession " + code + " already exists.");
+            } else {
+                register(code, config);
+            }
         }
     }
 
     /**
-     * Registers one profession from its own YAML file.
-     * @param file The profession file.
+     * Registers one profession.
+     * @param code The profession's system code.
+     * @param config The content of its file.
      */
-    private void loadProfession(File file) {
-        FileConfiguration config = YamlConfiguration.loadConfiguration(file);
-        String code = professionCode(config, file);
+    private void register(String code, FileConfiguration config) {
         String displayName = professionDisplayName(config, code);
-
-        // Register in the common manager
         MCIdentityManager.setProfessionDisplayName(code, displayName);
 
         int maxLevel = config.getInt("level.max", 100);
@@ -116,7 +99,7 @@ final class ProfessionConfigLoader {
         }
 
         MCIdentityManager.setProfessionExpConfig(code, readExpConfig(config));
-        plugin.getLogger().info("Loaded profession config for: " + displayName + " (" + code + ")");
+        logger.info("Loaded profession config for: " + displayName + " (" + code + ")");
     }
 
     /**

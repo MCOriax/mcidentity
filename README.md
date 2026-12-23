@@ -16,6 +16,9 @@ separate add-ons.
 - Selectable storage: SQLite (default), MySQL, PostgreSQL, MongoDB, or the
   MCIdentity central REST server.
 - RAM-cached and fully asynchronous — no blocking work on the game thread.
+- Professions are YAML files: write your own, or install
+  [MCIdentityProfessionExamples](https://github.com/MCOriax/mcidentity-profession-examples)
+  for 21 ready-made ones.
 - Custom `MCProfessionEquipEvent`, `MCProfessionUnequipEvent` and `MCIdentityStatAddEvent` types and a public `MCIdentityProvider` API for
   third-party plugins.
 - Optional read-only AI tools for [MCAgents](wiki/reference/agent-tools.md),

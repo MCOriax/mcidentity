@@ -17,6 +17,7 @@ updated: 2026-12-23
 - Storage backends SQLite, MySQL, PostgreSQL, MongoDB and the central REST server: complete, see [[storage-abstraction]]
 - RAM session cache with asynchronous writes: complete, see [[ram-caching-rules]]
 - Universal jar for SpigotMC, PaperMC and Folia from `platforms/engine`: complete, see [[engine-jar-export]]
+- Professions from the `professions/` folder and from add-ons; none ships in the jar: complete, see [[0006-professions-come-from-add-ons]]
 - Storage helpers shared with the add-ons: complete, see [[0005-shared-code-from-mclibs]]
 - MCAgents tool definitions with permission nodes in `tools/`: complete, see [[repository-map]]
 - Publish and Release workflows: complete, see [[ci-pipeline]]
@@ -25,7 +26,7 @@ updated: 2026-12-23
 
 | Check | Command | Last Result | Verified |
 |-------|---------|-------------|----------|
-| Full build and tests | `./gradlew build` | passed | 2026-12-22 |
+| Full build and tests | `./gradlew build` | passed | 2026-12-23 |
 
 Where the tests are: [[repository-map#Where the Tests Are]].
 
@@ -35,8 +36,7 @@ Where the tests are: [[repository-map#Where the Tests Are]].
 - Gradle 9.5.0: `gradle/wrapper/gradle-wrapper.properties`
 - Java 25 toolchain, provisioned by the foojay resolver: `settings.gradle`, see [[java-25-toolchain]]
 - Build logic plugin `io.github.mcengine.build-logic` 0.3.0: `build.gradle`
-- Latest remote tag: `v5.0.1`
 
 ## Last Change
 
-- [[2026-12-23-skills-repository-name|Skills Repository Name]]
+- [[2026-12-23-extension-professions|Extension Professions]]

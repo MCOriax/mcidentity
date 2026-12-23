@@ -15,7 +15,7 @@ source-paths:
   - bukkit/
   - tools/
   - platforms/
-updated: 2026-12-22
+updated: 2026-12-23
 ---
 
 # Repository Map
@@ -30,7 +30,7 @@ What lives where in MCIdentity, how to build and test it, and where the entry po
 | `common/` | The data layer: storage backends in `common/db`, the central server client in `common/central`, `DatabaseFactory`, `SessionCache`, `MCIdentityManager` and `MCIdentityProvider`. Published. |
 | `bukkit/` | The shared platform core: the plugin class, commands, listeners, events, permissions, and `config/DatabaseOptions` and `storage/StorageRetry`, which the add-ons use too. Published. |
 | `tools/` | Pure Java AI tools on the MCLibs agent contract, read through `IdentityToolPort`, which `bukkit` implements. Bundled into engine, not published. |
-| `platforms/engine/` | No Java. The only resources: `plugin.yml`, `config.yml`, `textures.yml` and 21 default `professions/` files. Produces the only distributed jar. |
+| `platforms/engine/` | No Java. The only resources: `plugin.yml`, `config.yml` and `textures.yml`. Produces the only distributed jar. |
 | `.github/workflows/` | `publish.yml` and `release.yml`. See [[ci-pipeline]]. |
 | `.devcontainer/` | `Dockerfile` and `devcontainer.json` for a development container. |
 | `wiki/` | Human documentation, indexed by `wiki/INDEX.md`. |
@@ -60,7 +60,7 @@ Publishing is covered in [Publish a Release](../skills/publish-release/SKILL.md)
 |---|---|
 | `common` | 18, including `ArchitectureBoundaryTest`, `DatabaseFactoryTest` and `StatKeysTest` |
 | `tools` | 1 |
-| `bukkit` | 5; `PluginDescriptorTest` and `PermissionsTest` also read the engine module's `plugin.yml` |
+| `bukkit` | 6; `PluginDescriptorTest` and `PermissionsTest` also read the engine module's `plugin.yml` |
 
 `api` and `platforms/engine` have no tests. A change in `api` is verified by compilation.
 
@@ -69,7 +69,8 @@ Publishing is covered in [Publish a Release](../skills/publish-release/SKILL.md)
 `MCIdentityPlugin` in `bukkit` is the plugin class on every server. It owns the start and
 stop order and holds the services that commands and listeners use: the MCLibs scheduler,
 `ExperienceManager`, `PassiveExpService`, `IdentityVisuals` and `StorageRetry`.
-`ProfessionConfigLoader` reads the profession files and `ExpListeners` lists the listeners
+`ProfessionConfigLoader` reads the profession files, the core's own and those an add-on passes
+to `MCIdentityPlugin#registerProfessions`, and `ExpListeners` lists the listeners
 that award EXP.
 
 `${version}` and `${name}` in `plugin.yml` are interpolated by

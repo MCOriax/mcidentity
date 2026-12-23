@@ -4,7 +4,7 @@ description: Steps for adding a new profession EXP action key that profession YA
 metadata:
   tags: agents/skill area/professions
   related: "create-custom-profession folia-compatibility-check"
-  updated: "2026-12-22"
+  updated: "2026-12-23"
 ---
 
 # Add EXP Action
@@ -33,8 +33,8 @@ Outcome: a new lowercase EXP action key (such as `break_ore`) that profession YA
 3. **Grant EXP.** Call `awardExp` on the listener's `ExperienceManager` rather than
    computing curves inline. Passive gains go through `PassiveExpService`.
 4. **Folia safety.** Review the listener with [Folia Compatibility Check](../folia-compatibility-check/SKILL.md).
-5. **Defaults.** Add the key to the default profession files that should reward it, in
-   the engine module (`platforms/engine/src/main/resources/professions/`).
+5. **Example professions.** They live in the MCIdentityProfessionExamples add-on; tell the
+   owner when one of them should reward the new key.
 6. **Docs.** Update `wiki/guides/custom-exp.md`.
 
 ## Verification
