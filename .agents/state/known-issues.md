@@ -3,7 +3,7 @@ name: Known Issues
 description: Known bugs, limitations, and technical debt currently present in the repository.
 tags:
   - agents/state
-updated: 2026-12-22
+updated: 2026-12-23
 ---
 
 # Known Issues
@@ -14,13 +14,6 @@ updated: 2026-12-22
 - **Symptom:** Only Publish (merged `release/{version}` pull request or `workflow_dispatch`) and Release run. Nothing runs tests on a push or pull request.
 - **Workaround:** Run `./gradlew build` before review. See [[ci-pipeline]].
 - **Evidence:** `.github/workflows/publish.yml`, `.github/workflows/release.yml`
-
-## Placeholder license ^placeholder-license
-
-- **Where:** `LICENSE`
-- **Symptom:** The file holds only `# License`, with no license type, holder or year.
-- **Workaround:** None. Do not invent a license.
-- **Evidence:** `LICENSE`
 
 ## No tests for `api` ^untested-modules
 
