@@ -21,7 +21,7 @@ file that owns its detail. Layout and commands are in [[repository-map]].
 ## Scope
 
 - **No skills here.** The ability and skill system lives in the separate
-  `mcidentity-skill` add-on. Never reintroduce an abilities or skills table, model,
+  `mcidentity-skills` add-on. Never reintroduce an abilities or skills table, model,
   GUI or command to this plugin.
 - **No runes or cosmetics here.** Runes live in the `mcidentity-rune` add-on, skins and
   auras in the `mcidentity-cosmetic` add-on. Each add-on reads the worn profession

@@ -45,7 +45,7 @@ add-ons:
 
 | Add-on | Repository | Owns |
 |---|---|---|
-| MCIdentitySkill | [mcidentity-skill](https://github.com/MCOriax/mcidentity-skill) | Profession-restricted skill items, stored on the `ItemStack` PDC. |
+| MCIdentitySkills | [mcidentity-skills](https://github.com/MCOriax/mcidentity-skills) | Profession-restricted skill items, stored on the `ItemStack` PDC. |
 | MCIdentityRune | [mcidentity-rune](https://github.com/MCOriax/mcidentity-rune) | Equippable runes with their own GUI and `/rune` command. |
 | MCIdentityCosmetic | [mcidentity-cosmetic](https://github.com/MCOriax/mcidentity-cosmetic) | Per-player skins and auras with their own GUI and `/cosmetic` command. |
 
