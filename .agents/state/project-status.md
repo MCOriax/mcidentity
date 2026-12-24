@@ -9,7 +9,7 @@ updated: 2026-12-24
 # Project Status
 
 > [!abstract] Snapshot
-> MCIdentity is at `project-version` 7.2.1. It needs the MCLibs plugin at runtime. The build and tests pass. 7.2.0 has not been run on a live server.
+> MCIdentity is at `project-version` 7.2.1. It needs the MCLibs plugin at runtime. The build and tests pass. 7.2.1 has not been run on a live server.
 
 ## Implemented Capabilities
 
