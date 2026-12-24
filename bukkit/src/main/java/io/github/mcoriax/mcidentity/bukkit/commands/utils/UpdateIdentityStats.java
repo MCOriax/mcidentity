@@ -2,7 +2,7 @@ package io.github.mcoriax.mcidentity.bukkit.commands.utils;
 
 import io.github.mcoriax.mcidentity.api.model.ActiveProfessionSession;
 import io.github.mcoriax.mcidentity.api.model.PlayerStats;
-import io.github.mcoriax.mcidentity.bukkit.MCIdentityPlugin;
+import io.github.mcoriax.mcidentity.bukkit.MCIdentityLifecycle;
 import io.github.mcoriax.mcidentity.bukkit.event.MCIdentityStatAddEvent;
 import io.github.mcoriax.mcidentity.common.model.PlayerStatsRecord;
 import org.bukkit.Bukkit;
@@ -22,13 +22,13 @@ public final class UpdateIdentityStats {
     /**
      * Fires {@link MCIdentityStatAddEvent}, spends the points unless it is cancelled,
      * and tells the player the result. Call it on the player's thread.
-     * @param plugin The plugin instance.
+     * @param lifecycle The services of the running plugin.
      * @param player The player who triggered the update.
      * @param session The player's cached session.
      * @param statType The type of stat to update.
      * @param amount The amount to add to the stat.
      */
-    public static void execute(MCIdentityPlugin plugin, Player player, ActiveProfessionSession session, String statType, int amount) {
+    public static void execute(MCIdentityLifecycle lifecycle, Player player, ActiveProfessionSession session, String statType, int amount) {
         PlayerStatsRecord newStats = spend(session.stats(), statType, amount);
         if (newStats == null) {
             player.sendMessage(ChatColor.RED + "Invalid stat type: " + statType);
@@ -40,14 +40,14 @@ public final class UpdateIdentityStats {
             return;
         }
 
-        plugin.provider().updateStats(player.getUniqueId(), newStats).whenComplete((v, ex) -> {
+        lifecycle.provider().updateStats(player.getUniqueId(), newStats).whenComplete((v, ex) -> {
             if (ex != null) {
-                plugin.getLogger().log(Level.WARNING, "Failed to update stats for " + player.getName(), ex);
+                lifecycle.plugin().getLogger().log(Level.WARNING, "Failed to update stats for " + player.getName(), ex);
             }
             String result = ex == null
                 ? ChatColor.GREEN + "Stats updated successfully! Added " + amount + " to " + statType + "."
                 : ChatColor.RED + "Failed to update stats: " + (ex.getMessage() != null ? ex.getMessage() : "Unknown error");
-            plugin.scheduler().runForEntity(player, () -> player.sendMessage(result));
+            lifecycle.scheduler().runForEntity(player, () -> player.sendMessage(result));
         });
     }
 

@@ -29,6 +29,6 @@ Secrets are read only from environment variables or `config.yml`, never from sou
 
 - Never hardcode a token in source, tests, fixtures or docs. Shipped `config.yml`
   files keep `central_server.token` empty and `agents.token` as `global`.
-- Never log secret values. `MCIdentityPlugin` logs the agents model on enable,
+- Never log secret values. `MCIdentityLifecycle` logs the agents model on enable,
   never the key.
 - Fail with a clear, non-leaking message when a required secret is missing.

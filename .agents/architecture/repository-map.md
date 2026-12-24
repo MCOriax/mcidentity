@@ -67,7 +67,7 @@ Publishing is covered in [Publish a Release](../skills/publish-release/SKILL.md)
 
 ## Entry Points
 
-`MCIdentityPlugin` in `bukkit` is the plugin class on every server. It owns the start and
+`MCIdentityLifecycle` in `bukkit` is what the plugin class starts on every server. It owns the start and
 stop order and holds the services that commands and listeners use: the MCLibs scheduler,
 `ExperienceManager`, `PassiveExpService`, `IdentityVisuals` and `StorageRetry`.
 `ProfessionConfigLoader` reads the profession files, the core's own and those an add-on passes

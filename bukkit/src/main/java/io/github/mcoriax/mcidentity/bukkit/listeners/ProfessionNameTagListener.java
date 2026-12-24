@@ -1,6 +1,6 @@
 package io.github.mcoriax.mcidentity.bukkit.listeners;
 
-import io.github.mcoriax.mcidentity.bukkit.MCIdentityPlugin;
+import io.github.mcoriax.mcidentity.bukkit.MCIdentityLifecycle;
 import io.github.mcoriax.mcidentity.bukkit.listeners.utils.ApplyProfessionListName;
 import io.github.mcoriax.mcidentity.bukkit.listeners.utils.BuildProfessionNameTag;
 import org.bukkit.entity.Player;
@@ -26,14 +26,14 @@ public class ProfessionNameTagListener implements Listener {
     /**
      * The plugin instance.
      */
-    private final MCIdentityPlugin plugin;
+    private final MCIdentityLifecycle lifecycle;
 
     /**
      * Creates a new ProfessionNameTagListener.
-     * @param plugin The plugin instance.
+     * @param lifecycle The services of the running plugin.
      */
-    public ProfessionNameTagListener(MCIdentityPlugin plugin) {
-        this.plugin = plugin;
+    public ProfessionNameTagListener(MCIdentityLifecycle lifecycle) {
+        this.lifecycle = lifecycle;
     }
 
     /**
@@ -43,13 +43,13 @@ public class ProfessionNameTagListener implements Listener {
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onAsyncPlayerChat(AsyncPlayerChatEvent event) {
         Player player = event.getPlayer();
-        if (plugin.provider().getSession(player.getUniqueId()).isEmpty()) {
+        if (lifecycle.provider().getSession(player.getUniqueId()).isEmpty()) {
             return;
         }
         // Only the %1$s placeholder is touched, so a prefix another plugin put
         // in the format survives. Percent signs are doubled first: a profession
         // display name comes from a server's own YAML and may hold one.
-        String nameTag = BuildProfessionNameTag.execute(plugin.provider(), player).replace("%", "%%");
+        String nameTag = BuildProfessionNameTag.execute(lifecycle.provider(), player).replace("%", "%%");
         event.setFormat(event.getFormat().replace("%1$s", nameTag));
     }
 
@@ -59,6 +59,6 @@ public class ProfessionNameTagListener implements Listener {
      */
     @EventHandler(priority = EventPriority.MONITOR)
     public void onPlayerJoin(PlayerJoinEvent event) {
-        ApplyProfessionListName.execute(plugin, event.getPlayer());
+        ApplyProfessionListName.execute(lifecycle, event.getPlayer());
     }
 }

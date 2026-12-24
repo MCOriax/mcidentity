@@ -1,6 +1,6 @@
 package io.github.mcoriax.mcidentity.bukkit.listeners;
 
-import io.github.mcoriax.mcidentity.bukkit.MCIdentityPlugin;
+import io.github.mcoriax.mcidentity.bukkit.MCIdentityLifecycle;
 import io.github.mcoriax.mcidentity.bukkit.TestIdentity;
 import io.github.mcoriax.mcidentity.bukkit.util.ExpAction;
 import io.github.mcoriax.mcidentity.bukkit.util.ExperienceManager;
@@ -50,10 +50,10 @@ class CombatExpListenerTest {
             damage.set(call.getArgument(0));
             return null;
         }).when(event).setDamage(anyDouble());
-        MCIdentityPlugin plugin = mock(MCIdentityPlugin.class);
-        when(plugin.provider()).thenReturn(identity.provider);
-        when(plugin.experience()).thenReturn(exp);
-        CombatExpListener listener = new CombatExpListener(plugin);
+        MCIdentityLifecycle lifecycle = mock(MCIdentityLifecycle.class);
+        when(lifecycle.provider()).thenReturn(identity.provider);
+        when(lifecycle.experience()).thenReturn(exp);
+        CombatExpListener listener = new CombatExpListener(lifecycle);
 
         List<Method> handlers = Arrays.stream(CombatExpListener.class.getDeclaredMethods())
             .filter(method -> method.isAnnotationPresent(EventHandler.class))

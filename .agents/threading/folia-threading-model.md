@@ -8,7 +8,7 @@ related:
   - "[[async-first-policy]]"
   - "[Folia Compatibility Check](../skills/folia-compatibility-check/SKILL.md)"
 source-paths:
-  - bukkit/src/main/java/io/github/mcoriax/mcidentity/bukkit/MCIdentityPlugin.java
+  - bukkit/src/main/java/io/github/mcoriax/mcidentity/bukkit/MCIdentityLifecycle.java
 updated: 2026-12-22
 ---
 
@@ -27,7 +27,7 @@ Folia replaces the single main thread with region threads; MCIdentity hides this
 ## Structure
 
 `PlatformScheduler` and its Bukkit and Folia implementations come from MCLibs
-(`io.github.mcengine.mclibs.bukkit.scheduler`). `MCIdentityPlugin` creates one at enable
+(`io.github.mcengine.mclibs.bukkit.scheduler`). `MCIdentityLifecycle` creates one at enable
 time with `PlatformSchedulers.create(this)`, and every class reaches it through
 `plugin.scheduler()`. Player work uses `runForEntity(player, task)`, which drops the task
 when the player has left, so nothing that must always happen belongs in that task.

@@ -1,6 +1,6 @@
 package io.github.mcoriax.mcidentity.bukkit.listeners;
 
-import io.github.mcoriax.mcidentity.bukkit.MCIdentityPlugin;
+import io.github.mcoriax.mcidentity.bukkit.MCIdentityLifecycle;
 import io.github.mcoriax.mcidentity.bukkit.util.ExperienceManager;
 import org.bukkit.event.Listener;
 
@@ -16,31 +16,31 @@ public final class ExpListeners {
 
     /**
      * Creates the listeners.
-     * @param plugin The plugin, with its services started.
+     * @param lifecycle The services of the running plugin.
      * @return The listeners, in registration order.
      */
-    public static List<Listener> create(MCIdentityPlugin plugin) {
-        ExperienceManager exp = plugin.experience();
+    public static List<Listener> create(MCIdentityLifecycle lifecycle) {
+        ExperienceManager exp = lifecycle.experience();
         return List.of(
-            new CombatExpListener(plugin),
+            new CombatExpListener(lifecycle),
             new GatheringExpListener(exp),
             new CraftingExpListener(exp),
-            new InteractionExpListener(plugin.provider(), exp),
+            new InteractionExpListener(lifecycle.provider(), exp),
             new MagicAndEconomyExpListener(exp),
-            new BuildingAndSurvivalExpListener(plugin),
+            new BuildingAndSurvivalExpListener(lifecycle),
             new AdvancedExplorationExpListener(exp),
             new SupportExpListener(exp),
-            new FarmingAndRanchingExpListener(plugin),
+            new FarmingAndRanchingExpListener(lifecycle),
             new ExplorationAndTravelExpListener(exp),
-            new InteractionAndArtExpListener(plugin),
+            new InteractionAndArtExpListener(lifecycle),
             new UtilityAndCombatExpListener(exp),
-            new EngineeringExpListener(plugin),
+            new EngineeringExpListener(lifecycle),
             new DimensionsExpListener(exp),
             new SurvivalExpListener(exp),
             new SpecialEventsExpListener(exp),
             new SpecialtyFarmingExpListener(exp),
             new RanchingAndWildlifeExpListener(exp),
             new WorkstationExpListener(exp),
-            new WorldInteractionExpListener(plugin));
+            new WorldInteractionExpListener(lifecycle));
     }
 }

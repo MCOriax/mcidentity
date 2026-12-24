@@ -156,7 +156,7 @@ for the table list and backend configuration.
 
 The `bukkit` module holds everything that touches the server API:
 
-- `bukkit` — `MCIdentityPlugin`, the plugin class: the enable and disable order and the
+- `bukkit` — `MCIdentityLifecycle`, which the plugin class starts: the enable and disable order and the
   services every other class uses. `ProfessionConfigLoader` reads the profession files, its own
   and those of an add-on, and `BukkitIdentityServer` does the server work of the provider.
 - `bukkit/config` and `bukkit/storage` — `DatabaseOptions` reads the connection settings

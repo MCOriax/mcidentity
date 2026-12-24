@@ -1,6 +1,6 @@
 package io.github.mcoriax.mcidentity.bukkit.listeners;
 
-import io.github.mcoriax.mcidentity.bukkit.MCIdentityPlugin;
+import io.github.mcoriax.mcidentity.bukkit.MCIdentityLifecycle;
 import io.github.mcoriax.mcidentity.bukkit.util.BlockFlag;
 import io.github.mcoriax.mcidentity.bukkit.util.ExpAction;
 import io.github.mcoriax.mcidentity.bukkit.util.ExperienceManager;
@@ -28,16 +28,16 @@ public class BuildingAndSurvivalExpListener implements Listener {
     /** Metadata key used to flag blocks that were already rewarded once. */
     private static final String PLACED_METADATA_KEY = "mcidentity_placed";
 
-    private final MCIdentityPlugin plugin;
+    private final MCIdentityLifecycle lifecycle;
     private final ExperienceManager exp;
 
     /**
      * Creates the listener.
-     * @param plugin The plugin.
+     * @param lifecycle The services of the running plugin.
      */
-    public BuildingAndSurvivalExpListener(MCIdentityPlugin plugin) {
-        this.plugin = plugin;
-        this.exp = plugin.experience();
+    public BuildingAndSurvivalExpListener(MCIdentityLifecycle lifecycle) {
+        this.lifecycle = lifecycle;
+        this.exp = lifecycle.experience();
     }
 
     /**
@@ -50,10 +50,10 @@ public class BuildingAndSurvivalExpListener implements Listener {
         Block block = event.getBlockPlaced();
 
         // Anti-exploit: skip blocks placed where we have already rewarded a placement.
-        if (BlockFlag.isSet(block, plugin, PLACED_METADATA_KEY)) {
+        if (BlockFlag.isSet(block, lifecycle.plugin(), PLACED_METADATA_KEY)) {
             return;
         }
-        BlockFlag.set(block, plugin, PLACED_METADATA_KEY);
+        BlockFlag.set(block, lifecycle.plugin(), PLACED_METADATA_KEY);
 
         exp.awardExp(player, ExpAction.PLACE_BLOCK, block.getType().name().toLowerCase());
     }

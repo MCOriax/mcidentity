@@ -4,7 +4,7 @@ import io.github.mcoriax.mcidentity.api.model.ActiveProfessionSession;
 import io.github.mcoriax.mcidentity.api.model.PlayerStats;
 import io.github.mcoriax.mcidentity.api.model.ProfessionDefinition;
 import io.github.mcoriax.mcidentity.api.model.ProfessionProgress;
-import io.github.mcoriax.mcidentity.bukkit.MCIdentityPlugin;
+import io.github.mcoriax.mcidentity.bukkit.MCIdentityLifecycle;
 import io.github.mcoriax.mcidentity.bukkit.commands.utils.OpenIdentityGui;
 import io.github.mcoriax.mcidentity.common.BaseProfession;
 import io.github.mcoriax.mcidentity.common.MCIdentityProvider;
@@ -27,14 +27,14 @@ import java.util.function.Function;
  */
 public class ExperienceManager {
 
-    private final MCIdentityPlugin plugin;
+    private final MCIdentityLifecycle lifecycle;
 
     /**
      * Creates the service.
-     * @param plugin The plugin.
+     * @param lifecycle The services of the running plugin.
      */
-    public ExperienceManager(MCIdentityPlugin plugin) {
-        this.plugin = plugin;
+    public ExperienceManager(MCIdentityLifecycle lifecycle) {
+        this.lifecycle = lifecycle;
     }
 
     /**
@@ -77,7 +77,7 @@ public class ExperienceManager {
      */
     public void awardExp(Player player, int exp) {
         if (exp > 0) {
-            plugin.provider().getSession(player.getUniqueId())
+            lifecycle.provider().getSession(player.getUniqueId())
                 .ifPresent(session -> calculateExpAndLevel(player, session, exp));
         }
     }
@@ -89,11 +89,11 @@ public class ExperienceManager {
      * @param choice Picks the reward of an action that is configured per target or range; null for none.
      */
     private void award(Player player, String action, Function<Map<String, Object>, Object> choice) {
-        ActiveProfessionSession session = plugin.provider().getSession(player.getUniqueId()).orElse(null);
+        ActiveProfessionSession session = lifecycle.provider().getSession(player.getUniqueId()).orElse(null);
         if (session == null) {
             return;
         }
-        Object reward = plugin.provider().getProfession(session.professionCode()).expActions().get(action);
+        Object reward = lifecycle.provider().getProfession(session.professionCode()).expActions().get(action);
         if (reward instanceof Map) {
             @SuppressWarnings("unchecked") // ProfessionDefinition keys every reward by string.
             Map<String, Object> rewards = (Map<String, Object>) reward;
@@ -147,7 +147,7 @@ public class ExperienceManager {
                 }
             }
         } catch (NumberFormatException e) {
-            plugin.getLogger().warning("Invalid EXP configuration value: " + reward);
+            lifecycle.plugin().getLogger().warning("Invalid EXP configuration value: " + reward);
         }
         return 0;
     }
@@ -163,7 +163,7 @@ public class ExperienceManager {
      * @param expGained The EXP to add.
      */
     public void calculateExpAndLevel(Player player, ActiveProfessionSession session, int expGained) {
-        MCIdentityProvider provider = plugin.provider();
+        MCIdentityProvider provider = lifecycle.provider();
         UUID playerUuid = player.getUniqueId();
         String professionCode = session.professionCode();
         ProfessionProgress before = session.progress();
@@ -202,10 +202,10 @@ public class ExperienceManager {
     }
 
     private void announceLevelUp(Player player, String professionCode, int level) {
-        plugin.scheduler().runForEntity(player, () -> {
+        lifecycle.scheduler().runForEntity(player, () -> {
             player.sendMessage(ChatColor.GREEN + "Level Up! You are now level " + level + "!");
-            OpenIdentityGui.refresh(plugin, player);
-            plugin.provider().changeEffectLevel(player.getUniqueId(), professionCode, level);
+            OpenIdentityGui.refresh(lifecycle, player);
+            lifecycle.provider().changeEffectLevel(player.getUniqueId(), professionCode, level);
         });
     }
 }

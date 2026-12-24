@@ -1,5 +1,7 @@
 package io.github.mcoriax.mcidentity.common;
 
+import io.github.mcengine.mclibs.api.agent.AgentAccess;
+import io.github.mcengine.mclibs.api.agent.AgentsSettings;
 import io.github.mcoriax.mcidentity.api.db.IMCIdentityDB;
 import io.github.mcoriax.mcidentity.api.model.PlayerStats;
 import io.github.mcoriax.mcidentity.api.model.ProfessionProgress;
@@ -32,7 +34,8 @@ abstract class ProviderTestSupport {
     @BeforeEach
     void setUpProvider() {
         mockDatabase = mock(IMCIdentityDB.class);
-        provider = new MCIdentityProvider(mockDatabase, server, Logger.getAnonymousLogger());
+        provider = new MCIdentityProvider(mockDatabase, server, Logger.getAnonymousLogger(),
+            new AgentAccess(new AgentsSettings(null, null), Optional::empty));
         playerId = UUID.randomUUID();
     }
 

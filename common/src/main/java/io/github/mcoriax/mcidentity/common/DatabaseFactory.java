@@ -17,7 +17,7 @@ import java.util.Map;
  * the only place in the codebase that names a concrete backend, so the
  * {@code common.db} and {@code common.central} implementations stay reachable
  * from exactly one call site. Everything outside {@code common} obtains storage
- * through {@link MCIdentityProvider#create(String, Map)} and then talks to
+ * through {@link MCIdentityProvider#create} and then talks to
  * {@link MCIdentityProvider}, never to a backend directly.</p>
  */
 final class DatabaseFactory {

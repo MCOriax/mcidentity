@@ -1,7 +1,7 @@
 package io.github.mcoriax.mcidentity.bukkit.visual;
 
 import io.github.mcengine.mclibs.bukkit.scheduler.PlatformScheduler;
-import io.github.mcoriax.mcidentity.bukkit.MCIdentityPlugin;
+import io.github.mcoriax.mcidentity.bukkit.MCIdentityLifecycle;
 import io.github.mcoriax.mcidentity.bukkit.TestIdentity;
 import io.github.mcoriax.mcidentity.bukkit.listeners.utils.OnPlayerQuit;
 import io.github.mcoriax.mcidentity.bukkit.util.PassiveExpService;
@@ -47,10 +47,10 @@ class IdentityVisualsTest {
             return null;
         }).when(scheduler).runForEntity(any(), any());
         IdentityVisuals visuals = new IdentityVisuals(identity.provider, scheduler);
-        MCIdentityPlugin plugin = mock(MCIdentityPlugin.class);
-        when(plugin.provider()).thenReturn(identity.provider);
-        when(plugin.visuals()).thenReturn(visuals);
-        when(plugin.passiveExp()).thenReturn(new PassiveExpService(plugin));
+        MCIdentityLifecycle lifecycle = mock(MCIdentityLifecycle.class);
+        when(lifecycle.provider()).thenReturn(identity.provider);
+        when(lifecycle.visuals()).thenReturn(visuals);
+        when(lifecycle.passiveExp()).thenReturn(new PassiveExpService(lifecycle));
 
         join();
         visuals.update(player);
@@ -58,7 +58,7 @@ class IdentityVisualsTest {
         visuals.update(player);
         assertEquals(52, health());
 
-        OnPlayerQuit.execute(plugin, new PlayerQuitEvent(player, ""));
+        OnPlayerQuit.execute(lifecycle, new PlayerQuitEvent(player, ""));
         join();
         visuals.update(player);
         assertEquals(52, health());

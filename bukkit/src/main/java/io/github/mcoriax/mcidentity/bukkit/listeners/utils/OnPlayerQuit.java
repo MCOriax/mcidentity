@@ -1,6 +1,6 @@
 package io.github.mcoriax.mcidentity.bukkit.listeners.utils;
 
-import io.github.mcoriax.mcidentity.bukkit.MCIdentityPlugin;
+import io.github.mcoriax.mcidentity.bukkit.MCIdentityLifecycle;
 import org.bukkit.event.player.PlayerQuitEvent;
 
 import java.util.UUID;
@@ -16,14 +16,14 @@ public final class OnPlayerQuit {
     /**
      * Handles the player quit event. The player's buffered passive EXP is
      * flushed to the database before their session leaves RAM.
-     * @param plugin The plugin instance.
+     * @param lifecycle The services of the running plugin.
      * @param event The player quit event.
      */
-    public static void execute(MCIdentityPlugin plugin, PlayerQuitEvent event) {
+    public static void execute(MCIdentityLifecycle lifecycle, PlayerQuitEvent event) {
         UUID playerUuid = event.getPlayer().getUniqueId();
-        plugin.passiveExp().flush(playerUuid);
-        plugin.provider().stopEffects(playerUuid);
-        plugin.provider().removeSession(playerUuid);
-        plugin.visuals().forget(playerUuid);
+        lifecycle.passiveExp().flush(playerUuid);
+        lifecycle.provider().stopEffects(playerUuid);
+        lifecycle.provider().removeSession(playerUuid);
+        lifecycle.visuals().forget(playerUuid);
     }
 }

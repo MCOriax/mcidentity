@@ -1,5 +1,8 @@
 package io.github.mcoriax.mcidentity.common;
 
+import io.github.mcengine.mclibs.api.agent.AgentAccess;
+import io.github.mcengine.mclibs.api.agent.AgentsSettings;
+import io.github.mcengine.mclibs.api.agent.Modality;
 import io.github.mcoriax.mcidentity.api.db.IMCIdentityDB;
 import io.github.mcoriax.mcidentity.api.effect.ProfessionEffect;
 import io.github.mcoriax.mcidentity.api.model.ActionType;
@@ -44,19 +47,23 @@ public class MCIdentityProvider {
     private final ProfessionStorage storage;
     private final PlayerCharacters characters;
     private final ProfessionEffects effects;
+    private final AgentAccess agents;
 
     /**
      * Creates the provider over a storage backend. Only MCIdentity does this.
      * @param database The storage backend.
      * @param server The running server.
      * @param logger Where a failing or unknown effect is reported.
+     * @param agents The {@code agents} block of config.yml.
      */
-    public MCIdentityProvider(IMCIdentityDB database, IdentityServer server, Logger logger) {
+    public MCIdentityProvider(IMCIdentityDB database, IdentityServer server, Logger logger,
+                             AgentAccess agents) {
         this.database = Objects.requireNonNull(database, "database");
         this.server = Objects.requireNonNull(server, "server");
         this.storage = new ProfessionStorage(database, professions);
         this.characters = new PlayerCharacters(database, sessions, server);
         this.effects = new ProfessionEffects(professions, Objects.requireNonNull(logger, "logger"));
+        this.agents = Objects.requireNonNull(agents, "agents");
     }
 
     /**
@@ -65,11 +72,13 @@ public class MCIdentityProvider {
      * @param options The backend's connection options.
      * @param server The running server.
      * @param logger Where a failing or unknown effect is reported.
+     * @param agents The {@code agents} block of config.yml.
      * @return The provider.
      * @throws IllegalArgumentException When the type is unknown.
      */
-    public static MCIdentityProvider create(String type, Map<String, Object> options, IdentityServer server, Logger logger) {
-        return new MCIdentityProvider(DatabaseFactory.create(type, options), server, logger);
+    public static MCIdentityProvider create(String type, Map<String, Object> options, IdentityServer server, Logger logger,
+                                            AgentAccess agents) {
+        return new MCIdentityProvider(DatabaseFactory.create(type, options), server, logger, agents);
     }
 
     // --- Professions ---
@@ -494,5 +503,36 @@ public class MCIdentityProvider {
      */
     public void shutdown() {
         database.shutdown();
+    }
+
+    // --- AI agent settings ---
+
+    /**
+     * Gets the {@code agents} block of config.yml as it is written.
+     *
+     * @return The settings; {@code global} values are not resolved.
+     */
+    public AgentsSettings getAgentsSettings() {
+        return agents.settings();
+    }
+
+    /**
+     * Gets the model the agent work of this plugin runs on: {@code agents.text}, or the one of
+     * MCAgents when it is {@code global}.
+     *
+     * @return The model, blank when it is global and MCAgents has none.
+     */
+    public String getAgentsModel() {
+        return agents.model(Modality.TEXT);
+    }
+
+    /**
+     * Gets the OpenRouter API key the agent work of this plugin spends: {@code agents.token}, or the
+     * one of MCAgents when it is {@code global}. Never log or show it.
+     *
+     * @return The key, blank when it is global and MCAgents has none.
+     */
+    public String getAgentsToken() {
+        return agents.token();
     }
 }
