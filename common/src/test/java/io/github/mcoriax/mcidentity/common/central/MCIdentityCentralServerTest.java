@@ -92,6 +92,13 @@ class MCIdentityCentralServerTest {
         server.stop(0);
     }
 
+    @Test
+    void aSpaceInAProfessionCodeStaysASpace() throws Exception {
+        responseStatus = 404;
+        client.getProgress(UUID.randomUUID(), "holy knight").get();
+        assertTrue(onlyRequest().path().endsWith("/professions/holy knight/progress"), onlyRequest().path());
+    }
+
     /**
      * Returns the single request the test expects the client to have sent.
      * @return The captured request.

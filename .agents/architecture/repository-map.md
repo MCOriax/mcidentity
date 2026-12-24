@@ -42,7 +42,7 @@ Packages are `io.github.mcoriax.mcidentity.<module>`. The version is
 ## Build, Test, Run
 
 Use the committed wrapper, never a system `gradle`. The build runs on Gradle
-9.5.0 (`gradle/wrapper/gradle-wrapper.properties`) with a Java 25 toolchain (see
+9.9.4 (`gradle/wrapper/gradle-wrapper.properties`) with a Java 25 toolchain (see
 [[java-25-toolchain]]). Shared build logic comes from the
 `io.github.mcengine.build-logic` convention plugin applied in the root `build.gradle`.
 

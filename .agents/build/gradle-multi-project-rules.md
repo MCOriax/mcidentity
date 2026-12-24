@@ -27,7 +27,7 @@ standing apart and pulled in by `bukkit` (`compileOnly`) and engine.
 | Path | Role |
 |---|---|
 | `settings.gradle` | Includes the five modules and applies foojay-resolver 1.0.0. The convention plugin comes from the Gradle Plugin Portal, with no login. |
-| `build.gradle` | Applies `io.github.mcengine.build-logic` 0.3.0 and sets `mcengineBuild.pluginName` and, for the MCLibs libraries, `packageRepositories`. |
+| `build.gradle` | Applies `io.github.mcengine.build-logic` 0.4.1 and sets `mcengineBuild.pluginName` and, for the MCLibs libraries, `packageRepositories`. |
 | `common`, `bukkit`, `platforms/engine` `build.gradle` | Only what that module adds: dependencies and test inputs. `api` and `tools` need no build file. |
 | `gradle.properties` | `project-group`, `git-org-name`, `git-repository`, `project-version`. |
 
@@ -41,12 +41,12 @@ configure any of these again in a module.
 - `api`, `common` and `tools` are pure Java. See [[module-isolation]].
 - `common` exposes `api`; `bukkit` exposes `api` and `common`. `tools` stays `compileOnly`
   in `bukkit`, so the published `bukkit` never names an unpublished module.
-- Server APIs and database drivers are `compileOnly`. The server downloads the PostgreSQL
-  and MongoDB drivers from `libraries:` in `plugin.yml`; it ships the SQLite and MySQL ones.
+- Server APIs and database drivers are `compileOnly`. MCLibs lists the drivers
+  in its `plugin.yml`, so the server provides them. Compile against the version MCLibs lists.
 - Only `api`, `common` and `bukkit` are published, as `mcidentity-{module}`.
 - The MCLibs libraries (`io.github.mcengine:plugin-libs-*`) are `compileOnly`: the MCLibs
   plugin, a hard dependency in `plugin.yml`, provides them. Never shade or copy them.
-- Every supported server provides Gson, so it is neither shaded nor a `libraries:` entry.
+- Every supported server provides Gson, so it is never shaded. This `plugin.yml` has no `libraries` block.
 - Bundled classes keep their packages. If a library another plugin also ships is ever
   bundled, relocate it.
 - `org.gradle.configuration-cache=true` is on. A build script that captures a `Project` or

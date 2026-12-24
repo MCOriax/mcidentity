@@ -125,8 +125,8 @@ entirely through `config.yml`. The main settings are:
     timeout_seconds: 10
   ```
 
-  The `token` value must match the `SERVER_API_TOKEN` configured on the central
-  server ([`server-expressjs`](https://github.com/MCOriax/server-expressjs)).
+  The `token` value must match the `MCCENTRAL_SERVER_API_KEY` configured on the central
+  server ([`server-axum`](https://github.com/MCEngine/server-axum)).
 - **Profession swap cooldown** — `profession_swap_cooldown`, in minutes (default `0`,
   no cooldown), the wait between two profession changes.
 - **AI agent** — `agents.token` and a model per modality, all `global` by default. See

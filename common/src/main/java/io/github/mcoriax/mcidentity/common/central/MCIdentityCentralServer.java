@@ -2,6 +2,7 @@ package io.github.mcoriax.mcidentity.common.central;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import io.github.mcengine.mclibs.common.http.RestClient;
 import io.github.mcoriax.mcidentity.api.db.IMCIdentityDB;
 import io.github.mcoriax.mcidentity.api.model.ActionType;
 import io.github.mcoriax.mcidentity.api.model.PlayerStats;
@@ -12,8 +13,6 @@ import io.github.mcoriax.mcidentity.common.model.ConfiguredProfession;
 import io.github.mcoriax.mcidentity.common.model.PlayerStatsRecord;
 import io.github.mcoriax.mcidentity.common.model.ProfessionProgressRecord;
 
-import java.net.URLEncoder;
-import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
@@ -205,7 +204,7 @@ public class MCIdentityCentralServer implements IMCIdentityDB {
      */
     private static String progressPath(UUID playerUuid, String professionCode) {
         return PATH_PLAYERS + playerUuid + "/professions/"
-            + URLEncoder.encode(professionCode, StandardCharsets.UTF_8) + "/progress";
+            + RestClient.encode(professionCode) + "/progress";
     }
 
     /**

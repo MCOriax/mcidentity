@@ -28,7 +28,7 @@ Outcome: a new `database.type` value with a full `IMCIdentityDB` implementation.
 4. Create tables in `initializeSchema`. It runs at every start, so each table and index is created only when it is missing. Never drop or rebuild a table, and keep the same tables and columns as the other backends.
 5. Let a failure complete the future with the exception. The classes above the backend log it and answer with an empty result.
 6. Handle the new `database.type` in `DatabaseFactory.create`. Read its settings in `bukkit/.../bukkit/config/DatabaseOptions.java` and add them to `platforms/engine/src/main/resources/config.yml`.
-7. A new driver is a `compileOnly` dependency of `common` and an entry of `libraries` in `platforms/engine/src/main/resources/plugin.yml`.
+7. A driver that MCLibs does not list yet goes into the `plugin.yml` of MCLibs (`MCEngine/plugin-libs`) first, and MCLibs is released. Then declare it `compileOnly` in `common/build.gradle`, at the version MCLibs lists. Never add a `libraries` block here and never shade a driver.
 8. Test it in `common/src/test/java/io/github/mcoriax/mcidentity/common/db/`: a real file for an embedded database, a mocked driver for the rest. Extend `DatabaseFactoryTest`.
 9. Update `wiki/reference/database.md` and `wiki/environments/env.md`. Passwords in examples are placeholders.
 
