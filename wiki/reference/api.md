@@ -108,7 +108,7 @@ ready, before plugins that `depend` on it enable:
 ```java
 MCIdentityProvider provider = getServer().getServicesManager().load(MCIdentityProvider.class);
 if (provider == null) {
-    // MCIdentity is missing, or its config.yml has "enable: false".
+    // MCIdentity is missing, or it could not start.
     return;
 }
 ```

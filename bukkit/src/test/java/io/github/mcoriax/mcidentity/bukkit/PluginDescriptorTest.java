@@ -26,9 +26,4 @@ class PluginDescriptorTest {
         assertNotNull(descriptor.getConfigurationSection("commands.identity"));
         assertEquals(List.of("MCLibs"), descriptor.getStringList("depend"));
     }
-
-    @Test
-    void thePluginShipsDisabled() {
-        assertEquals(Boolean.FALSE, resource("config.yml").get("enable"));
-    }
 }

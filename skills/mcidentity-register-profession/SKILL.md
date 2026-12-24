@@ -19,7 +19,7 @@ Not for a server that only wants its own profession: a `.yml` file in `plugins/M
 
 ## Prerequisites
 
-- MCIdentity 7.0.0 or newer and its required plugin MCLibs on the server, with `enable: true` in `plugins/MCIdentity/config.yml`.
+- MCIdentity 7.0.0 or newer and its required plugin MCLibs on the server.
 - Java 25.
 - The `plugin.yml` of your plugin has `depend: [MCIdentity]`.
 - Your `build.gradle` has the libraries. The credentials are a GitHub user name and a token with `read:packages`, in the environment variables `GITHUB_ACTOR` and `GITHUB_TOKEN`:
