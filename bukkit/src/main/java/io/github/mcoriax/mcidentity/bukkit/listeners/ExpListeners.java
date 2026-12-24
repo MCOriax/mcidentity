@@ -25,7 +25,7 @@ public final class ExpListeners {
             new CombatExpListener(plugin),
             new GatheringExpListener(exp),
             new CraftingExpListener(exp),
-            new InteractionExpListener(exp),
+            new InteractionExpListener(plugin.provider(), exp),
             new MagicAndEconomyExpListener(exp),
             new BuildingAndSurvivalExpListener(plugin),
             new AdvancedExplorationExpListener(exp),

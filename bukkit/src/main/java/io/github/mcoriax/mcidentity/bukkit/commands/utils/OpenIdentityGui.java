@@ -1,8 +1,8 @@
 package io.github.mcoriax.mcidentity.bukkit.commands.utils;
 
 import io.github.mcoriax.mcidentity.api.model.ActiveProfessionSession;
+import io.github.mcoriax.mcidentity.api.model.ProfessionDefinition;
 import io.github.mcoriax.mcidentity.bukkit.MCIdentityPlugin;
-import io.github.mcoriax.mcidentity.common.MCIdentityManager;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.Material;
@@ -59,7 +59,7 @@ public final class OpenIdentityGui {
             }
 
             gui.setItem(PROFESSIONS_SLOT, professionsButton());
-            gui.setItem(WORN_SLOT, wornProfession(player));
+            gui.setItem(WORN_SLOT, wornProfession(plugin, player));
             player.openInventory(gui);
         });
     }
@@ -95,8 +95,8 @@ public final class OpenIdentityGui {
      * @param player The player the GUI belongs to.
      * @return The item.
      */
-    private static ItemStack wornProfession(Player player) {
-        ActiveProfessionSession session = MCIdentityManager.getSession(player.getUniqueId()).orElse(null);
+    private static ItemStack wornProfession(MCIdentityPlugin plugin, Player player) {
+        ActiveProfessionSession session = plugin.provider().getSession(player.getUniqueId()).orElse(null);
         if (session == null) {
             ItemStack redGlass = new ItemStack(Material.RED_STAINED_GLASS_PANE);
             ItemMeta meta = redGlass.getItemMeta();
@@ -106,9 +106,8 @@ public final class OpenIdentityGui {
             }
             return redGlass;
         }
-        String code = session.professionCode();
-        return ProfessionHeads.build(player, code,
-            ChatColor.GREEN + MCIdentityManager.getProfessionDisplayName(code),
+        ProfessionDefinition profession = plugin.provider().getProfession(session.professionCode());
+        return ProfessionHeads.build(player, profession, ChatColor.GREEN + profession.displayName(),
             List.of(
                 ChatColor.GRAY + "Level: " + ChatColor.YELLOW + session.progress().getLevel(),
                 ChatColor.GRAY + "Exp: " + ChatColor.YELLOW + session.progress().getExp(),

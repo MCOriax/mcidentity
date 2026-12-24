@@ -25,8 +25,7 @@ class MCIdentityProviderMutationTest extends ProviderTestSupport {
     }
 
     private void cacheSession(String code) {
-        MCIdentityManager.cacheSession(new ActiveProfessionSession(playerId, code,
-            new ProfessionProgressRecord(1, 0), stats(0), 100.0, 50.0, 20.0));
+        loadSession(code, new ProfessionProgressRecord(1, 0), stats(0));
     }
 
     @Test
@@ -35,6 +34,18 @@ class MCIdentityProviderMutationTest extends ProviderTestSupport {
         when(mockDatabase.addStat(any(), anyString(), anyInt())).thenReturn(CompletableFuture.completedFuture(null));
         provider.addStat(playerId, "Energy", 5).join();
         verify(mockDatabase).addStat(playerId, "energy", 5);
+    }
+
+    @Test
+    @DisplayName("addStat puts the stored stats into the session of an online player")
+    void testAddStatRefreshesSession() {
+        cacheSession("miner");
+        when(mockDatabase.addStat(any(), anyString(), anyInt())).thenReturn(CompletableFuture.completedFuture(null));
+        when(mockDatabase.getStats(playerId)).thenReturn(CompletableFuture.completedFuture(Optional.of(stats(4))));
+
+        provider.addStat(playerId, "strength", 1).join();
+
+        assertEquals(4, provider.getSession(playerId).orElseThrow().stats().getStatPoints());
     }
 
     @Test
@@ -58,9 +69,11 @@ class MCIdentityProviderMutationTest extends ProviderTestSupport {
         provider.setActiveProfession(playerId, "Miner").join();
 
         verify(mockDatabase).setActiveProfession(playerId, "miner");
-        ActiveProfessionSession session = MCIdentityManager.getSession(playerId).orElseThrow();
+        ActiveProfessionSession session = provider.getSession(playerId).orElseThrow();
         assertEquals("miner", session.professionCode());
         assertEquals(5, session.progress().getLevel());
+        // Once when the player joined, once for the change.
+        verify(server, times(2)).professionChanged(playerId);
     }
 
     @Test
@@ -72,7 +85,7 @@ class MCIdentityProviderMutationTest extends ProviderTestSupport {
 
         provider.setActiveProfession(playerId, "fighter").join();
 
-        ActiveProfessionSession session = MCIdentityManager.getSession(playerId).orElseThrow();
+        ActiveProfessionSession session = provider.getSession(playerId).orElseThrow();
         assertEquals(ProfessionProgressRecord.starting().getLevel(), session.progress().getLevel());
         assertEquals(0, session.progress().getExp());
     }
@@ -98,7 +111,21 @@ class MCIdentityProviderMutationTest extends ProviderTestSupport {
         provider.updateProgress(playerId, "miner", progress).join();
 
         verify(mockDatabase).updateProgress(playerId, "miner", progress);
-        assertEquals(8, MCIdentityManager.getSession(playerId).orElseThrow().progress().getLevel());
+        assertEquals(8, provider.getSession(playerId).orElseThrow().progress().getLevel());
+    }
+
+    @Test
+    @DisplayName("A slow write does not put an older value back into the session")
+    void testUpdateIsInRamBeforeStorage() {
+        cacheSession("miner");
+        CompletableFuture<Void> slow = new CompletableFuture<>();
+        when(mockDatabase.updateProgress(any(), anyString(), any())).thenReturn(slow);
+
+        provider.updateProgress(playerId, "miner", new ProfessionProgressRecord(2, 0));
+        provider.updateProgress(playerId, "miner", new ProfessionProgressRecord(3, 0));
+        slow.complete(null);
+
+        assertEquals(3, provider.getSession(playerId).orElseThrow().progress().getLevel());
     }
 
     @Test
@@ -111,6 +138,6 @@ class MCIdentityProviderMutationTest extends ProviderTestSupport {
         provider.updateStats(playerId, newStats).join();
 
         verify(mockDatabase).updateStats(playerId, newStats);
-        assertSame(newStats, MCIdentityManager.getSession(playerId).orElseThrow().stats());
+        assertSame(newStats, provider.getSession(playerId).orElseThrow().stats());
     }
 }

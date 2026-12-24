@@ -42,6 +42,11 @@ public class PlayerLoginListener implements Listener {
     private final JavaPlugin plugin;
 
     /**
+     * The provider whose storage is asked.
+     */
+    private final MCIdentityProvider provider;
+
+    /**
      * Reports whether the plugin's storage initialization has completed.
      */
     private final BooleanSupplier storageReady;
@@ -49,11 +54,13 @@ public class PlayerLoginListener implements Listener {
     /**
      * Creates a new PlayerLoginListener.
      * @param plugin The plugin instance.
+     * @param provider The provider.
      * @param storageReady Supplies whether storage initialization has
      *                     completed; logins are refused while it is false.
      */
-    public PlayerLoginListener(JavaPlugin plugin, BooleanSupplier storageReady) {
+    public PlayerLoginListener(JavaPlugin plugin, MCIdentityProvider provider, BooleanSupplier storageReady) {
         this.plugin = plugin;
+        this.provider = provider;
         this.storageReady = storageReady;
     }
 
@@ -73,7 +80,7 @@ public class PlayerLoginListener implements Listener {
 
         // join() is safe here: the event runs on an async login thread, and
         // pingStorage() always completes within the client's HTTP timeout.
-        boolean online = MCIdentityProvider.instance.pingStorage().join();
+        boolean online = provider.pingStorage().join();
         if (!online) {
             plugin.getLogger().warning("Refused login for " + event.getName()
                 + ": the central server is offline or still starting up");

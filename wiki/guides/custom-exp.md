@@ -67,13 +67,14 @@ skins:
 - **`level:`**: Defines the progression ceiling for the profession.
   - `max`: Highest reachable level.
   - `exp_up`: EXP required to advance one level.
-- **`stats:`**: Defines the starting attributes for the profession.
+- **`stats:`**: The attributes the profession stands for. MCIdentity keeps them for other plugins; it does not add them to a player, whose stats belong to the player and not to the profession.
   - `energy`: Maximum energy.
   - `health`: Maximum health. Health regenerates automatically by **1% of maximum health every 5 seconds**, independent of food.
   - `food`: Maximum food capacity. Food governs the hunger bar only; it is **no longer consumed by health regeneration**.
   - `strength`, `defense`, `wisdom`, `luck`, `agility`, `resilience`: Primary attributes.
-- **`stats_random:`**: Defines the total amount of bonus points that will be randomly distributed across the 6 primary attributes (strength, defense, wisdom, luck, agility, resilience) when a new identity is created.
-- **`skins:`**: Defines available Base64 skin textures for this profession. When a new identity of this profession is created, a skin will be chosen randomly from this list.
+- **`stats_random:`**: A roll for bonus points, such as `"100~120"`. MCIdentity keeps it for other plugins and does not roll it.
+- **`skins:`**: Base64 head textures. The profession menu shows the first one; without any it shows the player's own head.
+- **`effects:`**: The ids of effects that run while the profession is worn. Other plugins register them, see [Adding professions and effects](../reference/api.md#6-adding-professions-and-effects). An id that no plugin registered gives one warning in the console.
 
 ## EXP Gain Actions
 Every key below is a top-level entry in the profession file. Each dropdown states what triggers the action, which value shapes it accepts, and a ready-to-paste example, so one action can be configured without reading the rest of the page.

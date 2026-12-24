@@ -4,7 +4,6 @@ import io.github.mcoriax.mcidentity.bukkit.MCIdentityPlugin;
 import io.github.mcoriax.mcidentity.api.model.ActiveProfessionSession;
 import io.github.mcoriax.mcidentity.bukkit.util.ExpAction;
 import io.github.mcoriax.mcidentity.bukkit.util.ExperienceManager;
-import io.github.mcoriax.mcidentity.common.MCIdentityManager;
 import org.bukkit.ChatColor;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.Projectile;
@@ -58,7 +57,7 @@ public class CombatExpListener implements Listener {
             return;
         }
 
-        Optional<ActiveProfessionSession> optSession = MCIdentityManager.getSession(player.getUniqueId());
+        Optional<ActiveProfessionSession> optSession = plugin.provider().getSession(player.getUniqueId());
         if (optSession.isEmpty()) {
             return;
         }
@@ -87,7 +86,7 @@ public class CombatExpListener implements Listener {
         if (!(event.getDamager() instanceof Player player)) {
             return;
         }
-        MCIdentityManager.getSession(player.getUniqueId()).ifPresent(session -> {
+        plugin.provider().getSession(player.getUniqueId()).ifPresent(session -> {
             int strength = session.stats().getStrength();
             if (strength > 0) {
                 event.setDamage(event.getDamage() + strength);

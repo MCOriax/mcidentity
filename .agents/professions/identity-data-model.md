@@ -11,8 +11,9 @@ source-paths:
   - api/src/main/java/io/github/mcoriax/mcidentity/api/model/
   - common/src/main/java/io/github/mcoriax/mcidentity/common/BaseProfession.java
   - common/src/main/java/io/github/mcoriax/mcidentity/common/SessionCache.java
+  - common/src/main/java/io/github/mcoriax/mcidentity/common/ProfessionEffects.java
   - bukkit/src/main/java/io/github/mcoriax/mcidentity/bukkit/profession/ProfessionWearing.java
-updated: 2026-12-22
+updated: 2026-12-24
 ---
 
 # Identity Data Model
@@ -43,11 +44,22 @@ cooldown, pending flag, the cancellable `MCProfessionEquipEvent` /
 `MCProfessionUnequipEvent`, then `MCIdentityProvider.setActiveProfession` and
 `logAction`. The inventory is never touched.
 
+## Definition and Effects
+
+- A profession is one immutable `ProfessionDefinition` (`api/model`). `ProfessionConfigLoader`
+  builds it from a file and an add-on builds it in code; both go through
+  `MCIdentityProvider#registerProfession`, where the first registration of a code wins.
+- `stats`, `stats_random` and all skins but the first are only kept for other plugins.
+- `ProfessionEffects` runs the effects a profession names. `IdentityServer#professionChanged`
+  starts them on join and on every change, `OnPlayerDeath` once the player is alive again (Folia fires no respawn event),
+  `ExperienceManager` tells them about a level, and `OnPlayerQuit` and `onDisable` stop them.
+  A start always stops what ran before.
+
 ## Session
 
 - `ActiveProfessionSession` (a record in `api/model`) holds the online player's worn
   profession, its progress, the stats and the live health, energy and food.
   `common/SessionCache` keeps one per online player UUID.
-- `MCIdentityManager.getActiveProfession(UUID)` is the synchronous RAM read the
+- `MCIdentityProvider#getActiveProfession(UUID)` is the synchronous RAM read the
   add-ons use.
 - Update and flush order: [[ram-caching-rules]].

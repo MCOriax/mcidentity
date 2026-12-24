@@ -15,10 +15,9 @@ import java.util.stream.Stream;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Guards the two facades against being bypassed.
+ * Guards the provider against being bypassed, and against becoming more than an API file.
  *
- * <p>{@link MCIdentityManager} (RAM state) and {@link MCIdentityProvider}
- * (persistence) are the only entry points the platform modules may use. Java
+ * <p>{@link MCIdentityProvider} is the only entry point the platform modules may use. Java
  * cannot express "public within this Gradle project", so the boundary is
  * enforced here instead: this test reads the {@code bukkit} and
  * {@code platforms:engine} sources and fails the build when one of them names a
@@ -80,6 +79,18 @@ class ArchitectureBoundaryTest {
         assertTrue(violations.isEmpty(),
             "Platform code must go through MCIdentityProvider instead of naming storage internals:\n"
                 + String.join("\n", violations));
+    }
+
+    @Test
+    @DisplayName("The provider only delegates")
+    void providerIsAnApiFile() throws IOException {
+        Path provider = Path.of("src/main/java/io/github/mcoriax/mcidentity/common/MCIdentityProvider.java");
+        Pattern logic = Pattern.compile("\\bfor \\(|\\bwhile \\(|\\.stream\\(\\)|\\bsynchronized\\b|new Thread|static .*\\binstance\\b");
+
+        List<String> violations = Files.readAllLines(provider).stream()
+            .filter(line -> logic.matcher(stripComment(line)).find()).toList();
+
+        assertTrue(violations.isEmpty(), "Move this out of MCIdentityProvider:\n" + String.join("\n", violations));
     }
 
     /**

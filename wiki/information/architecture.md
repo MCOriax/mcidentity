@@ -50,23 +50,24 @@ Higher modules depend on lower ones, never the reverse. The pure Java modules
 
 Pure Java contracts: interfaces and models only, no implementation.
 
-- `api` — root contracts, including `IdentityProvider`.
 - `api/model` — domain model interfaces and value types (`PlayerStats`,
-  `ProfessionProgress`, `ActiveProfessionSession`, `Profession`, `ActionType`).
+  `ProfessionProgress`, `ActiveProfessionSession`, `ProfessionDefinition`, `Profession`,
+  `ActionType`).
+- `api/effect` — `ProfessionEffect`, the contract of an effect another plugin adds.
 - `api/db` — the `IMCIdentityDB` persistence contract.
 
 ### `common` — [`common/`](../../common/)
 
 The cross platform data layer with selectable storage backends.
 
-- `common` — the two facades and the package-private helpers behind them:
-  `MCIdentityProvider` (persistence plus RAM session cache sync),
-  `MCIdentityManager` (in memory profession config and player state),
-  `DatabaseFactory`, `SessionCache`, `ProfessionRegistry`, `PlayerStateStore`,
+- `common` — `MCIdentityProvider`, the whole API, and the package-private classes that do
+  its work: `PlayerCharacters` (storage and session in step), `ProfessionEffects`,
+  `ProfessionStorage`, `DatabaseFactory`, `SessionCache`, `ProfessionRegistry` and
+  `PlayerStateStore`; `IdentityServer`, what it asks of the server;
   and `BaseProfession` (the hardcoded `player` profession).
 - `common/model` — the model implementations every backend returns:
   `PlayerStatsRecord`, `ProfessionProgressRecord`, and `ConfiguredProfession`
-  (a stored profession whose configuration is read from the profession files).
+  (the code and name of a stored profession).
 - `common/central` — `MCIdentityCentralServer`, the `IMCIdentityDB`
   implementation that calls the central REST server over a pooled `HttpClient`.
 - `common/db` — `StatKeys` (the shared stat allow list), `AbstractSqlDB`, and
@@ -112,34 +113,22 @@ The `platforms:engine` module: the resources and the single universal jar (see
 - The `api`, `common`, and `bukkit` modules are published to GitHub Packages for
   third party consumers; the engine jar is distributed as the plugin.
 
-### The two facades
+### One API file
 
-`MCIdentityProvider` and `MCIdentityManager` are the **only** entry points into
-identity data and state. Everything else — commands, listeners, GUIs and
-third party plugins — goes through them:
-
-| Facade | Owns | Reached as |
-|---|---|---|
-| `MCIdentityProvider` | Persistence: the storage backend, every read and write, and the storage lifecycle. | `MCIdentityProvider.instance` |
-| `MCIdentityManager` | Everything held in RAM: active sessions, profession configuration, per player gameplay state. | Static methods |
+`MCIdentityProvider` is the only entry point into identity data and state. Commands,
+listeners, menus, AI tools and other plugins go through it. Other plugins take it from
+Bukkit's services manager.
 
 Three rules keep that boundary intact:
 
-1. **The backend is private.** `MCIdentityProvider` holds its `IMCIdentityDB` in
-   a private field and never hands it out. Storage comes up through
-   `MCIdentityProvider.create(type, options)`, and its lifecycle is driven with
-   `initializeStorage()`, `isRemoteStorage()`, and `pingStorage()` — so no
-   platform class ever names a concrete backend or the persistence contract.
-2. **The facades delegate, they do not implement.** Each one is a thin surface
-   over package-private helpers (`DatabaseFactory`, `SessionCache`,
-   `ProfessionRegistry`, `PlayerStateStore`), which are
-   unreachable from outside `common` because they are package-private.
-3. **The rule is tested, not just documented.** `ArchitectureBoundaryTest` reads
-   the `bukkit` sources and fails the build when one of them
-   mentions `IMCIdentityDB`, a concrete backend, or the `common.db` /
-   `common.central` packages. Those trees are declared as inputs of the test
-   task, so a new violation always re-runs the check. When it fires, the fix is
-   to add what the caller needs to `MCIdentityProvider` — not to relax the rule.
+1. **The provider only delegates.** Each function calls one class that does the work, and
+   those classes are package-private.
+2. **The backend is private.** The provider never hands out its `IMCIdentityDB`, so no
+   platform class names a concrete backend or the persistence contract.
+3. **Both rules are tested.** `ArchitectureBoundaryTest` fails the build when `bukkit`
+   names a storage class, or when the provider holds a loop, a stream, a lock or a static
+   instance. The fix is to add what the caller needs to the provider, and its logic to the
+   class behind it.
 
 ---
 
@@ -169,7 +158,7 @@ The `bukkit` module holds everything that touches the server API:
 
 - `bukkit` — `MCIdentityPlugin`, the plugin class: the enable and disable order and the
   services every other class uses. `ProfessionConfigLoader` reads the profession files, its own
-  and those an add-on hands to `MCIdentityPlugin#registerProfessions`.
+  and those of an add-on, and `BukkitIdentityServer` does the server work of the provider.
 - `bukkit/config` and `bukkit/storage` — `DatabaseOptions` reads the connection settings
   and `StorageRetry` repeats the storage start-up until it succeeds. Add-ons use both.
 - `bukkit/commands` (+ `utils`) — the `/identity` command executor and its per
@@ -200,7 +189,7 @@ code runs unchanged on SpigotMC, PaperMC and Folia.
 - **Asynchronous storage.** Every storage operation runs off the main game
   thread on a dedicated worker pool, so the game thread is never blocked.
 - **RAM caching.** Player sessions and profession config are
-  cached in memory by `MCIdentityManager` and synced back to storage.
+  cached in memory by `MCIdentityProvider` and synced back to storage.
 - **Safe fallbacks.** Failed reads resolve to empty results or zero and are
   logged, so a storage failure degrades gracefully instead of crashing
   gameplay.

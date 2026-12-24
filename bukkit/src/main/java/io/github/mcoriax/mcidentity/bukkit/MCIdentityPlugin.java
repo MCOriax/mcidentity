@@ -20,8 +20,6 @@ import io.github.mcoriax.mcidentity.bukkit.tabcompleter.MCIdentityTabCompleter;
 import io.github.mcoriax.mcidentity.bukkit.util.ExperienceManager;
 import io.github.mcoriax.mcidentity.bukkit.util.PassiveExpService;
 import io.github.mcoriax.mcidentity.bukkit.visual.IdentityVisuals;
-import io.github.mcoriax.mcidentity.common.BaseProfession;
-import io.github.mcoriax.mcidentity.common.MCIdentityManager;
 import io.github.mcoriax.mcidentity.common.MCIdentityProvider;
 import io.github.mcoriax.mcidentity.tools.MyIdentityStatsTool;
 import io.github.mcoriax.mcidentity.tools.MyIdentityTool;
@@ -29,13 +27,11 @@ import org.bukkit.command.PluginCommand;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.event.Listener;
+import org.bukkit.plugin.ServicePriority;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import java.io.File;
 import java.util.List;
-import java.util.Map;
-import java.util.Set;
-import java.util.concurrent.CompletableFuture;
 
 /**
  * The plugin on every server: it owns the start and stop order and holds the
@@ -44,6 +40,7 @@ import java.util.concurrent.CompletableFuture;
 public class MCIdentityPlugin extends JavaPlugin {
 
     private PlatformScheduler scheduler;
+    private MCIdentityProvider provider;
     private StorageRetry storage;
     private ExperienceManager experience;
     private PassiveExpService passiveExp;
@@ -65,33 +62,35 @@ public class MCIdentityPlugin extends JavaPlugin {
 
         scheduler = PlatformSchedulers.create(this);
         textures = loadTextures();
-        ProfessionConfigLoader.registerBaseProfession();
-        loadOwnProfessions();
         logLicense(getConfig().getString("license", "free"));
         agentsSettings = AgentsConfig.read(getConfig());
         getLogger().info("AI agent model: " + (agentsSettings.globalModel(Modality.TEXT)
             ? "global (MCAgents)" : agentsSettings.model(Modality.TEXT)));
-        MCIdentityManager.setProfessionSwapCooldownMinutes(getConfig().getInt("profession_swap_cooldown", 0));
 
         if (!startStorage()) {
             getServer().getPluginManager().disablePlugin(this);
             return;
         }
+        provider.setSwapCooldownMinutes(getConfig().getInt("profession_swap_cooldown", 0));
+        loadOwnProfessions();
         experience = new ExperienceManager(this);
         passiveExp = new PassiveExpService(this);
         passiveExp.start();
-        visuals = new IdentityVisuals(scheduler);
+        visuals = new IdentityVisuals(provider, scheduler);
         visuals.start();
         registerCommand();
         registerListeners();
-        BukkitIdentityToolPort port = new BukkitIdentityToolPort(this);
+        BukkitIdentityToolPort port = new BukkitIdentityToolPort(this, provider);
         AgentServices.register(this, List.of(new MyIdentityTool(port), new MyIdentityStatsTool(port)));
+        // Last, so an add-on that depends on MCIdentity finds it ready.
+        getServer().getServicesManager().register(MCIdentityProvider.class, provider, this, ServicePriority.Normal);
 
         getLogger().info("MCIdentityPlugin has been enabled!");
     }
 
     @Override
     public void onDisable() {
+        getServer().getServicesManager().unregisterAll(this);
         if (storage != null) {
             storage.stop();
         }
@@ -102,36 +101,36 @@ public class MCIdentityPlugin extends JavaPlugin {
         if (visuals != null) {
             visuals.stop();
         }
-        if (MCIdentityProvider.hasDatabase()) {
-            MCIdentityProvider.instance.shutdown();
+        if (provider != null) {
+            provider.stopAllEffects();
+            provider.shutdown();
         }
         getLogger().info("MCIdentityPlugin has been disabled!");
     }
 
     /**
-     * Starts the backend named by {@code database.type}. The professions are
-     * registered in it once it answers.
+     * Creates the provider over the backend named by {@code database.type}. The
+     * professions are stored in it once it answers.
      * @return False when the backend cannot be created from the configuration.
      */
     private boolean startStorage() {
         String type = getConfig().getString("database.type", "sqlite");
-        MCIdentityProvider provider;
         try {
             provider = MCIdentityProvider.create(type,
-                DatabaseOptions.read(getConfig(), getDataFolder(), type, "mcidentity.db"));
+                DatabaseOptions.read(getConfig(), getDataFolder(), type, "mcidentity.db"), new BukkitIdentityServer(this), getLogger());
         } catch (IllegalArgumentException e) {
             getLogger().severe(e.getMessage() + " (supported: sqlite, mysql, postgresql, mongodb, central). Disabling...");
             return false;
         }
         storage = new StorageRetry(scheduler, getLogger(), type, "registered professions",
-            () -> provider.initializeStorage().thenCompose(v -> registerProfessions(provider)));
+            provider::initializeStorage);
         // A central server may still be starting: players wait until their data can be read.
         if (provider.isRemoteStorage()) {
-            register(new PlayerLoginListener(this, storage::isInitialized));
+            register(new PlayerLoginListener(this, provider, storage::isInitialized));
         }
         // The first tick runs after every plugin is enabled, so the add-ons' professions are stored too.
         scheduler.runGlobalLater(() -> {
-            if (MCIdentityManager.getRegisteredProfessions().size() == 1) {
+            if (provider.getProfessions().size() == 1) {
                 getLogger().warning("No professions are configured. Add files to the professions folder, or install "
                     + "an add-on such as MCIdentityProfessionExamples.");
             }
@@ -143,37 +142,18 @@ public class MCIdentityPlugin extends JavaPlugin {
     private void loadOwnProfessions() {
         File folder = new File(getDataFolder(), "professions");
         folder.mkdirs();
-        new ProfessionConfigLoader(getLogger()).load(folder, Set.of(BaseProfession.CODE));
-    }
-
-    /**
-     * Registers the professions of an add-on. Call it from the add-on's
-     * {@code onEnable}: MCIdentity stores the registered professions on the
-     * first tick. A profession that already exists is kept, so the files in
-     * MCIdentity's own {@code professions} folder win.
-     * @param folder The folder with one YAML file per profession.
-     */
-    public void registerProfessions(File folder) {
-        new ProfessionConfigLoader(getLogger()).load(folder, Set.copyOf(MCIdentityManager.getRegisteredProfessions().keySet()));
-    }
-
-    private static CompletableFuture<Void> registerProfessions(MCIdentityProvider provider) {
-        CompletableFuture<Void> chain = CompletableFuture.completedFuture(null);
-        for (Map.Entry<String, String> entry : MCIdentityManager.getRegisteredProfessions().entrySet()) {
-            chain = chain.thenCompose(v -> provider.createProfession(entry.getKey(), entry.getValue()));
-        }
-        return chain;
+        provider.registerProfessions(folder);
     }
 
     private void registerCommand() {
         PluginCommand command = getCommand("identity");
         command.setExecutor(new MCIdentityCommand(this));
-        command.setTabCompleter(new MCIdentityTabCompleter());
+        command.setTabCompleter(new MCIdentityTabCompleter(provider));
     }
 
     private void registerListeners() {
         register(new MCIdentityListener(this));
-        register(new StatsListener(experience));
+        register(new StatsListener(provider, experience));
         register(new PlayerRespawnListener(this));
         register(new ProfessionNameTagListener(this));
         ExpListeners.create(this).forEach(this::register);
@@ -204,6 +184,11 @@ public class MCIdentityPlugin extends JavaPlugin {
     /** {@return the scheduler that runs work on the right thread of this server} */
     public PlatformScheduler scheduler() {
         return scheduler;
+    }
+
+    /** {@return the provider, for MCIdentity's own classes; other plugins take it from the services manager} */
+    public MCIdentityProvider provider() {
+        return provider;
     }
 
     /** {@return the service that awards profession EXP} */

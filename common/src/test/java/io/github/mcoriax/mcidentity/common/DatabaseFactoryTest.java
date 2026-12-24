@@ -9,12 +9,13 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import java.util.Map;
+import java.util.logging.Logger;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
-import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.mock;
 
 /**
  * Tests for the {@code database.type} dispatch in {@link DatabaseFactory}, the
@@ -94,13 +95,13 @@ class DatabaseFactoryTest {
     }
 
     @Test
-    @DisplayName("The provider factory installs the singleton without exposing the backend")
-    void providerCreateInstallsSingleton() {
-        MCIdentityProvider provider = MCIdentityProvider.create("sqlite", Map.of("file", "test.db"));
+    @DisplayName("The provider is created over the named backend")
+    void providerCreateUsesTheBackend() {
+        MCIdentityProvider provider = MCIdentityProvider.create("sqlite", Map.of("file", "test.db"),
+            mock(IdentityServer.class), Logger.getAnonymousLogger());
         try {
-            assertSame(provider, MCIdentityProvider.instance);
-            assertTrue(MCIdentityProvider.hasDatabase());
             assertFalse(provider.isRemoteStorage());
+            assertTrue(provider.pingStorage().join());
         } finally {
             provider.shutdown();
         }

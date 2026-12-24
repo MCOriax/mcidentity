@@ -6,7 +6,6 @@ import io.github.mcoriax.mcidentity.api.model.PlayerStats;
 import io.github.mcoriax.mcidentity.api.model.ProfessionProgress;
 import io.github.mcoriax.mcidentity.bukkit.MCIdentityPlugin;
 import io.github.mcoriax.mcidentity.common.BaseProfession;
-import io.github.mcoriax.mcidentity.common.MCIdentityManager;
 import io.github.mcoriax.mcidentity.common.MCIdentityProvider;
 import io.github.mcoriax.mcidentity.common.model.PlayerStatsRecord;
 import io.github.mcoriax.mcidentity.common.model.ProfessionProgressRecord;
@@ -84,9 +83,6 @@ public final class PassiveExpService {
      * @return Completes when the EXP is stored, or is back in the buffer after a failed write.
      */
     public CompletableFuture<Void> flush(UUID playerUuid) {
-        if (!MCIdentityProvider.hasDatabase()) {
-            return CompletableFuture.completedFuture(null);
-        }
         Integer pending = buffer.remove(playerUuid);
         if (pending == null) {
             return CompletableFuture.completedFuture(null);
@@ -109,7 +105,7 @@ public final class PassiveExpService {
      * @return Completes when storage is updated.
      */
     private CompletableFuture<Void> creditExp(UUID playerUuid, int gained) {
-        MCIdentityProvider provider = MCIdentityProvider.instance;
+        MCIdentityProvider provider = plugin.provider();
         return provider.getProgress(playerUuid, BaseProfession.CODE).thenCompose(optProgress -> {
             ProfessionProgress progress = optProgress.orElseGet(ProfessionProgressRecord::starting);
             long exp = (long) progress.getExp() + gained;
@@ -136,7 +132,7 @@ public final class PassiveExpService {
      * @return Completes when the stats are stored.
      */
     private static CompletableFuture<Void> grantStatPoints(MCIdentityProvider provider, UUID playerUuid, int points) {
-        Optional<PlayerStats> cached = MCIdentityManager.getSession(playerUuid).map(ActiveProfessionSession::stats);
+        Optional<PlayerStats> cached = provider.getSession(playerUuid).map(ActiveProfessionSession::stats);
         CompletableFuture<Optional<PlayerStats>> statsFuture = cached.isPresent()
             ? CompletableFuture.completedFuture(cached)
             : provider.getStats(playerUuid);

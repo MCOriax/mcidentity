@@ -1,6 +1,5 @@
 package io.github.mcoriax.mcidentity.common;
 
-import io.github.mcoriax.mcidentity.api.model.ActiveProfessionSession;
 import io.github.mcoriax.mcidentity.common.model.PlayerStatsRecord;
 import io.github.mcoriax.mcidentity.common.model.ProfessionProgressRecord;
 import org.junit.jupiter.api.DisplayName;
@@ -13,15 +12,13 @@ import static org.mockito.Mockito.*;
 
 /**
  * Tests for {@link MCIdentityProvider}'s lifecycle helpers and the thin proxies
- * it exposes over {@link MCIdentityManager}'s in-RAM state.
+ * it exposes over the in-RAM state.
  */
 class MCIdentityProviderStateProxyTest extends ProviderTestSupport {
 
     @Test
-    @DisplayName("Test hasDatabase reflects an initialized provider and shutdown delegates")
-    void testHasDatabaseAndShutdown() {
-        assertTrue(MCIdentityProvider.hasDatabase());
-
+    @DisplayName("Shutdown closes storage")
+    void testShutdown() {
         provider.shutdown();
         verify(mockDatabase).shutdown();
     }
@@ -29,7 +26,7 @@ class MCIdentityProviderStateProxyTest extends ProviderTestSupport {
     @Test
     @DisplayName("Test swap cooldown proxies delegate to the manager")
     void testSwapCooldownProxies() {
-        MCIdentityManager.setProfessionSwapCooldownMinutes(1);
+        provider.setSwapCooldownMinutes(1);
         provider.clearSwapCooldown(playerId);
         assertFalse(provider.isOnSwapCooldown(playerId));
 
@@ -60,10 +57,7 @@ class MCIdentityProviderStateProxyTest extends ProviderTestSupport {
     @Test
     @DisplayName("Test getActiveProfession returns the cached session's profession code")
     void testGetActiveProfessionReturnsCachedProfession() {
-        ActiveProfessionSession session = new ActiveProfessionSession(
-            playerId, "warrior", new ProfessionProgressRecord(1, 0),
-            new PlayerStatsRecord(0, 100, 20, 20, 0, 0, 0, 0, 0, 0), 100, 50, 20);
-        MCIdentityManager.cacheSession(session);
+        loadSession("warrior", new ProfessionProgressRecord(1, 0), PlayerStatsRecord.starting());
 
         assertEquals(Optional.of("warrior"), provider.getActiveProfession(playerId));
     }

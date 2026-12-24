@@ -6,7 +6,6 @@ import io.github.mcoriax.mcidentity.bukkit.commands.utils.OpenProfessionGui;
 import io.github.mcoriax.mcidentity.bukkit.permission.Permissions;
 import io.github.mcoriax.mcidentity.bukkit.profession.ProfessionWearing;
 import io.github.mcoriax.mcidentity.common.BaseProfession;
-import io.github.mcoriax.mcidentity.common.MCIdentityManager;
 import org.bukkit.ChatColor;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryAction;
@@ -51,7 +50,7 @@ public final class HandleProfessionGuiClick {
             return;
         }
 
-        String worn = MCIdentityManager.getActiveProfession(player.getUniqueId()).orElse(BaseProfession.CODE);
+        String worn = plugin.provider().getActiveProfession(player.getUniqueId()).orElse(BaseProfession.CODE);
         if (code.equalsIgnoreCase(worn)) {
             if (!BaseProfession.isBaseProfession(code) && Permissions.grants(player, Permissions.UNWEAR)) {
                 player.closeInventory();

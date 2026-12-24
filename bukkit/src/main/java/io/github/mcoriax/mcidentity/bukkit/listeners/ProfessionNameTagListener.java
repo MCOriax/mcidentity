@@ -3,7 +3,6 @@ package io.github.mcoriax.mcidentity.bukkit.listeners;
 import io.github.mcoriax.mcidentity.bukkit.MCIdentityPlugin;
 import io.github.mcoriax.mcidentity.bukkit.listeners.utils.ApplyProfessionListName;
 import io.github.mcoriax.mcidentity.bukkit.listeners.utils.BuildProfessionNameTag;
-import io.github.mcoriax.mcidentity.common.MCIdentityManager;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -44,13 +43,13 @@ public class ProfessionNameTagListener implements Listener {
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onAsyncPlayerChat(AsyncPlayerChatEvent event) {
         Player player = event.getPlayer();
-        if (MCIdentityManager.getSession(player.getUniqueId()).isEmpty()) {
+        if (plugin.provider().getSession(player.getUniqueId()).isEmpty()) {
             return;
         }
         // Only the %1$s placeholder is touched, so a prefix another plugin put
         // in the format survives. Percent signs are doubled first: a profession
         // display name comes from a server's own YAML and may hold one.
-        String nameTag = BuildProfessionNameTag.execute(player).replace("%", "%%");
+        String nameTag = BuildProfessionNameTag.execute(plugin.provider(), player).replace("%", "%%");
         event.setFormat(event.getFormat().replace("%1$s", nameTag));
     }
 

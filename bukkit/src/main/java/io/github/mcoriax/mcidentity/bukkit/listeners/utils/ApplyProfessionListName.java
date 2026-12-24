@@ -28,7 +28,7 @@ public final class ApplyProfessionListName {
         plugin.scheduler().runForEntity(player, () -> {
             // The tag is rebuilt here rather than at scheduling time, so it
             // reads the profession that actually took effect.
-            String listName = BuildProfessionNameTag.execute(player);
+            String listName = BuildProfessionNameTag.execute(plugin.provider(), player);
             if (!listName.equals(player.getPlayerListName())) {
                 player.setPlayerListName(listName);
             }

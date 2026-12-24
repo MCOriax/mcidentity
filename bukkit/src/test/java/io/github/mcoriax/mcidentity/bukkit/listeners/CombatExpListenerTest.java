@@ -1,18 +1,15 @@
 package io.github.mcoriax.mcidentity.bukkit.listeners;
 
-import io.github.mcoriax.mcidentity.api.model.ActiveProfessionSession;
 import io.github.mcoriax.mcidentity.bukkit.MCIdentityPlugin;
+import io.github.mcoriax.mcidentity.bukkit.TestIdentity;
 import io.github.mcoriax.mcidentity.bukkit.util.ExpAction;
 import io.github.mcoriax.mcidentity.bukkit.util.ExperienceManager;
-import io.github.mcoriax.mcidentity.common.MCIdentityManager;
 import io.github.mcoriax.mcidentity.common.model.PlayerStatsRecord;
-import io.github.mcoriax.mcidentity.common.model.ProfessionProgressRecord;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.Zombie;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
 import java.lang.reflect.Method;
@@ -35,20 +32,14 @@ import static org.mockito.Mockito.when;
 class CombatExpListenerTest {
 
     private final UUID playerUuid = UUID.randomUUID();
+    private final TestIdentity identity = new TestIdentity();
     private final Player player = mock(Player.class);
     private final ExperienceManager exp = mock(ExperienceManager.class);
-
-    @AfterEach
-    void tearDown() {
-        MCIdentityManager.clear();
-    }
 
     @Test
     void theStrengthBonusIsAddedBeforeOtherPluginsReadTheFinalDamage() throws Exception {
         when(player.getUniqueId()).thenReturn(playerUuid);
-        MCIdentityManager.cacheSession(new ActiveProfessionSession(playerUuid, "miner",
-            new ProfessionProgressRecord(1, 0), new PlayerStatsRecord(0, 100, 20, 20, 3, 0, 0, 0, 0, 0),
-            20, 100, 20));
+        identity.join(playerUuid, "miner", 1, 0, new PlayerStatsRecord(0, 100, 20, 20, 3, 0, 0, 0, 0, 0));
         AtomicReference<Double> damage = new AtomicReference<>(5.0);
         EntityDamageByEntityEvent event = mock(EntityDamageByEntityEvent.class);
         when(event.getDamager()).thenReturn(player);
@@ -60,6 +51,7 @@ class CombatExpListenerTest {
             return null;
         }).when(event).setDamage(anyDouble());
         MCIdentityPlugin plugin = mock(MCIdentityPlugin.class);
+        when(plugin.provider()).thenReturn(identity.provider);
         when(plugin.experience()).thenReturn(exp);
         CombatExpListener listener = new CombatExpListener(plugin);
 

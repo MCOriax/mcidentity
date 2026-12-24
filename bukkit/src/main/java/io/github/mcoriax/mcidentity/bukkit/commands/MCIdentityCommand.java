@@ -9,7 +9,6 @@ import io.github.mcoriax.mcidentity.bukkit.commands.utils.SendHelp;
 import io.github.mcoriax.mcidentity.bukkit.commands.utils.SendWiki;
 import io.github.mcoriax.mcidentity.bukkit.permission.Permissions;
 import io.github.mcoriax.mcidentity.bukkit.profession.ProfessionWearing;
-import io.github.mcoriax.mcidentity.common.MCIdentityManager;
 import org.bukkit.ChatColor;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
@@ -123,11 +122,11 @@ public class MCIdentityCommand implements CommandExecutor {
      * @param player The player who issued the command.
      */
     private void handleCheck(Player player) {
-        Optional<ActiveProfessionSession> session = MCIdentityManager.getSession(player.getUniqueId());
+        Optional<ActiveProfessionSession> session = plugin.provider().getSession(player.getUniqueId());
         if (session.isEmpty()) {
             player.sendMessage(ChatColor.RED + "Your profession data is not loaded yet!");
             return;
         }
-        RenderProfessionInfo.execute(player, session.get());
+        RenderProfessionInfo.execute(plugin, player, session.get());
     }
 }

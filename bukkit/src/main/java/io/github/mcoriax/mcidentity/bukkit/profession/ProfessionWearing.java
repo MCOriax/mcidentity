@@ -8,7 +8,6 @@ import io.github.mcoriax.mcidentity.bukkit.event.MCProfessionUnequipEvent;
 import io.github.mcoriax.mcidentity.bukkit.listeners.utils.ApplyProfessionListName;
 import io.github.mcoriax.mcidentity.bukkit.permission.Permissions;
 import io.github.mcoriax.mcidentity.common.BaseProfession;
-import io.github.mcoriax.mcidentity.common.MCIdentityManager;
 import io.github.mcoriax.mcidentity.common.MCIdentityProvider;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
@@ -46,7 +45,7 @@ public final class ProfessionWearing {
         String code = requestedCode.trim().toLowerCase(Locale.ROOT);
         UUID playerUuid = player.getUniqueId();
 
-        if (!MCIdentityManager.getRegisteredProfessions().containsKey(code)) {
+        if (!plugin.provider().hasProfession(code)) {
             player.sendMessage(ChatColor.RED + "Error: Profession '" + code + "' does not exist!");
             return;
         }
@@ -55,12 +54,12 @@ public final class ProfessionWearing {
             return;
         }
 
-        String previous = MCIdentityManager.getActiveProfession(playerUuid).orElse(BaseProfession.CODE);
+        String previous = plugin.provider().getActiveProfession(playerUuid).orElse(BaseProfession.CODE);
         if (previous.equalsIgnoreCase(code)) {
             player.sendMessage(ChatColor.YELLOW + "You are already wearing that profession.");
             return;
         }
-        if (!readyToChange(player)) {
+        if (!readyToChange(plugin.provider(), player)) {
             return;
         }
 
@@ -70,7 +69,7 @@ public final class ProfessionWearing {
             return;
         }
 
-        String displayName = MCIdentityManager.getProfessionDisplayName(code);
+        String displayName = plugin.provider().getProfession(code).displayName();
         apply(plugin, player, code, ActionType.EQUIP,
                 ChatColor.GREEN + "You are now wearing " + displayName + ".", reopenGui);
     }
@@ -82,12 +81,12 @@ public final class ProfessionWearing {
      * @param reopenGui Whether to reopen the profession GUI once done.
      */
     public static void unwear(MCIdentityPlugin plugin, Player player, boolean reopenGui) {
-        String current = MCIdentityManager.getActiveProfession(player.getUniqueId()).orElse(BaseProfession.CODE);
+        String current = plugin.provider().getActiveProfession(player.getUniqueId()).orElse(BaseProfession.CODE);
         if (BaseProfession.isBaseProfession(current)) {
             player.sendMessage(ChatColor.RED + "You are not wearing a profession.");
             return;
         }
-        if (!readyToChange(player)) {
+        if (!readyToChange(plugin.provider(), player)) {
             return;
         }
 
@@ -103,17 +102,18 @@ public final class ProfessionWearing {
 
     /**
      * Checks the swap cooldown and any change already in flight.
+     * @param provider The provider.
      * @param player The player.
      * @return true when the player may change profession now.
      */
-    private static boolean readyToChange(Player player) {
+    private static boolean readyToChange(MCIdentityProvider provider, Player player) {
         UUID playerUuid = player.getUniqueId();
-        if (MCIdentityManager.isEquipPending(playerUuid)) {
+        if (provider.isEquipPending(playerUuid)) {
             player.sendMessage(ChatColor.RED + "A profession change is already in progress.");
             return false;
         }
-        if (MCIdentityManager.isOnSwapCooldown(playerUuid)) {
-            String remaining = MCIdentityManager.formatTime(MCIdentityManager.getRemainingSwapCooldownMillis(playerUuid));
+        if (provider.isOnSwapCooldown(playerUuid)) {
+            String remaining = provider.formatTime(provider.getRemainingSwapCooldownMillis(playerUuid));
             player.sendMessage(ChatColor.RED + "You must wait " + remaining + " before changing profession!");
             return false;
         }
@@ -132,25 +132,24 @@ public final class ProfessionWearing {
     private static void apply(MCIdentityPlugin plugin, Player player, String code, ActionType actionType,
                               String message, boolean reopenGui) {
         UUID playerUuid = player.getUniqueId();
-        MCIdentityManager.setEquipPending(playerUuid, true);
-        MCIdentityProvider provider = MCIdentityProvider.instance;
+        MCIdentityProvider provider = plugin.provider();
+        provider.setEquipPending(playerUuid, true);
         provider.setActiveProfession(playerUuid, code)
             .thenCompose(v -> provider.logAction(playerUuid, code, actionType))
             .whenComplete((v, ex) -> {
                 // Kept outside the player's thread, so a player who left is not locked out.
                 if (ex == null) {
-                    MCIdentityManager.setSwapCooldown(playerUuid);
+                    provider.setSwapCooldown(playerUuid);
                 } else {
                     plugin.getLogger().warning("Failed to change the profession of " + player.getName()
                         + ": " + ex.getMessage());
                 }
-                MCIdentityManager.setEquipPending(playerUuid, false);
+                provider.setEquipPending(playerUuid, false);
                 plugin.scheduler().runForEntity(player, () -> {
                     if (ex != null) {
                         player.sendMessage(ChatColor.RED + "Failed to change your profession. Please try again.");
                         return;
                     }
-                    refresh(plugin, player);
                     player.sendMessage(message);
                     if (reopenGui) {
                         OpenProfessionGui.execute(plugin, player);

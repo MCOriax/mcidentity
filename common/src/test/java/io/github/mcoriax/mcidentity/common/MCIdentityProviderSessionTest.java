@@ -33,7 +33,7 @@ class MCIdentityProviderSessionTest extends ProviderTestSupport {
         assertEquals("miner", session.professionCode());
         assertEquals(6, session.progress().getLevel());
         assertEquals(40.0, session.currentHealth());
-        assertEquals(Optional.of("miner"), MCIdentityManager.getActiveProfession(playerId));
+        assertEquals(Optional.of("miner"), provider.getActiveProfession(playerId));
     }
 
     @Test
@@ -57,6 +57,6 @@ class MCIdentityProviderSessionTest extends ProviderTestSupport {
         when(mockDatabase.getStats(playerId)).thenReturn(CompletableFuture.completedFuture(Optional.empty()));
 
         assertTrue(provider.loadSession(playerId).join().isEmpty());
-        assertTrue(MCIdentityManager.getSession(playerId).isEmpty());
+        assertTrue(provider.getSession(playerId).isEmpty());
     }
 }

@@ -1,16 +1,13 @@
 package io.github.mcoriax.mcidentity.bukkit.visual;
 
 import io.github.mcengine.mclibs.bukkit.scheduler.PlatformScheduler;
-import io.github.mcoriax.mcidentity.api.model.ActiveProfessionSession;
 import io.github.mcoriax.mcidentity.bukkit.MCIdentityPlugin;
+import io.github.mcoriax.mcidentity.bukkit.TestIdentity;
 import io.github.mcoriax.mcidentity.bukkit.listeners.utils.OnPlayerQuit;
 import io.github.mcoriax.mcidentity.bukkit.util.PassiveExpService;
-import io.github.mcoriax.mcidentity.common.MCIdentityManager;
 import io.github.mcoriax.mcidentity.common.model.PlayerStatsRecord;
-import io.github.mcoriax.mcidentity.common.model.ProfessionProgressRecord;
 import org.bukkit.entity.Player;
 import org.bukkit.event.player.PlayerQuitEvent;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
 import java.util.UUID;
@@ -27,21 +24,16 @@ import static org.mockito.Mockito.when;
 class IdentityVisualsTest {
 
     private final UUID playerUuid = UUID.randomUUID();
+    private final TestIdentity identity = new TestIdentity();
     private final Player player = mock(Player.class);
 
-    @AfterEach
-    void tearDown() {
-        MCIdentityManager.clear();
-    }
-
     private void join() {
-        MCIdentityManager.cacheSession(new ActiveProfessionSession(playerUuid, "miner",
-            new ProfessionProgressRecord(1, 0), new PlayerStatsRecord(0, 100, 200, 20, 0, 0, 0, 0, 0, 0),
-            50, 100, 20));
+        identity.join(playerUuid, "miner", 1, 0, new PlayerStatsRecord(0, 100, 200, 20, 0, 0, 0, 0, 0, 0));
+        identity.provider.updateHealth(playerUuid, 50);
     }
 
     private double health() {
-        return MCIdentityManager.getSession(playerUuid).orElseThrow().currentHealth();
+        return identity.provider.getSession(playerUuid).orElseThrow().currentHealth();
     }
 
     @Test
@@ -54,8 +46,9 @@ class IdentityVisualsTest {
             call.<Runnable>getArgument(1).run();
             return null;
         }).when(scheduler).runForEntity(any(), any());
-        IdentityVisuals visuals = new IdentityVisuals(scheduler);
+        IdentityVisuals visuals = new IdentityVisuals(identity.provider, scheduler);
         MCIdentityPlugin plugin = mock(MCIdentityPlugin.class);
+        when(plugin.provider()).thenReturn(identity.provider);
         when(plugin.visuals()).thenReturn(visuals);
         when(plugin.passiveExp()).thenReturn(new PassiveExpService(plugin));
 

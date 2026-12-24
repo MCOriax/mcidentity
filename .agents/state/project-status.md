@@ -3,13 +3,13 @@ name: Project Status
 description: Current state of the MCIdentity repository, including implemented capabilities, build and test health, and versions, as last verified.
 tags:
   - agents/state
-updated: 2026-12-23
+updated: 2026-12-24
 ---
 
 # Project Status
 
 > [!abstract] Snapshot
-> MCIdentity is at `project-version` 6.1.0. It needs the MCLibs plugin at runtime. The build and tests pass; 6.1.0 has not been run on a live server.
+> MCIdentity is at `project-version` 6.1.0. It needs the MCLibs plugin at runtime. The build and tests pass. Neither 6.1.0 nor the provider API on `refactor/provider-api` has been run on a live server.
 
 ## Implemented Capabilities
 
@@ -18,6 +18,7 @@ updated: 2026-12-23
 - RAM session cache with asynchronous writes: complete, see [[ram-caching-rules]]
 - Universal jar for SpigotMC, PaperMC and Folia from `platforms/engine`: complete, see [[engine-jar-export]]
 - Professions from the `professions/` folder and from add-ons; none ships in the jar: complete, see [[0006-professions-come-from-add-ons]]
+- One API file, with professions, effects and EXP actions from other plugins: complete, not released, see [[0007-one-api-file]]
 - Storage helpers shared with the add-ons: complete, see [[0005-shared-code-from-mclibs]]
 - MCAgents tool definitions with permission nodes in `tools/`: complete, see [[repository-map]]
 - Publish and Release workflows: complete, see [[ci-pipeline]]
@@ -26,7 +27,7 @@ updated: 2026-12-23
 
 | Check | Command | Last Result | Verified |
 |-------|---------|-------------|----------|
-| Full build and tests | `./gradlew build` | passed | 2026-12-23 |
+| Full build and tests | `./gradlew build` | passed | 2026-12-24 |
 
 Where the tests are: [[repository-map#Where the Tests Are]].
 
@@ -39,4 +40,4 @@ Where the tests are: [[repository-map#Where the Tests Are]].
 
 ## Last Change
 
-- [[2026-12-23-extension-professions|Extension Professions]]
+- [[2026-12-24-provider-api|Provider API]]

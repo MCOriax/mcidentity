@@ -10,10 +10,7 @@ import java.util.concurrent.TimeUnit;
  * Short-lived per-player gameplay state: profession swap cooldowns and the
  * in-flight equip guard.
  *
- * <p><strong>Internal.</strong> Package-private on purpose: gameplay code
- * reaches this state exclusively through {@link MCIdentityProvider} or the
- * matching methods on {@link MCIdentityManager}. Extracted so the manager holds
- * a facade rather than also owning the cooldown bookkeeping.</p>
+ * <p>Internal: {@link MCIdentityProvider} owns the one instance and is the way in.</p>
  *
  * <p>Both collections are concurrent because they are read and written from the
  * main thread, from region threads on Folia, and from asynchronous callbacks.</p>
@@ -24,31 +21,25 @@ final class PlayerStateStore {
      * When each player last swapped profession, in epoch milliseconds. A player
      * disappears from this map once their cooldown has elapsed.
      */
-    private static final Map<UUID, Long> SWAP_COOLDOWNS = new ConcurrentHashMap<>();
+    private final Map<UUID, Long> swapCooldowns = new ConcurrentHashMap<>();
 
     /**
      * Players with an equip operation already in flight, used to reject a
      * second one before the first has finished writing.
      */
-    private static final Set<UUID> PENDING_EQUIPS = ConcurrentHashMap.newKeySet();
+    private final Set<UUID> pendingEquips = ConcurrentHashMap.newKeySet();
 
     /**
      * How long a player must wait between profession swaps, in minutes. Zero
      * disables the cooldown entirely.
      */
-    private static volatile int swapCooldownMinutes = 0;
-
-    /**
-     * Prevents instantiation of this state holder.
-     */
-    private PlayerStateStore() {
-    }
+    private volatile int swapCooldownMinutes = 0;
 
     /**
      * Sets how long players must wait between profession swaps.
      * @param minutes The cooldown in minutes; zero or less disables it.
      */
-    static void setSwapCooldownMinutes(int minutes) {
+    void setSwapCooldownMinutes(int minutes) {
         swapCooldownMinutes = minutes;
     }
 
@@ -58,17 +49,17 @@ final class PlayerStateStore {
      * @param playerId The UUID of the player.
      * @return True while the player must still wait.
      */
-    static boolean isOnSwapCooldown(UUID playerId) {
+    boolean isOnSwapCooldown(UUID playerId) {
         if (swapCooldownMinutes <= 0) return false;
 
-        Long lastSwap = SWAP_COOLDOWNS.get(playerId);
+        Long lastSwap = swapCooldowns.get(playerId);
         if (lastSwap == null) return false;
 
         long elapsedMillis = System.currentTimeMillis() - lastSwap;
         long cooldownMillis = TimeUnit.MINUTES.toMillis(swapCooldownMinutes);
 
         if (elapsedMillis >= cooldownMillis) {
-            SWAP_COOLDOWNS.remove(playerId);
+            swapCooldowns.remove(playerId);
             return false;
         }
         return true;
@@ -78,16 +69,16 @@ final class PlayerStateStore {
      * Starts a player's swap cooldown from now.
      * @param playerId The UUID of the player.
      */
-    static void setSwapCooldown(UUID playerId) {
-        SWAP_COOLDOWNS.put(playerId, System.currentTimeMillis());
+    void setSwapCooldown(UUID playerId) {
+        swapCooldowns.put(playerId, System.currentTimeMillis());
     }
 
     /**
      * Ends a player's swap cooldown immediately.
      * @param playerId The UUID of the player.
      */
-    static void clearSwapCooldown(UUID playerId) {
-        SWAP_COOLDOWNS.remove(playerId);
+    void clearSwapCooldown(UUID playerId) {
+        swapCooldowns.remove(playerId);
     }
 
     /**
@@ -95,8 +86,8 @@ final class PlayerStateStore {
      * @param playerId The UUID of the player.
      * @return The remaining milliseconds, never negative.
      */
-    static long getRemainingSwapCooldownMillis(UUID playerId) {
-        Long lastSwap = SWAP_COOLDOWNS.get(playerId);
+    long getRemainingSwapCooldownMillis(UUID playerId) {
+        Long lastSwap = swapCooldowns.get(playerId);
         if (lastSwap == null) return 0;
 
         long elapsedMillis = System.currentTimeMillis() - lastSwap;
@@ -111,8 +102,8 @@ final class PlayerStateStore {
      * @param playerId The UUID of the player.
      * @return True when one is pending.
      */
-    static boolean isEquipPending(UUID playerId) {
-        return PENDING_EQUIPS.contains(playerId);
+    boolean isEquipPending(UUID playerId) {
+        return pendingEquips.contains(playerId);
     }
 
     /**
@@ -120,11 +111,11 @@ final class PlayerStateStore {
      * @param playerId The UUID of the player.
      * @param pending True to mark one as pending, false to clear it.
      */
-    static void setEquipPending(UUID playerId, boolean pending) {
+    void setEquipPending(UUID playerId, boolean pending) {
         if (pending) {
-            PENDING_EQUIPS.add(playerId);
+            pendingEquips.add(playerId);
         } else {
-            PENDING_EQUIPS.remove(playerId);
+            pendingEquips.remove(playerId);
         }
     }
 
