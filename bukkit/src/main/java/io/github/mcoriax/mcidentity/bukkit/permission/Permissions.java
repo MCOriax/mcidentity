@@ -71,6 +71,11 @@ public final class Permissions {
     public static final String UNWEAR = ROOT + ".command.unwear";
 
     /**
+     * Check for a newer version.
+     */
+    public static final String VERSION = ROOT + ".command.version";
+
+    /**
      * Prefix of the per profession wearing nodes,
      * {@code mcoriax.mcidentity.profession.<code>}.
      */
