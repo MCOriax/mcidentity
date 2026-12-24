@@ -4,7 +4,7 @@
 
 The plugin supports multiple storage backends, selected with `database.type`
 in `config.yml`: **SQLite** (the default), **MySQL**, **PostgreSQL**,
-**MongoDB**, and the **MCIdentity central server** (the `server-expressjs`
+**MongoDB**, and the **MCIdentity central server** (the `server-axum`
 repository). Standalone servers can run entirely on the zero-configuration
 SQLite file, while networks can share one MySQL, PostgreSQL, or MongoDB
 deployment — or point every node at the central REST server.
@@ -67,8 +67,8 @@ The `central` type reads the existing `central_server` section (`url`,
 ## Drivers
 
 The SQLite and MySQL JDBC drivers ship with SpigotMC, PaperMC, and Folia.
-The server downloads the PostgreSQL driver and the MongoDB client from the
-`libraries:` list in `plugin.yml` when it first starts with the plugin.
+MCLibs brings the PostgreSQL driver and the MongoDB client: the server downloads
+them when it first starts with MCLibs.
 
 ## Schema
 

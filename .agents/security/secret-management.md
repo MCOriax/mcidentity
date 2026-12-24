@@ -22,7 +22,7 @@ Secrets are read only from environment variables or `config.yml`, never from sou
 | Secret | Where it is read |
 |---|---|
 | `GITHUB_ACTOR`, `GITHUB_TOKEN` | Environment; used by the build to resolve the MCLibs libraries from GitHub Packages and to publish. |
-| `central_server.token` | `config.yml` at runtime, for `database.type: central`. It must match the central server's `SERVER_API_TOKEN` value. |
+| `central_server.token` | `config.yml` at runtime, for `database.type: central`. It must match the central server's `MCCENTRAL_SERVER_API_KEY` value. |
 | `agents.token` | `config.yml`; `global` resolves the key from MCAgents at runtime. |
 
 ## Rules and Invariants

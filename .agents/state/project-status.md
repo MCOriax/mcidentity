@@ -35,10 +35,10 @@ Where the tests are: [[repository-map#Where the Tests Are]].
 ## Versions and Environment
 
 - `project-version` 7.0.0, `project-group` `io.github.mcoriax`: `gradle.properties`
-- Gradle 9.5.0: `gradle/wrapper/gradle-wrapper.properties`
+- Gradle 9.9.4: `gradle/wrapper/gradle-wrapper.properties`
 - Java 25 toolchain, provisioned by the foojay resolver: `settings.gradle`, see [[java-25-toolchain]]
-- Build logic plugin `io.github.mcengine.build-logic` 0.3.0: `build.gradle`
+- Build logic plugin `io.github.mcengine.build-logic` 0.4.1: `build.gradle`
 
 ## Last Change
 
-- [[2026-12-24-agent-skills|Agent Skills]]
+- [[2026-12-24-minecraft-26-4|Minecraft 26.4]]

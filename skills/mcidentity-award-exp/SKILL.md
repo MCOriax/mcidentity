@@ -36,7 +36,7 @@ Not for setting a level or taking EXP away.
    }
 
    dependencies {
-       compileOnly 'io.github.mcoriax:mcidentity-common:7.0.0'
+       compileOnly 'io.github.mcoriax:mcidentity-common:7.1.0'
    }
    ```
 

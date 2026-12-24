@@ -22,11 +22,11 @@ See [System Architecture](../information/architecture.md) for how these are impl
 
 | Requirement | Detail |
 |---|---|
-| **Server platform** | A **SpigotMC**, **PaperMC**, or **Folia** server on the `26.3.x` API line. |
+| **Server platform** | A **SpigotMC**, **PaperMC**, or **Folia** server on the `26.3` or `26.4` API line. |
 | **Java** | **Java 25** or newer on the server. |
-| **Plugins** | **MCLibs** 0.1.0 or newer, always. **MCAgents** 7.0.0 or newer only for the AI tools. |
-| **Database** | None by default — **SQLite** is a zero configuration local file. **MySQL**/MariaDB, **PostgreSQL**, **MongoDB**, or a reachable **MCIdentity central server** ([`server-expressjs`](https://github.com/MCOriax/server-expressjs)) are required only when configured as the backend. |
-| **Drivers** | The SQLite and MySQL JDBC drivers ship with the server platforms. The server downloads the PostgreSQL driver and the MongoDB client from the `libraries:` list in `plugin.yml` on the first start. |
+| **Plugins** | **MCLibs** 0.4.0 or newer, always. **MCAgents** 7.0.0 or newer only for the AI tools. |
+| **Database** | None by default — **SQLite** is a zero configuration local file. **MySQL**/MariaDB, **PostgreSQL**, **MongoDB**, or a reachable **MCIdentity central server** ([`server-axum`](https://github.com/MCEngine/server-axum)) are required only when configured as the backend. |
+| **Drivers** | The SQLite and MySQL JDBC drivers ship with the server platforms. MCLibs brings the PostgreSQL driver and the MongoDB client; the server downloads them on the first start. |
 
 This repository is a plugin extension for those servers — it is not a standalone
 application.
@@ -90,7 +90,7 @@ The full feature list is in [Key Features](../information/features.md); commands
 ## 5. Out of scope
 
 - The plugin does not host the shared database itself; the central server
-  ([`server-expressjs`](https://github.com/MCOriax/server-expressjs)) owns that
+  ([`server-axum`](https://github.com/MCEngine/server-axum)) owns that
   when the `central` backend is used.
 - Skills, runes, and cosmetics are **out of scope**. They live in the
   standalone [MCIdentitySkills](https://github.com/MCOriax/mcidentity-skills),

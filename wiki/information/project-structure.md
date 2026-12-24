@@ -42,7 +42,7 @@ comes from the Gradle Plugin Portal, so a build needs no login for it.
 
 The jar is `platforms/engine/build/libs/MCIdentity-{version}.jar`. It is the only artifact
 to install, and it runs on SpigotMC, PaperMC and Folia. The PostgreSQL and MongoDB drivers
-are not inside: the server downloads them from the `libraries:` list in `plugin.yml`.
+are not inside: they come with MCLibs.
 
 `ArchitectureBoundaryTest` in `common` reads the sources of `bukkit` and `platforms:engine`
 and fails the build when one of them names a storage class instead of going through

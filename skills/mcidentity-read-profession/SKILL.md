@@ -36,8 +36,8 @@ Not for the level or the stats of a player.
    }
 
    dependencies {
-       compileOnly 'io.github.mcoriax:mcidentity-api:7.0.0'
-       compileOnly 'io.github.mcoriax:mcidentity-common:7.0.0'
+       compileOnly 'io.github.mcoriax:mcidentity-api:7.1.0'
+       compileOnly 'io.github.mcoriax:mcidentity-common:7.1.0'
    }
    ```
 

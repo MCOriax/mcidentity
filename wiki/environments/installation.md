@@ -14,7 +14,7 @@ The plugin runs on **SpigotMC**, **PaperMC**, and **Folia** servers. One jar run
      type: sqlite
    ```
    MySQL, PostgreSQL, and MongoDB are configured in their sections under
-   `database`. To share the MCIdentity central server (the `server-expressjs`
+   `database`. To share the MCIdentity central server (the `server-axum`
    repository) across a network instead, set `database.type: central` and
    point the plugin at your deployment:
    ```yaml
@@ -22,7 +22,7 @@ The plugin runs on **SpigotMC**, **PaperMC**, and **Folia** servers. One jar run
      type: central
    central_server:
      url: "https://server.com"
-     token: "the value of SERVER_API_TOKEN on the central server"
+     token: "the value of MCCENTRAL_SERVER_API_KEY on the central server"
      timeout_seconds: 10
    ```
 4. Restart the server. The plugin initializes the selected storage on startup
