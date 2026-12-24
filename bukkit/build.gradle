@@ -13,4 +13,7 @@ test {
     inputs.files("${rootDir}/platforms/engine/src/main/resources/plugin.yml",
             "${rootDir}/platforms/engine/src/main/resources/config.yml")
         .withPropertyName('pluginResources').withPathSensitivity(PathSensitivity.RELATIVE)
+    // ProfessionSkillTest loads the examples of this skill.
+    inputs.dir("${rootDir}/skills/profession-configure")
+        .withPropertyName('professionSkill').withPathSensitivity(PathSensitivity.RELATIVE)
 }

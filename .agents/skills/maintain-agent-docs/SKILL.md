@@ -4,7 +4,7 @@ description: How the agent docs of the MCIdentity repository are organized and h
 metadata:
   tags: agents/skill area/agent-docs
   related: "decisions-index history-index project-status"
-  updated: "2026-12-14"
+  updated: "2026-12-24"
 ---
 
 # Maintain Agent Docs
@@ -35,7 +35,8 @@ Keep `AGENTS.md` and `.agents/**` accurate whenever the repository changes.
 | `.agents/threading/` | Folia threading and async policy. |
 | `.agents/security/` | Secret handling. |
 | `.agents/wiki/` | Which `wiki/` pages a change must update. |
-| `.agents/skills/{skill-name}/SKILL.md` | Procedures, one folder per skill. |
+| `.agents/skills/{skill-name}/SKILL.md` | Procedures for changing this repository, one folder per skill. |
+| `skills/{skill-id}/SKILL.md` | Skills for people who use the plugin. The documentation website publishes every file of this folder, so it holds the public contract only and nothing internal. |
 | `.agents/state/` | `project-status.md`, `open-work.md`, `known-issues.md`. |
 | `.agents/history/{YYYY}/{MM}/` | Append-only change records. |
 | `.agents/decisions/` | `{NNNN}-{slug}.md` plus `decisions-index.md`. |
@@ -47,12 +48,16 @@ Keep `AGENTS.md` and `.agents/**` accurate whenever the repository changes.
 - Inside `.agents/`, link with wikilinks by file name, for example `[[storage-abstraction]]`. In `AGENTS.md`, use relative Markdown links. Quote wikilinks in YAML.
 - Every file starts with frontmatter: `name`, `description`, then optional `tags`, `related`, `source-paths`, `updated` (`date` and `status` for history and decisions). Each file has exactly one type tag: `agents/entry`, `agents/overview`, `agents/domain`, `agents/skill`, `agents/state`, `agents/history` or `agents/decision`.
 - Every command in a skill must exist in the repository.
+- A skill stands alone and does one job. A reader who has only that `SKILL.md` can follow it: write the needed facts into it, and use links only as optional background. Split a skill that does two jobs. Only `skills/profession-configure/` has more files, and it needs nothing outside its folder.
+- In `skills/`, `{skill-id}` is `mcidentity-{verb}-{noun}`, there are no links, and every Java example compiles against the version it names.
 
 ## Steps
 
 1. Read `AGENTS.md`, then [[project-status]], [[open-work]] and [[known-issues]].
 2. Read the docs and skills for the area you change. Find them from `AGENTS.md` or by searching `source-paths`.
 3. While working, update each doc that your change makes inaccurate, and `source-paths` when paths move.
+   - A function of `MCIdentityProvider`, a model, an event or a permission changed: change the file in `skills/` that shows it in the same commit. `grep -rl '{name}' skills` finds it.
+   - The format of a profession file changed: change `skills/profession-configure/`. `ProfessionSkillTest` loads its examples.
 4. After a finished change, write `.agents/history/{YYYY}/{MM}/{YYYY-MM-DD}-{slug}.md` and add it to the top of [[history-index]].
 5. Update [[project-status]] (snapshot, health, Last Change). Remove finished items from [[open-work]] and fixed items from [[known-issues]].
 6. Record a significant technical choice as a new decision and add it to [[decisions-index]].
@@ -62,7 +67,7 @@ Keep `AGENTS.md` and `.agents/**` accurate whenever the repository changes.
 ## Verification
 
 ```bash
-find .agents -name '*.md' -exec basename {} \; | sort | uniq -d
+find .agents -name '*.md' -not -name SKILL.md -exec basename {} \; | sort | uniq -d
 for f in AGENTS.md $(find .agents -name '*.md' -not -path '.agents/plans/*'); do head -n1 "$f" | grep -qx -- '---' || echo "$f"; done
 ```
 

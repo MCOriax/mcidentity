@@ -7,7 +7,7 @@ tags:
 source-paths:
   - wiki/
   - README.md
-updated: 2026-12-04
+updated: 2026-12-24
 ---
 
 # Wiki Sync Rules
@@ -30,6 +30,12 @@ A change to a user-facing surface updates the matching `wiki/` page in the same 
 | Install steps or platforms | `wiki/environments/installation.md` |
 | Modules or build | `wiki/information/architecture.md`, `wiki/information/project-structure.md` |
 | A release | `wiki/logs/{Major}/{Minor}/{Patch}/CHANGELOG.md` and its row in `wiki/logs/INDEX.md` |
+
+## Skills
+
+`skills/` shows the same public surface to AI agents. A change to `MCIdentityProvider`, a
+model, an event or the profession file format updates the file in `skills/` that shows it in
+the same commit.
 
 ## Rules and Invariants
 

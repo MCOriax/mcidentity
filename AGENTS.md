@@ -3,7 +3,7 @@ name: Agent Entry File
 description: Entry point for AI agents working in the MCIdentity repository. Summarizes the repository and links to detailed docs, skills, current state, and history.
 tags:
   - agents/entry
-updated: 2026-12-04
+updated: 2026-12-24
 ---
 
 # Agent Entry File
@@ -30,6 +30,7 @@ MCIdentity is a Minecraft profession manager for SpigotMC, PaperMC and Folia, sh
 | `tools/` | AI tools on the MCLibs agent contract. Bundled, not published. |
 | `platforms/engine/` | All plugin resources and the only distributed jar. No Java. |
 | `.github/workflows/` | `publish.yml` and `release.yml`. |
+| `skills/` | Skills for server owners and developers of other plugins, published on the website. Public contract only. |
 | `wiki/` | Human documentation. |
 
 ## Key Boundaries
@@ -78,13 +79,32 @@ MCIdentity is a Minecraft profession manager for SpigotMC, PaperMC and Folia, sh
 
 ## Skills
 
+Each skill stands alone in its `SKILL.md`.
+
+### For Changing This Repository
+
 - [Feature Implementation Steps](.agents/skills/feature-implementation-steps/SKILL.md): any feature that crosses modules
+- [Add a Provider Function](.agents/skills/add-provider-function/SKILL.md): new function of the API
 - [Add EXP Action](.agents/skills/add-exp-action/SKILL.md): add a rewardable EXP action key
-- [Create Custom Profession](.agents/skills/create-custom-profession/SKILL.md): write a profession YAML file
 - [Create Database Backend](.agents/skills/create-database-backend/SKILL.md): add a storage backend
 - [Folia Compatibility Check](.agents/skills/folia-compatibility-check/SKILL.md): audit a listener or task
 - [Publish a Release](.agents/skills/publish-release/SKILL.md): ship an approved version
+- [Retry a Failed Publish](.agents/skills/retry-publish/SKILL.md): recover a release that stopped halfway
 - [Maintain Agent Docs](.agents/skills/maintain-agent-docs/SKILL.md): keep these docs current
+
+### For Using MCIdentity
+
+- [Configure a Profession](skills/profession-configure/SKILL.md): everything a profession `.yml` file can do
+- [Read a Profession](skills/mcidentity-read-profession/SKILL.md): what a player wears
+- [Register a Profession](skills/mcidentity-register-profession/SKILL.md): professions from code or a jar
+- [Change a Profession](skills/mcidentity-change-profession/SKILL.md): put one on or take it off
+- [Award EXP](skills/mcidentity-award-exp/SKILL.md): EXP for actions of another plugin
+- [Set a Level](skills/mcidentity-set-level/SKILL.md): write level and EXP
+- [Add an Effect](skills/mcidentity-add-effect/SKILL.md): run code while a profession is worn
+- [Read Stats](skills/mcidentity-read-stats/SKILL.md): level, stats and live values
+- [Change Stats](skills/mcidentity-change-stats/SKILL.md): stats and stat points
+- [Change Health](skills/mcidentity-change-health/SKILL.md): health, food and energy now
+- [Listen to Events](skills/mcidentity-listen-events/SKILL.md): react to or stop a change
 
 ## State and History
 

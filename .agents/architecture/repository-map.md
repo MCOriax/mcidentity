@@ -33,6 +33,7 @@ What lives where in MCIdentity, how to build and test it, and where the entry po
 | `platforms/engine/` | No Java. The only resources: `plugin.yml`, `config.yml` and `textures.yml`. Produces the only distributed jar. |
 | `.github/workflows/` | `publish.yml` and `release.yml`. See [[ci-pipeline]]. |
 | `.devcontainer/` | `Dockerfile` and `devcontainer.json` for a development container. |
+| `skills/` | Published skills for server owners and developers of other plugins. `ProfessionSkillTest` loads the examples in `skills/profession-configure/`. |
 | `wiki/` | Human documentation, indexed by `wiki/INDEX.md`. |
 
 Packages are `io.github.mcoriax.mcidentity.<module>`. The version is
@@ -60,7 +61,7 @@ Publishing is covered in [Publish a Release](../skills/publish-release/SKILL.md)
 |---|---|
 | `common` | 19, including `ArchitectureBoundaryTest`, `DatabaseFactoryTest` and `StatKeysTest` |
 | `tools` | 1 |
-| `bukkit` | 10; `PluginDescriptorTest` and `PermissionsTest` also read the engine module's `plugin.yml` |
+| `bukkit` | 11; `PluginDescriptorTest` and `PermissionsTest` also read the engine module's `plugin.yml` |
 
 `api` and `platforms/engine` have no tests. A change in `api` is verified by compilation.
 

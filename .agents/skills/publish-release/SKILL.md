@@ -1,52 +1,37 @@
 ---
 name: publish-release
-description: Publish the api, common and bukkit jars to GitHub Packages and tag v{version} by merging a release/{version} pull request. Use when an approved version is ready to ship.
+description: Publish the api, common and bukkit jars to GitHub Packages and create the tag and the GitHub release by merging a release/{version} pull request. Use when an approved version is ready to ship.
 metadata:
   tags: agents/skill area/release
   related: "ci-pipeline secret-management engine-jar-export 0001-publish-and-tag-from-release-branch"
-  updated: "2026-12-14"
+  updated: "2026-12-24"
 ---
 
 # Publish a Release
 
-A release publishes `api`, `common` and `bukkit` to the GitHub Maven registry and creates the tag `v{version}`, driven by `.github/workflows/publish.yml`.
+Outcome: `api`, `common` and `bukkit` in the GitHub Maven registry, the tag `v{version}`, and a GitHub release with the engine jar.
 
 ## When to Use
 
-- The owner approved a `project-version` bump in `gradle.properties` and it is ready to merge to `master`.
-- A Publish run failed and must be retried.
+- The owner approved a new `project-version` and the work is ready for `master`.
 
 ## Prerequisites
 
-- `project-version` in `gradle.properties` is the approved Semantic Version (`Major.Minor.Patch`).
-- The work is on a branch named `release/{version}` where `{version}` equals `project-version`.
-- Credentials come from the environment (`GITHUB_ACTOR`, `GITHUB_TOKEN`), never from files. See [[secret-management]].
+- The owner approved the version. It is a Semantic Version, `Major.Minor.Patch`.
+- `./gradlew build` passes.
 
 ## Steps
 
-1. Open the pull request from `release/{version}` into `master` and merge it. Publish runs only for a merged pull request from a `release/{version}` branch. Any other merge or push publishes nothing.
-2. The workflow reads `project-version` and looks for the tag `v{version}`.
-   - Tag exists: the run stops.
-   - Tag missing: it runs `./gradlew build`, then `./gradlew publish` for `api`, `common` and `bukkit`, then creates the annotated tag `v{version}` on the merge commit.
-3. The Release workflow then attaches the engine jar to the GitHub release for the tag (see [[ci-pipeline]]).
-4. To retry after a failure, run Publish by hand with `workflow_dispatch` on `master`.
+1. Create the branch `release/{version}` from `master`.
+2. Set `project-version` in `gradle.properties` to `{version}`.
+3. Write `wiki/logs/{Major}/{Minor}/{Patch}/CHANGELOG.md` and add its row to `wiki/logs/INDEX.md`. The GitHub release takes its text from this file.
+4. Set the version in `skills/*/SKILL.md` and `skills/profession-configure/effects.md` (the `compileOnly` lines) when the public API changed.
+5. Open the pull request from `release/{version}` into `master`. The owner decides about the merge.
+6. The merge starts `.github/workflows/publish.yml`. It compares the version in the branch name with `project-version`, stops when the tag `v{version}` exists, and otherwise builds, publishes the three jars and creates the tag. No other merge or push publishes anything.
+7. `.github/workflows/release.yml` then builds the engine jar from the tag and creates the GitHub release.
 
 ## Verification
 
-- The tag `v{version}` exists on the remote and the three artifacts appear in the registry under `io.github.mcoriax`.
-
-## Troubleshooting
-
-> [!failure] Publish succeeded but tagging failed
-> GitHub Packages rejects a second publish of the same version. Create the `v{version}` tag by hand on the published commit instead of re-running.
-
-> [!failure] Run fails on the version check
-> The `{version}` in the branch name is not the merged `project-version`. Fix the branch name or the version.
-
-> [!note] Manual fallback
-> Only when the workflow cannot run: export `GITHUB_ACTOR` and `GITHUB_TOKEN` (scope `write:packages`), run `./gradlew publish`, then create and push the `v{version}` tag.
-
-## Related
-
-- [[engine-jar-export|Engine Jar Export]]: the shaded engine jar is not published to the registry.
-- [[gradle-multi-project-rules|Gradle Multi-Project Rules]]: platform APIs stay `compileOnly` and never enter the published jars.
+- The tag `v{version}` exists on the remote.
+- The packages `io.github.mcoriax:mcidentity-api`, `-common` and `-bukkit` have the version.
+- The GitHub release has `MCIdentity-{version}.jar`.

@@ -50,6 +50,17 @@ Start here:
 
 The project website is <https://mcoriax.github.io/>.
 
+## Skills
+
+The folder [`skills/`](skills) teaches AI agents to work with MCIdentity. Each skill does one
+job and needs nothing but its own folder.
+
+- [Configure a Profession](skills/profession-configure/SKILL.md) shows everything a
+  profession file can do, with examples to copy.
+- The skills `mcidentity-*` are for developers of other plugins: read, register and change a
+  profession, award EXP, add an effect, read and change levels, stats and health, and listen
+  to events.
+
 ## License
 
 MCIdentity is open core. You may use, change and sell it under the

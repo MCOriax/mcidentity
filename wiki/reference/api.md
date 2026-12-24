@@ -253,7 +253,8 @@ In code, with the same content:
 provider.registerProfession(ProfessionDefinition.builder("angler")
     .displayName("Angler")
     .levels(50, 2000)
-    .expAction("fish_caught", Map.of("cod", "10", "salmon", "15~20"))
+    .expAction("fish_caught", "10~15")
+    .expAction("kill_mob", Map.of("drowned", "10", "guardian", "25"))
     .expAction("myplugin_quest", "250")
     .effect("myplugin_water_breathing")
     .build());
