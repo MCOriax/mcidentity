@@ -62,7 +62,8 @@ The cross platform data layer with selectable storage backends.
 - `common` — `MCIdentityProvider`, the whole API, and the package-private classes that do
   its work: `PlayerCharacters` (storage and session in step), `ProfessionEffects`,
   `ProfessionStorage`, `DatabaseFactory`, `SessionCache`, `ProfessionRegistry` and
-  `PlayerStateStore`; `IdentityServer`, what it asks of the server;
+  `PlayerStateStore`; `OrderedPlayerDB`, which saves the changes of one player in order
+  through `PlayerQueue`; `IdentityServer`, what it asks of the server;
   and `BaseProfession` (the hardcoded `player` profession).
 - `common/model` — the model implementations every backend returns:
   `PlayerStatsRecord`, `ProfessionProgressRecord`, and `ConfiguredProfession`
@@ -71,7 +72,7 @@ The cross platform data layer with selectable storage backends.
   implementation that calls the central REST server over a pooled `HttpClient`.
 - `common/db` — `StatKeys` (the shared stat allow list), `AbstractSqlDB`, and
   the `SQLiteDB`, `MySQLDB`, `PostgreSQLDB`, and `MongoDB` backends.
-  `AbstractSqlDB` delegates to package-private helpers, one job each:
+  `AbstractSqlDB` keeps the connections open in a pool and delegates to package-private helpers, one job each:
   `SqlSchema` (retired-table drops, migrations, DDL), `SqlIdentityRows` (inserts and
   row reads), and `StatStatements` (the per-stat statements rendered from the allow
   list). `MongoDB` keeps its document layout and mappings in `MongoDocuments` and its
