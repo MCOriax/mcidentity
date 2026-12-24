@@ -42,4 +42,4 @@ Where the tests are: [[repository-map#Where the Tests Are]].
 
 ## Last Change
 
-- [[2026-12-24-server-jar-in-bukkit|Server Jar in bukkit]]
+- [[2026-12-24-run-by-default|Run by Default]]

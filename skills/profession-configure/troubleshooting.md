@@ -15,7 +15,6 @@
 | `A profession names the effect x, but no plugin registered it.` | The plugin with the effect is missing or disabled, or the id has a typing error. | Install the plugin, or remove the id from `effects`. |
 | `The profession effect x failed` | The code of the effect has a bug. The text below it shows where. | Tell the author of that plugin. |
 | `No professions are configured. ...` | The folder `professions` is empty, and no plugin brings professions. | Add a file. |
-| `Plugin is disabled in config.yml. ...` | `enable` is `false`. | Set `enable: true` in `plugins/MCIdentity/config.yml` and restart. |
 
 ## No Line for the File
 

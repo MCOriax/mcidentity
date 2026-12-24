@@ -34,7 +34,6 @@ This folder is complete. Nothing outside it is needed.
 ## Prerequisites
 
 - MCIdentity 7.0.0 or newer and its required plugin MCLibs are in the `plugins` folder.
-- `plugins/MCIdentity/config.yml` has `enable: true`. It is `false` after the first start.
 - You can restart the server.
 
 ## Steps
