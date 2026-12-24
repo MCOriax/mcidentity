@@ -11,7 +11,7 @@ source-paths:
   - api/src/main/java/io/github/mcoriax/mcidentity/api/db/
   - common/src/main/java/io/github/mcoriax/mcidentity/common/DatabaseFactory.java
   - common/src/main/java/io/github/mcoriax/mcidentity/common/db/
-updated: 2026-12-24
+updated: 2026-12-25
 ---
 
 # Storage Abstraction
@@ -24,6 +24,7 @@ updated: 2026-12-24
 |---|---|
 | `api/.../api/db/IMCIdentityDB.java` | The persistence contract. |
 | `common/.../common/DatabaseFactory.java` | Maps a `database.type` value to a backend. |
+| `common/.../common/OrderedPlayerDB.java` | Wraps the backend: the calls of one player run in order. See [[ram-caching-rules]]. |
 | `common/.../common/db/` | `SQLiteDB`, `MySQLDB`, `PostgreSQLDB`, `MongoDB`, the shared `AbstractSqlDB` and its single-purpose helpers, and `DatabaseWorker`, the thread pool with the failure rules every backend shares. |
 | `common/.../common/central/` | `MCIdentityCentralServer`, the backend for the central REST server. See [[central-server-rest-specs]]. |
 
@@ -36,6 +37,9 @@ updated: 2026-12-24
   `mongodb`/`mongo`, `central`/`central_server`).
 - Share SQL logic through `AbstractSqlDB` and its helpers; keep dialect specifics inside
   the concrete backend.
+- `AbstractSqlDB` holds the HikariCP pool, as many connections as worker threads. HikariCP
+  comes from MCLibs at runtime and is `compileOnly`. The pool does not fail at start-up, so
+  `StorageRetry` can wait for a storage that is down.
 - `PlayerCharacters` layers the RAM session cache on top of the facade, behind
   `MCIdentityProvider`. Callers use
   the provider, not a concrete backend.

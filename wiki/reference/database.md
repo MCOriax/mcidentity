@@ -59,6 +59,10 @@ The `central` type reads the existing `central_server` section (`url`,
   bearer token configured in `config.yml` (`central_server.token`).
 - Every operation runs asynchronously on a dedicated worker pool, so the
   game thread is never blocked.
+- The changes of one player are saved in the order they happened. When EXP
+  arrives faster than the storage saves it, only the newest value is written.
+- The SQL backends keep their connections open: one for SQLite, and up to four
+  for MySQL and PostgreSQL.
 - Reads that fail resolve to safe fallbacks (empty results or zero) so the
   game server keeps running; failures are logged.
 - Stat identifiers are validated against a fixed allow-list before they are
@@ -67,7 +71,7 @@ The `central` type reads the existing `central_server` section (`url`,
 ## Drivers
 
 The SQLite and MySQL JDBC drivers ship with SpigotMC, PaperMC, and Folia.
-MCLibs brings the PostgreSQL driver and the MongoDB client: the server downloads
+MCLibs brings the PostgreSQL driver, the MongoDB client and the connection pool (HikariCP): the server downloads
 them when it first starts with MCLibs.
 
 ## Schema

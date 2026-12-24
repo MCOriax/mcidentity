@@ -11,7 +11,7 @@ source-paths:
   - common/src/main/java/io/github/mcoriax/mcidentity/common/SessionCache.java
   - common/src/main/java/io/github/mcoriax/mcidentity/common/PlayerCharacters.java
   - bukkit/src/main/java/io/github/mcoriax/mcidentity/bukkit/util/PassiveExpService.java
-updated: 2026-12-24
+updated: 2026-12-25
 ---
 
 # RAM Caching Rules
@@ -26,7 +26,10 @@ In-memory session state is updated first and persisted asynchronously.
    `setActiveProfession` and `addStat` update RAM after the write, because they need what
    storage answers.
 2. **Async write.** Persist the change asynchronously; see [[async-first-policy]].
-3. **Reconcile on failure.** If the write fails, keep the last known-good RAM state;
+3. **Order per player.** `OrderedPlayerDB` starts a call for a player only after the call
+   before it ended, because the MySQL and PostgreSQL backends run four calls at once. An EXP
+   write that still waits is skipped when a newer one for the same profession arrives.
+4. **Reconcile on failure.** If the write fails, keep the last known-good RAM state;
    see [[safe-degradation]].
 
 ## Combat Order

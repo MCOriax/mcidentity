@@ -2,47 +2,24 @@ package io.github.mcoriax.mcidentity.common.db;
 
 import io.github.mcoriax.mcidentity.api.db.IMCIdentityDB;
 
-import java.sql.Connection;
-import java.sql.SQLException;
-import java.sql.Statement;
-
 /**
  * SQLite implementation of {@link IMCIdentityDB}.
  *
  * <p>Stores everything in a single local database file, which makes it the
  * zero-configuration default backend. A single worker thread serializes all
- * access so file writes never contend, and foreign keys are enabled on every
+ * access so file writes never contend, and foreign keys are enabled on its
  * connection. The schema matches the MCIdentity central server's SQLite
  * schema, so a database file can be moved between the two.</p>
  */
 public class SQLiteDB extends AbstractSqlDB {
 
     /**
-     * JDBC URL pointing at the database file.
-     */
-    private final String jdbcUrl;
-
-    /**
      * Creates a SQLite backend for the given database file.
      * @param dbPath The file path of the SQLite database.
      */
     public SQLiteDB(String dbPath) {
-        super(1, "MCIdentity-SQLite");
-        this.jdbcUrl = "jdbc:sqlite:" + dbPath;
-        loadDriver("org.sqlite.JDBC");
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected Connection openConnection() throws SQLException {
-        Connection conn = connect(jdbcUrl);
-        try (Statement statement = conn.createStatement()) {
-            statement.execute("PRAGMA foreign_keys = ON");
-        } catch (SQLException e) {
-            conn.close();
-            throw e;
-        }
-        return conn;
+        super(1, "MCIdentity-SQLite", "org.sqlite.JDBC", "jdbc:sqlite:" + dbPath);
+        connections.addDataSourceProperty("foreign_keys", "true");
     }
 
     /** {@inheritDoc} */

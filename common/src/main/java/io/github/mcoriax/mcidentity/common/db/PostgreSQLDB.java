@@ -2,30 +2,12 @@ package io.github.mcoriax.mcidentity.common.db;
 
 import io.github.mcoriax.mcidentity.api.db.IMCIdentityDB;
 
-import java.sql.Connection;
-import java.sql.SQLException;
-
 /**
  * PostgreSQL implementation of {@link IMCIdentityDB}.
  *
  * <p>Connects to a PostgreSQL server and upserts with {@code ON CONFLICT}.</p>
  */
 public class PostgreSQLDB extends AbstractSqlDB {
-
-    /**
-     * JDBC URL pointing at the PostgreSQL database.
-     */
-    private final String jdbcUrl;
-
-    /**
-     * Database user.
-     */
-    private final String username;
-
-    /**
-     * Database password.
-     */
-    private final String password;
 
     /**
      * Creates a PostgreSQL backend for the given server and credentials.
@@ -36,17 +18,10 @@ public class PostgreSQLDB extends AbstractSqlDB {
      * @param password The database password.
      */
     public PostgreSQLDB(String host, int port, String database, String username, String password) {
-        super(4, "MCIdentity-PostgreSQL");
-        this.jdbcUrl = String.format("jdbc:postgresql://%s:%d/%s", host, port, database);
-        this.username = username;
-        this.password = password;
-        loadDriver("org.postgresql.Driver");
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected Connection openConnection() throws SQLException {
-        return connect(jdbcUrl, username, password);
+        super(4, "MCIdentity-PostgreSQL", "org.postgresql.Driver",
+            String.format("jdbc:postgresql://%s:%d/%s", host, port, database));
+        connections.setUsername(username);
+        connections.setPassword(password);
     }
 
     /** {@inheritDoc} */

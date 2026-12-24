@@ -39,6 +39,8 @@ import java.util.logging.Logger;
  */
 public class MCIdentityProvider {
 
+    /** The backend itself, only to ask which one it is. */
+    private final IMCIdentityDB backend;
     private final IMCIdentityDB database;
     private final IdentityServer server;
     private final SessionCache sessions = new SessionCache();
@@ -58,10 +60,11 @@ public class MCIdentityProvider {
      */
     public MCIdentityProvider(IMCIdentityDB database, IdentityServer server, Logger logger,
                              AgentAccess agents) {
-        this.database = Objects.requireNonNull(database, "database");
+        this.backend = Objects.requireNonNull(database, "database");
+        this.database = new OrderedPlayerDB(database);
         this.server = Objects.requireNonNull(server, "server");
-        this.storage = new ProfessionStorage(database, professions);
-        this.characters = new PlayerCharacters(database, sessions, server);
+        this.storage = new ProfessionStorage(this.database, professions);
+        this.characters = new PlayerCharacters(this.database, sessions, server);
         this.effects = new ProfessionEffects(professions, Objects.requireNonNull(logger, "logger"));
         this.agents = Objects.requireNonNull(agents, "agents");
     }
@@ -487,7 +490,7 @@ public class MCIdentityProvider {
      * @return true for the central backend.
      */
     public boolean isRemoteStorage() {
-        return DatabaseFactory.isRemote(database);
+        return DatabaseFactory.isRemote(backend);
     }
 
     /**
@@ -495,7 +498,7 @@ public class MCIdentityProvider {
      * @return A future with true when it does. It never completes exceptionally.
      */
     public CompletableFuture<Boolean> pingStorage() {
-        return DatabaseFactory.ping(database);
+        return DatabaseFactory.ping(backend);
     }
 
     /**
