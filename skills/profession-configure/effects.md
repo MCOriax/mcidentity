@@ -26,7 +26,7 @@ effects:
 
 ## A Plugin With an Effect
 
-This is a whole plugin. It has `depend: [MCIdentity]` in its `plugin.yml`, and compiles with `compileOnly` against `io.github.mcoriax:mcidentity-api:7.2.1` and `io.github.mcoriax:mcidentity-common:7.2.1` from `https://maven.pkg.github.com/MCOriax/mcidentity`. That address needs a GitHub user name and a token with `read:packages`.
+This is a whole plugin. It has `depend: [MCIdentity]` in its `plugin.yml`, and compiles with `compileOnly` against `io.github.mcoriax:mcidentity-api:7.3.0` and `io.github.mcoriax:mcidentity-common:7.3.0` from `https://maven.pkg.github.com/MCOriax/mcidentity`. That address needs a GitHub user name and a token with `read:packages`.
 
 ```java
 package com.example.myplugin;

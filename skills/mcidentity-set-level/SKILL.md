@@ -36,8 +36,8 @@ Not for rewards. A set level gives no stat points and no message, while earned E
    }
 
    dependencies {
-       compileOnly 'io.github.mcoriax:mcidentity-api:7.2.1'
-       compileOnly 'io.github.mcoriax:mcidentity-common:7.2.1'
+       compileOnly 'io.github.mcoriax:mcidentity-api:7.3.0'
+       compileOnly 'io.github.mcoriax:mcidentity-common:7.3.0'
    }
    ```
 
