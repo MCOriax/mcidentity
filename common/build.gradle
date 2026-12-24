@@ -5,9 +5,11 @@ import org.gradle.api.tasks.PathSensitivity
 dependencies {
     api project(':api')
     compileOnly 'io.github.mcengine:plugin-libs-common:0.5.0'
+    compileOnly 'com.zaxxer:HikariCP:7.1.0'
     compileOnly 'com.google.code.gson:gson:2.15.0'
     compileOnly 'org.mongodb:mongodb-driver-sync:5.17.0'
 
+    testImplementation 'com.zaxxer:HikariCP:7.1.0'
     testImplementation 'org.xerial:sqlite-jdbc:3.55.0.0'
     testImplementation 'org.mockito:mockito-core:5.25.0'
     testImplementation 'org.mockito:mockito-junit-jupiter:5.25.0'

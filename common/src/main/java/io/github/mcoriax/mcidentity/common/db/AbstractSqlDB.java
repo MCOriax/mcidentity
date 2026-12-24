@@ -1,5 +1,6 @@
 package io.github.mcoriax.mcidentity.common.db;
 
+import com.zaxxer.hikari.HikariDataSource;
 import io.github.mcoriax.mcidentity.api.db.IMCIdentityDB;
 import io.github.mcoriax.mcidentity.api.model.ActionType;
 import io.github.mcoriax.mcidentity.api.model.PlayerStats;
@@ -8,7 +9,6 @@ import io.github.mcoriax.mcidentity.api.model.ProfessionProgress;
 import io.github.mcoriax.mcidentity.common.model.ConfiguredProfession;
 
 import java.sql.Connection;
-import java.sql.DriverManager;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -27,10 +27,9 @@ import java.util.logging.Logger;
  * <p>All query logic shared by the SQLite, MySQL, and PostgreSQL backends
  * lives here; concrete subclasses only supply their connection and the few
  * dialect-specific statements (schema DDL, insert-ignore, and upserts).
- * Every operation runs asynchronously on a dedicated daemon executor and
- * opens a short-lived connection through {@link #openConnection()}, so no
- * external connection pool is required and the game thread is never
- * blocked.</p>
+ * Every operation runs asynchronously on a dedicated daemon executor, so the
+ * game thread is never blocked, and borrows a connection from a pool that
+ * keeps one open per worker thread.</p>
  *
  * <p>Failure semantics mirror the central server client: reads resolve to
  * their neutral fallback (empty optional, empty collection, or zero) and
@@ -44,27 +43,45 @@ public abstract class AbstractSqlDB implements IMCIdentityDB {
      */
     private static final Logger LOGGER = Logger.getLogger(AbstractSqlDB.class.getName());
 
+    private static final long CONNECT_TIMEOUT_MILLIS = 10_000L;
+
     /**
      * Runs every database operation off the game thread on this backend's own executor.
      */
     private final DatabaseWorker worker;
 
     /**
-     * Creates the backend with its own asynchronous executor.
-     * @param poolSize The number of worker threads. SQLite must use 1 so file
-     *                 writes never contend; client-server databases may use more.
-     * @param poolName The base name given to the worker threads.
+     * The open connections, one per worker thread. The first operation opens them.
      */
-    protected AbstractSqlDB(int poolSize, String poolName) {
+    final HikariDataSource connections = new HikariDataSource();
+
+    /**
+     * Creates the backend with its own asynchronous executor and connections.
+     * @param poolSize The number of worker threads and connections. SQLite must use 1 so
+     *                 file writes never contend; client-server databases may use more.
+     * @param poolName The base name given to the worker threads.
+     * @param driverClassName The JDBC driver.
+     * @param jdbcUrl The JDBC URL.
+     */
+    protected AbstractSqlDB(int poolSize, String poolName, String driverClassName, String jdbcUrl) {
         this.worker = new DatabaseWorker(poolSize, poolName, LOGGER, SQLException.class);
+        loadDriver(driverClassName);
+        connections.setPoolName(poolName);
+        connections.setJdbcUrl(jdbcUrl);
+        connections.setMaximumPoolSize(poolSize);
+        connections.setConnectionTimeout(CONNECT_TIMEOUT_MILLIS);
+        // An unreachable database fails the operation, which logs it, and not the pool for good.
+        connections.setInitializationFailTimeout(-1);
     }
 
     /**
-     * Opens a new connection to the database.
-     * @return The open connection; the caller closes it after the operation.
+     * Borrows a connection to the database.
+     * @return The open connection; the caller closes it after the operation, which gives it back.
      * @throws SQLException If the connection cannot be established.
      */
-    protected abstract Connection openConnection() throws SQLException;
+    protected Connection openConnection() throws SQLException {
+        return connections.getConnection();
+    }
 
     /**
      * Registers a JDBC driver class, logging a warning when it is missing so
@@ -72,7 +89,7 @@ public abstract class AbstractSqlDB implements IMCIdentityDB {
      * "no suitable driver" failure.
      * @param driverClassName The fully qualified driver class name.
      */
-    protected static void loadDriver(String driverClassName) {
+    private static void loadDriver(String driverClassName) {
         try {
             Class.forName(driverClassName);
         } catch (ClassNotFoundException e) {
@@ -310,9 +327,10 @@ public abstract class AbstractSqlDB implements IMCIdentityDB {
     @Override
     public void shutdown() {
         worker.shutdown();
+        connections.close();
     }
 
-    // --- Internal helpers: each opens a connection for one unit of work ---
+    // --- Internal helpers: each borrows a connection for one unit of work ---
 
     private CompletableFuture<Void> write(SqlConsumer action) {
         return worker.write(() -> withConnection(action));
@@ -349,27 +367,5 @@ public abstract class AbstractSqlDB implements IMCIdentityDB {
     @FunctionalInterface
     private interface SqlFunction<T> {
         T apply(Connection conn) throws SQLException;
-    }
-
-    /**
-     * Opens a connection through {@link DriverManager}.
-     * @param jdbcUrl The JDBC URL.
-     * @return The open connection.
-     * @throws SQLException If the connection cannot be established.
-     */
-    protected static Connection connect(String jdbcUrl) throws SQLException {
-        return DriverManager.getConnection(jdbcUrl);
-    }
-
-    /**
-     * Opens an authenticated connection through {@link DriverManager}.
-     * @param jdbcUrl The JDBC URL.
-     * @param username The database user.
-     * @param password The database password.
-     * @return The open connection.
-     * @throws SQLException If the connection cannot be established.
-     */
-    protected static Connection connect(String jdbcUrl, String username, String password) throws SQLException {
-        return DriverManager.getConnection(jdbcUrl, username, password);
     }
 }

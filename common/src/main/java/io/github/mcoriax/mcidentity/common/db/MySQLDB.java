@@ -2,9 +2,6 @@ package io.github.mcoriax.mcidentity.common.db;
 
 import io.github.mcoriax.mcidentity.api.db.IMCIdentityDB;
 
-import java.sql.Connection;
-import java.sql.SQLException;
-
 /**
  * MySQL (and MariaDB) implementation of {@link IMCIdentityDB}.
  *
@@ -15,21 +12,6 @@ import java.sql.SQLException;
 public class MySQLDB extends AbstractSqlDB {
 
     /**
-     * JDBC URL pointing at the MySQL database.
-     */
-    private final String jdbcUrl;
-
-    /**
-     * Database user.
-     */
-    private final String username;
-
-    /**
-     * Database password.
-     */
-    private final String password;
-
-    /**
      * Creates a MySQL backend for the given server and credentials.
      * @param host The server host name or address.
      * @param port The server port, usually 3306.
@@ -38,17 +20,10 @@ public class MySQLDB extends AbstractSqlDB {
      * @param password The database password.
      */
     public MySQLDB(String host, int port, String database, String username, String password) {
-        super(4, "MCIdentity-MySQL");
-        this.jdbcUrl = String.format("jdbc:mysql://%s:%d/%s", host, port, database);
-        this.username = username;
-        this.password = password;
-        loadDriver("com.mysql.cj.jdbc.Driver");
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected Connection openConnection() throws SQLException {
-        return connect(jdbcUrl, username, password);
+        super(4, "MCIdentity-MySQL", "com.mysql.cj.jdbc.Driver",
+            String.format("jdbc:mysql://%s:%d/%s", host, port, database));
+        connections.setUsername(username);
+        connections.setPassword(password);
     }
 
     /** {@inheritDoc} */
