@@ -18,4 +18,4 @@
 - **Multi-Database Storage**: SQLite (the zero-configuration default), MySQL, PostgreSQL, or MongoDB, selected with `database.type` in `config.yml`. All backends run asynchronously behind the same `IMCIdentityDB` contract.
 - **Central Server Storage**: Alternatively, all profession data can live on the MCIdentity central server, accessed through an authenticated REST API over a pooled HTTP client, so every game server on the network shares one data set.
 - **Cold-Boot Login Protection**: With the `central` backend, the plugin pings the central server's `/health` endpoint during the asynchronous pre-login phase and refuses players with *"The database is starting up. Please come back in 1 minute."* while storage is not ready. Initialization retries every 10 seconds until it succeeds.
-- **Extensible API**: `MCIdentityProvider` lets third-party plugins read the worn profession, progress and stats, and wear professions for a player.
+- **Extensible API**: `MCIdentityProvider` lets other plugins read the worn profession, progress and stats, wear a profession for a player, register professions and effects, and award EXP for actions of their own.

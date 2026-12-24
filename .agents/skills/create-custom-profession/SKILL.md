@@ -14,7 +14,7 @@ Outcome: a valid profession YAML file that `bukkit/ProfessionConfigLoader` loads
 ## When to Use
 
 - Drafting a profession for a server's `plugins/MCIdentity/professions/` directory, or for an
-  add-on that calls `MCIdentityPlugin#registerProfessions`.
+  add-on that calls `MCIdentityProvider#registerProfessions`.
 
 ## Prerequisites
 

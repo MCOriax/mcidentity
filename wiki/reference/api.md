@@ -16,7 +16,7 @@ layer in `bukkit`, all published to GitHub Packages.
 3. [Bukkit Integration](#3-bukkit-integration)
 4. [Keying your data — one player is one account](#4-keying-your-data--one-player-is-one-account)
 5. [Storage helpers](#5-storage-helpers)
-6. [Adding professions](#6-adding-professions)
+6. [Adding professions and effects](#6-adding-professions-and-effects)
 
 ---
 
@@ -61,15 +61,15 @@ repositories {
 MCIdentity is present on the server at runtime, so you compile against it but do
 **not** bundle/shade it — use the `compileOnly` configuration for all three
 artifacts. The published coordinates are group `io.github.mcoriax`, version
-`6.1.0`:
+`7.0.0`:
 
 ```groovy
 // build.gradle
 dependencies {
     // MCIdentity — provided by the server at runtime, so compileOnly only.
-    compileOnly 'io.github.mcoriax:mcidentity-api:6.1.0'      // interfaces & models
-    compileOnly 'io.github.mcoriax:mcidentity-common:6.1.0'   // MCIdentityProvider + data layer
-    compileOnly 'io.github.mcoriax:mcidentity-bukkit:6.1.0'   // Bukkit events & helpers
+    compileOnly 'io.github.mcoriax:mcidentity-api:7.0.0'      // interfaces & models
+    compileOnly 'io.github.mcoriax:mcidentity-common:7.0.0'   // MCIdentityProvider + data layer
+    compileOnly 'io.github.mcoriax:mcidentity-bukkit:7.0.0'   // Bukkit events & helpers
 
     // Your own server platform API (example)
     compileOnly 'org.spigotmc:spigot-api:1.20.1-R0.1-SNAPSHOT'
@@ -101,77 +101,65 @@ depend: [MCIdentity]        # use softdepend if MCIdentity is optional
 
 ## 2. API Usage
 
-All profession data flows through
-`io.github.mcoriax.mcidentity.common.MCIdentityProvider`, a singleton exposed as a public
-static field and initialized by MCIdentity when its database comes up. It implements
-`io.github.mcoriax.mcidentity.api.IdentityProvider`.
+`io.github.mcoriax.mcidentity.common.MCIdentityProvider` holds the whole API. Its Javadoc
+describes every function. MCIdentity registers it with Bukkit's services manager when it is
+ready, before plugins that `depend` on it enable:
 
 ```java
-import io.github.mcoriax.mcidentity.common.MCIdentityProvider;
-
-if (!MCIdentityProvider.hasDatabase()) {
-    // MCIdentity has no database configured yet — do not touch the API.
+MCIdentityProvider provider = getServer().getServicesManager().load(MCIdentityProvider.class);
+if (provider == null) {
+    // MCIdentity is missing, or its config.yml has "enable: false".
     return;
 }
-MCIdentityProvider provider = MCIdentityProvider.instance;
 ```
 
-> **Threading.** Every storage operation returns a `CompletableFuture<…>` and
-> completes on an asynchronous thread. Hop back to the server thread (Bukkit
-> scheduler, or the region or entity scheduler on Folia) before calling any
-> thread confined Bukkit API.
+> **Threading.** Every function may be called on any thread. A `CompletableFuture`
+> completes on a storage thread. Go back to the player's thread (the Bukkit scheduler, or
+> the entity scheduler on Folia) before you use the server API.
+
+> **Storage failures.** MCIdentity logs them. A read then answers as if there were no data,
+> and a write still completes.
 
 Everything is keyed by the **player's own UUID**. There are no identity UUIDs.
 
-### 2.1 Read the worn profession
+### 2.1 Read
 
 ```java
-// Synchronous RAM read for an online player; empty when no session is loaded.
+// From RAM; empty while the player is offline or loading.
 Optional<String> worn = provider.getActiveProfession(player.getUniqueId());
+Optional<ActiveProfessionSession> session = provider.getSession(player.getUniqueId());
 
-// Storage read, for an offline player too; empty means the base "player" profession.
+// From storage, for offline players too.
 provider.loadActiveProfession(playerUuid).thenAccept(code -> { /* ... */ });
-```
-
-`getActiveProfession` never touches the database, so it is safe on any thread and
-cheap enough for event handlers (for example a region whitelist that only lets
-miners in).
-
-### 2.2 Read progress and stats
-
-```java
-provider.getProgress(playerUuid, "miner").thenAccept(opt -> opt.ifPresent(progress -> {
-    int level = progress.getLevel();
-    int exp = progress.getExp();
-}));
-
-provider.getStats(playerUuid).thenAccept(opt -> opt.ifPresent(stats -> {
-    int points = stats.getStatPoints();
-    int strength = stats.getStrength();
-}));
-
+provider.getProgress(playerUuid, "miner").thenAccept(progress -> { /* level and EXP */ });
+provider.getStats(playerUuid).thenAccept(stats -> { /* stat points and nine stats */ });
 provider.getStat(playerUuid, "luck").thenAccept(luck -> { /* ... */ });
+
+// The professions of this server, from RAM.
+List<ProfessionDefinition> all = provider.getProfessions();
+ProfessionDefinition miner = provider.getProfession("miner");
 ```
 
-### 2.3 Change things
+### 2.2 Change
 
-| Method | Effect |
+| Function | What it does |
 |---|---|
-| `setActiveProfession(UUID, String)` | Stores the worn profession and refreshes the online session, loading that profession's progress (level 1 when never worn). Fires no event; `/identity wear` is the player facing path and fires `MCProfessionEquipEvent`. |
+| `setActiveProfession(UUID, String)` | Stores the worn profession and shows it to an online player. It checks no permission or cooldown and fires no event. |
 | `clearActiveProfession(UUID)` | Wears the base `player` profession. |
-| `updateProgress(UUID, String, ProfessionProgress)` | Stores one profession's level and EXP. |
-| `updateStats(UUID, PlayerStats)` | Stores the stat points and nine stats. |
-| `addStat(UUID, String, int)` | Adds to one stat; unknown stat keys are ignored. |
-| `logAction(UUID, String, ActionType)` | Appends an `EQUIP` or `UNEQUIP` audit row. |
-| `createProfession(String, String)` / `getProfessions()` | The profession registry. |
+| `awardExp(UUID, String)` | Awards what the worn profession gives for an action, also an action of your own. |
+| `awardExp(UUID, String, String)` | The same for an action on a target, such as `zombie`. |
+| `awardExp(UUID, int)` | Adds EXP to the worn profession. |
+| `updateProgress(UUID, String, ProfessionProgress)` | Overwrites one profession's level and EXP. |
+| `updateStats(UUID, PlayerStats)` | Overwrites the stat points and nine stats. |
+| `addStat(UUID, String, int)` | Adds to one stat. An unknown stat changes nothing. |
+| `updateHealth`, `updateEnergy`, `updateFood` `(UUID, double)` | Set a live value of an online player. |
+| `logAction(UUID, String, ActionType)` | Writes an `EQUIP` or `UNEQUIP` log entry. |
 
-Writes refresh the RAM session of an online player once storage confirms them.
-
-### 2.4 Swap cooldown
+### 2.3 Swap cooldown
 
 `isOnSwapCooldown`, `setSwapCooldown`, `clearSwapCooldown` and
-`getRemainingSwapCooldownMillis` expose the cooldown between profession changes,
-configured with `profession_swap_cooldown`.
+`getRemainingSwapCooldownMillis` work on the wait between profession changes, which
+`profession_swap_cooldown` sets.
 
 ---
 
@@ -247,21 +235,59 @@ start.start(); // call start.stop() in onDisable
 
 ---
 
-## 6. Adding professions
+## 6. Adding professions and effects
 
-An add-on can bring its own professions. Put one YAML file per profession in a folder of
-your plugin, in the format of [Custom Profession EXP Gain](../guides/custom-exp.md), and
-hand the folder to MCIdentity from your `onEnable`:
+Do this in your `onEnable`. MCIdentity stores all registered professions on the first tick,
+when every plugin is enabled. Your plugin must list MCIdentity under `depend` or
+`softdepend`.
+
+From files, in the format of [Custom Profession EXP Gain](../guides/custom-exp.md):
 
 ```java
-getPlugin(MCIdentityPlugin.class).registerProfessions(new File(getDataFolder(), "professions"));
+provider.registerProfessions(new File(getDataFolder(), "professions"));
 ```
 
-- Your plugin must list MCIdentity 6.1.0 or newer under `depend`.
-- Call it in `onEnable`. MCIdentity stores all registered professions on the first tick,
-  when every plugin is enabled.
-- A profession that already exists is kept and yours is skipped with a log line. The files
-  in MCIdentity's own `professions/` folder are read first, so a server owner can replace
-  any profession.
-- Check `isEnabled()` on MCIdentity first: it disables itself when its `config.yml` has
-  `enable: false`.
+In code, with the same content:
+
+```java
+provider.registerProfession(ProfessionDefinition.builder("angler")
+    .displayName("Angler")
+    .levels(50, 2000)
+    .expAction("fish_caught", Map.of("cod", "10", "salmon", "15~20"))
+    .expAction("myplugin_quest", "250")
+    .effect("myplugin_water_breathing")
+    .build());
+```
+
+A profession that already exists is kept and yours is skipped. The files in MCIdentity's
+own `professions/` folder are read first, so a server owner can replace any profession.
+
+An action key can be your own. Call `provider.awardExp(playerUuid, "myplugin_quest")` when
+it happens.
+
+An effect runs while a player wears a profession that names it, in code or under `effects`
+in a file:
+
+```java
+provider.registerEffect(new ProfessionEffect() {
+    @Override
+    public String id() {
+        return "myplugin_water_breathing";
+    }
+
+    @Override
+    public void onWear(UUID playerUuid, int level) {
+        Bukkit.getPlayer(playerUuid).addPotionEffect(
+            new PotionEffect(PotionEffectType.WATER_BREATHING, PotionEffect.INFINITE_DURATION, 0));
+    }
+
+    @Override
+    public void onRemove(UUID playerUuid) {
+        Bukkit.getPlayer(playerUuid).removePotionEffect(PotionEffectType.WATER_BREATHING);
+    }
+});
+```
+
+`onWear` runs on join, when the profession is put on and after a respawn. `onRemove` runs on
+quit, when it is taken off, before the restart after a respawn, and when the server stops.
+`onLevelChange` runs once per level. All of them run on the player's own thread.

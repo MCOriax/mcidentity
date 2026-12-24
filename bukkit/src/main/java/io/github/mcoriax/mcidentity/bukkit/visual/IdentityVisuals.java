@@ -3,8 +3,9 @@ package io.github.mcoriax.mcidentity.bukkit.visual;
 import io.github.mcengine.mclibs.bukkit.scheduler.PlatformScheduler;
 import io.github.mcengine.mclibs.bukkit.scheduler.PlatformTask;
 import io.github.mcoriax.mcidentity.api.model.ActiveProfessionSession;
+import io.github.mcoriax.mcidentity.api.model.ProfessionDefinition;
 import io.github.mcoriax.mcidentity.bukkit.listeners.utils.BuildProfessionNameTag;
-import io.github.mcoriax.mcidentity.common.MCIdentityManager;
+import io.github.mcoriax.mcidentity.common.MCIdentityProvider;
 import net.md_5.bungee.api.ChatMessageType;
 import net.md_5.bungee.api.chat.TextComponent;
 import org.bukkit.Bukkit;
@@ -28,6 +29,7 @@ public final class IdentityVisuals {
      */
     private static final String PERCENT_FORMAT = "%.0f%%";
 
+    private final MCIdentityProvider provider;
     private final PlatformScheduler scheduler;
 
     /**
@@ -39,9 +41,11 @@ public final class IdentityVisuals {
 
     /**
      * Creates the service, without starting it.
+     * @param provider The provider.
      * @param scheduler The plugin's scheduler.
      */
-    public IdentityVisuals(PlatformScheduler scheduler) {
+    public IdentityVisuals(MCIdentityProvider provider, PlatformScheduler scheduler) {
+        this.provider = provider;
         this.scheduler = scheduler;
     }
 
@@ -74,7 +78,7 @@ public final class IdentityVisuals {
      * @param player The player.
      */
     public void update(Player player) {
-        MCIdentityManager.getSession(player.getUniqueId()).ifPresent(session -> update(player, session));
+        provider.getSession(player.getUniqueId()).ifPresent(session -> update(player, session));
     }
 
     /**
@@ -91,10 +95,11 @@ public final class IdentityVisuals {
         double foodPercent = percent(session.currentFood(), session.stats().getFood());
 
         String professionCode = session.professionCode();
-        String professionName = MCIdentityManager.getProfessionDisplayName(professionCode);
+        ProfessionDefinition profession = provider.getProfession(professionCode);
+        String professionName = profession.displayName();
 
         int currentLevel = session.progress().getLevel();
-        int maxLevel = MCIdentityManager.getProfessionLevelConfig(professionCode).maxLevel();
+        int maxLevel = profession.maxLevel();
         String levelDisplayString = (currentLevel >= maxLevel) ? "MAX" : String.valueOf(currentLevel);
 
         String healthDisplay = String.format(PERCENT_FORMAT, hpPercent);
@@ -115,7 +120,7 @@ public final class IdentityVisuals {
         // 2. Name Tag & Tab List
         // Built from the shared tag helper so the periodic refresh here and the
         // instant refresh on wear/unwear always agree on the string.
-        String nameTag = BuildProfessionNameTag.execute(player, professionCode);
+        String nameTag = BuildProfessionNameTag.execute(provider, player, professionCode);
 
         // 3. Scale Health Bar and Hunger Bar
         // Must run on main thread
@@ -149,7 +154,7 @@ public final class IdentityVisuals {
             player.setPlayerListName(nameTag);
         }
 
-        ActiveProfessionSession live = MCIdentityManager.getSession(player.getUniqueId()).orElse(null);
+        ActiveProfessionSession live = provider.getSession(player.getUniqueId()).orElse(null);
         if (live == null) {
             return;
         }
@@ -188,7 +193,7 @@ public final class IdentityVisuals {
 
         if (currentHealth < maxHealth) {
             double newHealth = clamp(currentHealth + maxHealth * 0.01, 0.0, maxHealth);
-            MCIdentityManager.updateHealth(player.getUniqueId(), newHealth);
+            provider.updateHealth(player.getUniqueId(), newHealth);
         }
         lastRegenTime.put(player.getUniqueId(), currentTime);
     }

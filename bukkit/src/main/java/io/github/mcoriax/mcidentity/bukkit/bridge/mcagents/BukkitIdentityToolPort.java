@@ -2,8 +2,9 @@ package io.github.mcoriax.mcidentity.bukkit.bridge.mcagents;
 
 import io.github.mcoriax.mcidentity.api.model.ActiveProfessionSession;
 import io.github.mcoriax.mcidentity.api.model.PlayerStats;
+import io.github.mcoriax.mcidentity.api.model.ProfessionDefinition;
 import io.github.mcoriax.mcidentity.common.BaseProfession;
-import io.github.mcoriax.mcidentity.common.MCIdentityManager;
+import io.github.mcoriax.mcidentity.common.MCIdentityProvider;
 import io.github.mcoriax.mcidentity.tools.IdentitySnapshot;
 import io.github.mcoriax.mcidentity.tools.IdentityToolPort;
 import org.bukkit.Bukkit;
@@ -18,7 +19,7 @@ import java.util.concurrent.CompletableFuture;
 /**
  * Serves the profession tools from the RAM session cache.
  *
- * <p>Every read goes through {@link MCIdentityManager}, whose state holders are
+ * <p>Every read goes through {@link MCIdentityProvider}, whose RAM sessions are
  * concurrent and safe to read from any thread, so a tool call never reaches the
  * database and never blocks. The only server call is the online lookup, which
  * resolves the player by UUID and reads nothing from the entity, so it is safe
@@ -32,11 +33,18 @@ public final class BukkitIdentityToolPort implements IdentityToolPort {
     private final Plugin plugin;
 
     /**
+     * The provider the sessions are read from.
+     */
+    private final MCIdentityProvider provider;
+
+    /**
      * Creates the port.
      * @param plugin The owning plugin.
+     * @param provider The provider.
      */
-    public BukkitIdentityToolPort(Plugin plugin) {
+    public BukkitIdentityToolPort(Plugin plugin, MCIdentityProvider provider) {
         this.plugin = plugin;
+        this.provider = provider;
     }
 
     @Override
@@ -52,7 +60,7 @@ public final class BukkitIdentityToolPort implements IdentityToolPort {
         if (playerUuid == null || !plugin.isEnabled()) {
             return CompletableFuture.completedFuture(Optional.empty());
         }
-        return CompletableFuture.completedFuture(MCIdentityManager.getSession(playerUuid).map(this::snapshot));
+        return CompletableFuture.completedFuture(provider.getSession(playerUuid).map(this::snapshot));
     }
 
     /**
@@ -62,16 +70,16 @@ public final class BukkitIdentityToolPort implements IdentityToolPort {
      */
     private IdentitySnapshot snapshot(ActiveProfessionSession session) {
         String code = session.professionCode();
-        MCIdentityManager.ProfessionLevelConfig levels = MCIdentityManager.getProfessionLevelConfig(code);
+        ProfessionDefinition profession = provider.getProfession(code);
         PlayerStats stats = session.stats();
         return new IdentitySnapshot(
             code,
-            MCIdentityManager.getProfessionDisplayName(code),
+            profession.displayName(),
             BaseProfession.isBaseProfession(code),
             session.progress().getLevel(),
-            levels.maxLevel(),
+            profession.maxLevel(),
             session.progress().getExp(),
-            levels.expUp(),
+            profession.expPerLevel(),
             stats.getStatPoints(),
             stats(stats),
             session.currentHealth(),

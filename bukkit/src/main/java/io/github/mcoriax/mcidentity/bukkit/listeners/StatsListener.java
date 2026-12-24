@@ -3,7 +3,7 @@ package io.github.mcoriax.mcidentity.bukkit.listeners;
 import io.github.mcoriax.mcidentity.api.model.ActiveProfessionSession;
 import io.github.mcoriax.mcidentity.bukkit.util.ExpAction;
 import io.github.mcoriax.mcidentity.bukkit.util.ExperienceManager;
-import io.github.mcoriax.mcidentity.common.MCIdentityManager;
+import io.github.mcoriax.mcidentity.common.MCIdentityProvider;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -20,13 +20,16 @@ import java.util.Optional;
  */
 public class StatsListener implements Listener {
 
+    private final MCIdentityProvider provider;
     private final ExperienceManager exp;
 
     /**
      * Creates the listener.
+     * @param provider The provider.
      * @param exp Awards the EXP for damage taken.
      */
-    public StatsListener(ExperienceManager exp) {
+    public StatsListener(MCIdentityProvider provider, ExperienceManager exp) {
+        this.provider = provider;
         this.exp = exp;
     }
 
@@ -41,7 +44,7 @@ public class StatsListener implements Listener {
             return;
         }
 
-        Optional<ActiveProfessionSession> optSession = MCIdentityManager.getSession(player.getUniqueId());
+        Optional<ActiveProfessionSession> optSession = provider.getSession(player.getUniqueId());
         if (optSession.isEmpty()) {
             return;
         }
@@ -52,11 +55,11 @@ public class StatsListener implements Listener {
 
         // 1. Absorption (Must execute FIRST logic-wise)
         if (currentHealth >= damage) {
-            MCIdentityManager.updateHealth(player.getUniqueId(), currentHealth - damage);
+            provider.updateHealth(player.getUniqueId(), currentHealth - damage);
             event.setDamage(0);
         } else {
             double remainder = damage - currentHealth;
-            MCIdentityManager.updateHealth(player.getUniqueId(), 0);
+            provider.updateHealth(player.getUniqueId(), 0);
             event.setDamage(remainder);
         }
 
@@ -75,7 +78,7 @@ public class StatsListener implements Listener {
         }
 
         // Cancel vanilla regeneration if player has an active profession
-        if (MCIdentityManager.getSession(player.getUniqueId()).isPresent()) {
+        if (provider.getSession(player.getUniqueId()).isPresent()) {
             EntityRegainHealthEvent.RegainReason reason = event.getRegainReason();
             if (reason == EntityRegainHealthEvent.RegainReason.SATIATED || 
                 reason == EntityRegainHealthEvent.RegainReason.REGEN) {
@@ -94,7 +97,7 @@ public class StatsListener implements Listener {
             return;
         }
 
-        MCIdentityManager.getSession(player.getUniqueId()).ifPresent(session -> {
+        provider.getSession(player.getUniqueId()).ifPresent(session -> {
             int oldLevel = player.getFoodLevel();
             int newLevel = event.getFoodLevel();
             int delta = newLevel - oldLevel;
@@ -103,7 +106,7 @@ public class StatsListener implements Listener {
             double currentFood = session.currentFood();
             double updatedFood = Math.max(0, Math.min(maxFood, currentFood + delta));
 
-            MCIdentityManager.updateFood(player.getUniqueId(), updatedFood);
+            provider.updateFood(player.getUniqueId(), updatedFood);
             event.setCancelled(true);
         });
     }

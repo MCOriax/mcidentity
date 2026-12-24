@@ -1,11 +1,18 @@
 package io.github.mcoriax.mcidentity.common;
 
 import io.github.mcoriax.mcidentity.api.db.IMCIdentityDB;
+import io.github.mcoriax.mcidentity.api.model.PlayerStats;
+import io.github.mcoriax.mcidentity.api.model.ProfessionProgress;
 import org.junit.jupiter.api.BeforeEach;
 
+import java.util.Optional;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
+import java.util.logging.Logger;
 
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 /**
  * Shared fixtures for {@link MCIdentityProvider} tests.
@@ -18,14 +25,24 @@ import static org.mockito.Mockito.mock;
 abstract class ProviderTestSupport {
 
     protected IMCIdentityDB mockDatabase;
+    protected final IdentityServer server = mock(IdentityServer.class);
     protected MCIdentityProvider provider;
     protected UUID playerId;
 
     @BeforeEach
     void setUpProvider() {
         mockDatabase = mock(IMCIdentityDB.class);
-        provider = new MCIdentityProvider(mockDatabase);
+        provider = new MCIdentityProvider(mockDatabase, server, Logger.getAnonymousLogger());
         playerId = UUID.randomUUID();
-        MCIdentityManager.clear();
+    }
+
+    /** Puts a player online the way a join does. */
+    protected void loadSession(String code, ProfessionProgress progress, PlayerStats stats) {
+        when(mockDatabase.getActiveProfession(playerId)).thenReturn(CompletableFuture.completedFuture(Optional.of(code)));
+        when(mockDatabase.getProgress(playerId, code)).thenReturn(CompletableFuture.completedFuture(Optional.of(progress)));
+        when(mockDatabase.getStats(playerId)).thenReturn(CompletableFuture.completedFuture(Optional.of(stats)));
+        when(mockDatabase.updateStats(any(), any())).thenReturn(CompletableFuture.completedFuture(null));
+        when(mockDatabase.updateProgress(any(), any(), any())).thenReturn(CompletableFuture.completedFuture(null));
+        provider.loadSession(playerId).join();
     }
 }

@@ -1,9 +1,8 @@
 package io.github.mcoriax.mcidentity.api.model;
 
-import java.util.Map;
-
 /**
- * Represents a Profession type.
+ * A profession as storage holds it: its code and name. {@link ProfessionDefinition}
+ * holds everything else, which lives in RAM only.
  */
 public interface Profession {
     /**
@@ -17,34 +16,4 @@ public interface Profession {
      * @return The display name.
      */
     String getDisplayName();
-
-    /**
-     * Gets the custom EXP gain configurations.
-     * @return A map of action key to EXP value/range string or nested condition maps.
-     */
-    Map<String, Object> getExpConfig();
-
-    /**
-     * Gets the base stats for this profession.
-     * @return A map of stat names to their base values.
-     */
-    Map<String, Integer> getBaseStats();
-
-    /**
-     * Gets the stats randomization configuration.
-     * @return The randomization config string (e.g., "100" or "100~120").
-     */
-    String getStatsRandom();
-
-    /**
-     * Gets the available skins for this profession.
-     * @return A map of skin ID to texture string.
-     */
-    Map<Integer, String> getSkins();
-
-    /**
-     * Sets the available skins for this profession.
-     * @param skins A map of skin ID to texture string.
-     */
-    void setSkins(Map<Integer, String> skins);
 }

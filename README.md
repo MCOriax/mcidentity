@@ -19,8 +19,8 @@ separate add-ons.
 - Professions are YAML files: write your own, or install
   [MCIdentityProfessionExamples](https://github.com/MCOriax/mcidentity-profession-examples)
   for 21 ready-made ones.
-- Custom `MCProfessionEquipEvent`, `MCProfessionUnequipEvent` and `MCIdentityStatAddEvent` types and a public `MCIdentityProvider` API for
-  third-party plugins.
+- Custom `MCProfessionEquipEvent`, `MCProfessionUnequipEvent` and `MCIdentityStatAddEvent` types and one API class,
+  `MCIdentityProvider`. Another plugin can bring professions, effects and EXP actions of its own.
 - Optional read-only AI tools for [MCAgents](wiki/reference/agent-tools.md),
   so players can ask about their worn profession and stats.
 

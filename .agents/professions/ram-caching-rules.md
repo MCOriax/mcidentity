@@ -9,9 +9,9 @@ related:
   - "[[async-first-policy]]"
 source-paths:
   - common/src/main/java/io/github/mcoriax/mcidentity/common/SessionCache.java
-  - common/src/main/java/io/github/mcoriax/mcidentity/common/MCIdentityProvider.java
+  - common/src/main/java/io/github/mcoriax/mcidentity/common/PlayerCharacters.java
   - bukkit/src/main/java/io/github/mcoriax/mcidentity/bukkit/util/PassiveExpService.java
-updated: 2026-12-22
+updated: 2026-12-24
 ---
 
 # RAM Caching Rules
@@ -20,8 +20,11 @@ In-memory session state is updated first and persisted asynchronously.
 
 ## Update Order
 
-1. **RAM first.** Update the online player's `ActiveProfessionSession` (held by
-   `SessionCache`) for instant player feedback.
+1. **RAM first.** `PlayerCharacters` updates the online player's `ActiveProfessionSession`
+   (held by `SessionCache`) before it writes progress or stats, for instant feedback. It does
+   not update again when the write ends, so a slow write never puts an older value back.
+   `setActiveProfession` and `addStat` update RAM after the write, because they need what
+   storage answers.
 2. **Async write.** Persist the change asynchronously; see [[async-first-policy]].
 3. **Reconcile on failure.** If the write fails, keep the last known-good RAM state;
    see [[safe-degradation]].

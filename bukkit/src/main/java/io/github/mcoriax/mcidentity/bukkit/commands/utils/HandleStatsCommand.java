@@ -2,7 +2,6 @@ package io.github.mcoriax.mcidentity.bukkit.commands.utils;
 
 import io.github.mcoriax.mcidentity.api.model.ActiveProfessionSession;
 import io.github.mcoriax.mcidentity.bukkit.MCIdentityPlugin;
-import io.github.mcoriax.mcidentity.common.MCIdentityManager;
 import org.bukkit.ChatColor;
 import org.bukkit.entity.Player;
 
@@ -16,7 +15,7 @@ public class HandleStatsCommand {
      * @param args The command arguments.
      */
     public static void execute(MCIdentityPlugin plugin, Player player, String[] args) {
-        Optional<ActiveProfessionSession> optSession = MCIdentityManager.getSession(player.getUniqueId());
+        Optional<ActiveProfessionSession> optSession = plugin.provider().getSession(player.getUniqueId());
         if (optSession.isEmpty()) {
             player.sendMessage(ChatColor.RED + "Your profession data is not loaded yet!");
             return;

@@ -1,9 +1,9 @@
 package io.github.mcoriax.mcidentity.bukkit.commands.utils;
 
+import io.github.mcoriax.mcidentity.api.model.ProfessionDefinition;
 import io.github.mcoriax.mcidentity.bukkit.MCIdentityPlugin;
 import io.github.mcoriax.mcidentity.bukkit.permission.Permissions;
 import io.github.mcoriax.mcidentity.common.BaseProfession;
-import io.github.mcoriax.mcidentity.common.MCIdentityManager;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.NamespacedKey;
@@ -15,7 +15,6 @@ import org.bukkit.persistence.PersistentDataType;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 
 /**
  * Opens the profession list, where a click wears the profession.
@@ -72,15 +71,15 @@ public final class OpenProfessionGui {
     public static void execute(MCIdentityPlugin plugin, Player player) {
         plugin.scheduler().runForEntity(player, () -> {
             Inventory gui = Bukkit.createInventory(player, SIZE, TITLE);
-            String worn = MCIdentityManager.getActiveProfession(player.getUniqueId()).orElse(BaseProfession.CODE);
+            String worn = plugin.provider().getActiveProfession(player.getUniqueId()).orElse(BaseProfession.CODE);
             NamespacedKey key = professionKey(plugin);
 
             int slot = 0;
-            for (String code : orderedCodes()) {
+            for (ProfessionDefinition profession : plugin.provider().getProfessions()) {
                 if (slot >= MAX_PROFESSIONS) {
                     break;
                 }
-                gui.setItem(slot++, professionItem(player, key, code, worn));
+                gui.setItem(slot++, professionItem(player, key, profession, worn));
             }
 
             gui.setItem(BACK_SLOT, CreateCustomHead.execute(backTexture(plugin), ChatColor.YELLOW + "Back"));
@@ -98,28 +97,15 @@ public final class OpenProfessionGui {
     }
 
     /**
-     * Lists the registered professions, the base profession first and the rest
-     * by code.
-     * @return The codes in display order.
-     */
-    private static List<String> orderedCodes() {
-        Map<String, String> registered = MCIdentityManager.getRegisteredProfessions();
-        List<String> codes = new ArrayList<>(registered.keySet());
-        codes.remove(BaseProfession.CODE);
-        codes.sort(String::compareTo);
-        codes.addFirst(BaseProfession.CODE);
-        return codes;
-    }
-
-    /**
      * Builds one profession entry.
      * @param player The viewing player.
      * @param key The key the code is stored under.
-     * @param code The profession's code.
+     * @param profession The profession.
      * @param worn The code of the profession the player wears.
      * @return The entry item.
      */
-    private static ItemStack professionItem(Player player, NamespacedKey key, String code, String worn) {
+    private static ItemStack professionItem(Player player, NamespacedKey key, ProfessionDefinition profession, String worn) {
+        String code = profession.code();
         List<String> lore = new ArrayList<>();
         ChatColor nameColor;
         if (code.equalsIgnoreCase(worn)) {
@@ -136,8 +122,7 @@ public final class OpenProfessionGui {
             lore.add(ChatColor.RED + "Locked");
         }
 
-        ItemStack item = ProfessionHeads.build(player, code,
-                nameColor + MCIdentityManager.getProfessionDisplayName(code), lore);
+        ItemStack item = ProfessionHeads.build(player, profession, nameColor + profession.displayName(), lore);
         ItemMeta meta = item.getItemMeta();
         if (meta != null) {
             meta.getPersistentDataContainer().set(key, PersistentDataType.STRING, code);

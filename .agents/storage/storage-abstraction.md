@@ -11,7 +11,7 @@ source-paths:
   - api/src/main/java/io/github/mcoriax/mcidentity/api/db/
   - common/src/main/java/io/github/mcoriax/mcidentity/common/DatabaseFactory.java
   - common/src/main/java/io/github/mcoriax/mcidentity/common/db/
-updated: 2026-12-22
+updated: 2026-12-24
 ---
 
 # Storage Abstraction
@@ -36,7 +36,8 @@ updated: 2026-12-22
   `mongodb`/`mongo`, `central`/`central_server`).
 - Share SQL logic through `AbstractSqlDB` and its helpers; keep dialect specifics inside
   the concrete backend.
-- `MCIdentityProvider` layers the RAM session cache on top of the facade. Callers use
+- `PlayerCharacters` layers the RAM session cache on top of the facade, behind
+  `MCIdentityProvider`. Callers use
   the provider, not a concrete backend.
 - New backends implement the full contract; follow [Create Database Backend](../skills/create-database-backend/SKILL.md). Do not
   add backend-specific methods to game-facing code.

@@ -2,7 +2,7 @@ package io.github.mcoriax.mcidentity.bukkit.listeners;
 
 import io.github.mcoriax.mcidentity.bukkit.util.ExpAction;
 import io.github.mcoriax.mcidentity.bukkit.util.ExperienceManager;
-import io.github.mcoriax.mcidentity.common.MCIdentityManager;
+import io.github.mcoriax.mcidentity.common.MCIdentityProvider;
 import org.bukkit.Location;
 import org.bukkit.block.Biome;
 import org.bukkit.entity.LivingEntity;
@@ -30,6 +30,7 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 public class InteractionExpListener implements Listener {
 
+    private final MCIdentityProvider provider;
     private final ExperienceManager exp;
 
     /**
@@ -39,9 +40,11 @@ public class InteractionExpListener implements Listener {
 
     /**
      * Creates the listener.
+     * @param provider The provider.
      * @param exp Awards the EXP.
      */
-    public InteractionExpListener(ExperienceManager exp) {
+    public InteractionExpListener(MCIdentityProvider provider, ExperienceManager exp) {
+        this.provider = provider;
         this.exp = exp;
     }
 
@@ -113,7 +116,7 @@ public class InteractionExpListener implements Listener {
         }
 
         Player player = event.getPlayer();
-        if (MCIdentityManager.getSession(player.getUniqueId()).isEmpty()) {
+        if (provider.getSession(player.getUniqueId()).isEmpty()) {
             return;
         }
 

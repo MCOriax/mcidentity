@@ -1,14 +1,11 @@
 package io.github.mcoriax.mcidentity.bukkit.listeners;
 
 import io.github.mcoriax.mcidentity.bukkit.MCIdentityPlugin;
-import io.github.mcoriax.mcidentity.common.MCIdentityManager;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerRespawnEvent;
-
-import java.util.UUID;
 
 /**
  * Restores the player's current health, food, and energy to their maximums when
@@ -42,18 +39,9 @@ public class PlayerRespawnListener implements Listener {
     @EventHandler(priority = EventPriority.MONITOR)
     public void onPlayerRespawn(PlayerRespawnEvent event) {
         Player player = event.getPlayer();
-        UUID playerUuid = player.getUniqueId();
 
-        MCIdentityManager.getSession(playerUuid).ifPresent(session -> {
-            MCIdentityManager.updateHealth(playerUuid, session.stats().getHealth());
-            MCIdentityManager.updateFood(playerUuid, session.stats().getFood());
-            MCIdentityManager.updateEnergy(playerUuid, session.stats().getEnergy());
-
-            // Refresh the visuals on the player's thread once they are alive
-            // again, so the vanilla health and food bars reflect the restored
-            // values immediately instead of waiting for the periodic visual
-            // task.
-            plugin.scheduler().runForEntity(player, () -> plugin.visuals().update(player));
-        });
+        plugin.provider().restoreCurrentValues(player.getUniqueId());
+        // Once the player is alive again, so the vanilla bars show the restored values at once.
+        plugin.scheduler().runForEntity(player, () -> plugin.visuals().update(player));
     }
 }

@@ -1,7 +1,6 @@
 package io.github.mcoriax.mcidentity.bukkit.listeners.utils;
 
 import io.github.mcoriax.mcidentity.bukkit.MCIdentityPlugin;
-import io.github.mcoriax.mcidentity.common.MCIdentityManager;
 import org.bukkit.event.player.PlayerQuitEvent;
 
 import java.util.UUID;
@@ -23,7 +22,8 @@ public final class OnPlayerQuit {
     public static void execute(MCIdentityPlugin plugin, PlayerQuitEvent event) {
         UUID playerUuid = event.getPlayer().getUniqueId();
         plugin.passiveExp().flush(playerUuid);
-        MCIdentityManager.removeSession(playerUuid);
+        plugin.provider().stopEffects(playerUuid);
+        plugin.provider().removeSession(playerUuid);
         plugin.visuals().forget(playerUuid);
     }
 }

@@ -4,8 +4,6 @@ import io.github.mcoriax.mcidentity.api.model.ActiveProfessionSession;
 import io.github.mcoriax.mcidentity.api.model.PlayerStats;
 import io.github.mcoriax.mcidentity.bukkit.MCIdentityPlugin;
 import io.github.mcoriax.mcidentity.bukkit.event.MCIdentityStatAddEvent;
-import io.github.mcoriax.mcidentity.common.MCIdentityManager;
-import io.github.mcoriax.mcidentity.common.MCIdentityProvider;
 import io.github.mcoriax.mcidentity.common.model.PlayerStatsRecord;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
@@ -42,10 +40,7 @@ public final class UpdateIdentityStats {
             return;
         }
 
-        // RAM first so the GUI and action bar move at once; the provider then
-        // writes storage and refreshes the cache again on completion.
-        MCIdentityManager.updateStats(player.getUniqueId(), newStats);
-        MCIdentityProvider.instance.updateStats(player.getUniqueId(), newStats).whenComplete((v, ex) -> {
+        plugin.provider().updateStats(player.getUniqueId(), newStats).whenComplete((v, ex) -> {
             if (ex != null) {
                 plugin.getLogger().log(Level.WARNING, "Failed to update stats for " + player.getName(), ex);
             }

@@ -10,7 +10,7 @@ To run the unit tests, use the following Gradle command:
 ./gradlew :common:test
 ```
 The tests cover:
-- Core Managers (`MCIdentityManager`, `MCIdentityProvider`)
+- The API (`MCIdentityProvider`): sessions, professions, effects and cooldowns
 - The central server client (`MCIdentityCentralServer`), exercised against a stub HTTP server
 - Data serialization and session management logic.
 

@@ -10,7 +10,7 @@ related:
 source-paths:
   - gradle.properties
   - platforms/
-updated: 2026-12-22
+updated: 2026-12-24
 ---
 
 # Repository Rules
@@ -25,7 +25,7 @@ file that owns its detail. Layout and commands are in [[repository-map]].
   GUI or command to this plugin.
 - **No runes or cosmetics here.** Runes live in the `mcidentity-rune` add-on, skins and
   auras in the `mcidentity-cosmetic` add-on. Each add-on reads the worn profession
-  through `MCIdentityManager.getActiveProfession(UUID)`. Never reintroduce a rune or
+  through `MCIdentityProvider#getActiveProfession(UUID)`. Never reintroduce a rune or
   cosmetic table, model, event, GUI or command here.
 - This repository owns professions, stats and session management only.
 
@@ -38,6 +38,8 @@ file that owns its detail. Layout and commands are in [[repository-map]].
   load-bearing. See [[gradle-multi-project-rules]].
 - **One universal jar.** Only `platforms:engine` produces a distributed plugin jar,
   with one `plugin.yml`.
+- **One API file.** `MCIdentityProvider` only delegates; its logic lives in the class behind
+  it, and nothing in `bukkit` bypasses it. See [[0007-one-api-file]].
 - **Storage facade.** All persistence goes through `IMCIdentityDB`. See
   [[storage-abstraction]].
 - **Shared code.** The scheduler, the AI contract, head textures, the central client and

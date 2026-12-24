@@ -25,7 +25,7 @@ MCIdentity is a Minecraft profession manager for SpigotMC, PaperMC and Folia, sh
 | Path | Purpose |
 |------|---------|
 | `api/` | Pure Java contracts and models. Published. |
-| `common/` | Storage backends, central server client, `SessionCache`, `MCIdentityManager`, `MCIdentityProvider`. Published. |
+| `common/` | `MCIdentityProvider`, the one API file, the classes behind it, storage backends, central server client. Published. |
 | `bukkit/` | The plugin on every server: plugin class, commands, listeners, events. Published. |
 | `tools/` | AI tools on the MCLibs agent contract. Bundled, not published. |
 | `platforms/engine/` | All plugin resources and the only distributed jar. No Java. |
@@ -34,6 +34,7 @@ MCIdentity is a Minecraft profession manager for SpigotMC, PaperMC and Folia, sh
 
 ## Key Boundaries
 
+- `MCIdentityProvider` holds the whole API and only delegates; everything else calls it. See [Decision 0007](.agents/decisions/0007-one-api-file.md).
 - `api` and `common` never import a platform type. See [Module Isolation](.agents/architecture/module-isolation.md).
 - All persistence goes through `IMCIdentityDB`. See [Storage Abstraction](.agents/storage/storage-abstraction.md).
 - Nothing blocks the game thread; world and player work runs through `PlatformScheduler`. See [Async First Policy](.agents/threading/async-first-policy.md) and [Folia Threading Model](.agents/threading/folia-threading-model.md).
@@ -44,7 +45,7 @@ MCIdentity is a Minecraft profession manager for SpigotMC, PaperMC and Folia, sh
 - MCIdentity central server: REST contract in [Central Server REST Specs](.agents/central/central-server-rest-specs.md).
 - MCLibs (`MCEngine/plugin-libs`), hard dependency: the scheduler, the AI contract, head textures and the HTTP client. Never copied or shaded; see [Repository Rules](.agents/architecture/repository-rules.md).
 - MCAgents, optional: runs the `tools/` through the MCLibs contract; see [Repository Map](.agents/architecture/repository-map.md).
-- Add-on plugins (skills, runes, cosmetics) read `IdentityProvider#getActiveProfession(UUID)` from the published modules; see [Identity Data Model](.agents/professions/identity-data-model.md).
+- Add-on plugins (skills, runes, cosmetics) take `MCIdentityProvider` from the services manager and read `getActiveProfession(UUID)`; see [Identity Data Model](.agents/professions/identity-data-model.md).
 
 ## Documentation
 

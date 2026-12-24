@@ -20,6 +20,14 @@ public record PlayerStatsRecord(int statPoints, int energy, int health, int food
                                 int wisdom, int luck, int agility, int resilience) implements PlayerStats {
 
     /**
+     * The stats of a player who joins for the first time.
+     * @return 100 energy, 20 health, 20 food and nothing else.
+     */
+    public static PlayerStatsRecord starting() {
+        return new PlayerStatsRecord(0, 100, 20, 20, 0, 0, 0, 0, 0, 0);
+    }
+
+    /**
      * Copies any {@link PlayerStats} into a record.
      * @param source The stats to copy.
      * @return The record.

@@ -2,11 +2,11 @@ package io.github.mcoriax.mcidentity.bukkit.util;
 
 import io.github.mcoriax.mcidentity.api.model.ActiveProfessionSession;
 import io.github.mcoriax.mcidentity.api.model.PlayerStats;
+import io.github.mcoriax.mcidentity.api.model.ProfessionDefinition;
 import io.github.mcoriax.mcidentity.api.model.ProfessionProgress;
 import io.github.mcoriax.mcidentity.bukkit.MCIdentityPlugin;
 import io.github.mcoriax.mcidentity.bukkit.commands.utils.OpenIdentityGui;
 import io.github.mcoriax.mcidentity.common.BaseProfession;
-import io.github.mcoriax.mcidentity.common.MCIdentityManager;
 import io.github.mcoriax.mcidentity.common.MCIdentityProvider;
 import io.github.mcoriax.mcidentity.common.model.PlayerStatsRecord;
 import io.github.mcoriax.mcidentity.common.model.ProfessionProgressRecord;
@@ -71,19 +71,31 @@ public class ExperienceManager {
     }
 
     /**
+     * Adds EXP to the worn profession, whatever its actions.
+     * @param player The player.
+     * @param exp The EXP; nothing happens for 0 or less.
+     */
+    public void awardExp(Player player, int exp) {
+        if (exp > 0) {
+            plugin.provider().getSession(player.getUniqueId())
+                .ifPresent(session -> calculateExpAndLevel(player, session, exp));
+        }
+    }
+
+    /**
      * Looks the reward of an action up in the worn profession and awards it.
      * @param player The player.
      * @param action The action key.
      * @param choice Picks the reward of an action that is configured per target or range; null for none.
      */
     private void award(Player player, String action, Function<Map<String, Object>, Object> choice) {
-        ActiveProfessionSession session = MCIdentityManager.getSession(player.getUniqueId()).orElse(null);
+        ActiveProfessionSession session = plugin.provider().getSession(player.getUniqueId()).orElse(null);
         if (session == null) {
             return;
         }
-        Object reward = MCIdentityManager.getProfessionExpConfig(session.professionCode()).get(action);
+        Object reward = plugin.provider().getProfession(session.professionCode()).expActions().get(action);
         if (reward instanceof Map) {
-            @SuppressWarnings("unchecked") // ProfessionConfigLoader keys every section by string.
+            @SuppressWarnings("unchecked") // ProfessionDefinition keys every reward by string.
             Map<String, Object> rewards = (Map<String, Object>) reward;
             reward = choice.apply(rewards);
         }
@@ -151,25 +163,22 @@ public class ExperienceManager {
      * @param expGained The EXP to add.
      */
     public void calculateExpAndLevel(Player player, ActiveProfessionSession session, int expGained) {
+        MCIdentityProvider provider = plugin.provider();
         UUID playerUuid = player.getUniqueId();
         String professionCode = session.professionCode();
         ProfessionProgress before = session.progress();
-        ProfessionProgressRecord after = advance(before, expGained, MCIdentityManager.getProfessionLevelConfig(professionCode));
+        ProfessionProgressRecord after = advance(before, expGained, provider.getProfession(professionCode));
 
-        // RAM first, so the action bar moves at once; the provider writes storage
-        // and refreshes the cache again on completion.
-        MCIdentityManager.updateProgress(playerUuid, professionCode, after);
-        MCIdentityProvider.instance.updateProgress(playerUuid, professionCode, after);
+        provider.updateProgress(playerUuid, professionCode, after);
 
         int levelsGained = after.level() - before.getLevel();
         if (levelsGained > 0) {
             PlayerStats stats = session.stats();
             PlayerStatsRecord newStats = PlayerStatsRecord.copyOf(stats)
                 .withStatPoints(stats.getStatPoints() + levelsGained * BaseProfession.STAT_POINTS_PER_LEVEL);
-            MCIdentityManager.updateStats(playerUuid, newStats);
-            MCIdentityProvider.instance.updateStats(playerUuid, newStats);
+            provider.updateStats(playerUuid, newStats);
             for (int level = before.getLevel() + 1; level <= after.level(); level++) {
-                announceLevelUp(player, level);
+                announceLevelUp(player, professionCode, level);
             }
         }
     }
@@ -178,24 +187,25 @@ public class ExperienceManager {
      * Adds EXP to a profession's progress. The EXP left at the level cap is dropped.
      * @param progress The current progress.
      * @param expGained The EXP to add.
-     * @param config The profession's level cap and the EXP one level costs.
+     * @param profession The profession, for its level cap and the EXP one level costs.
      * @return The new progress.
      */
     private static ProfessionProgressRecord advance(ProfessionProgress progress, int expGained,
-                                                    MCIdentityManager.ProfessionLevelConfig config) {
+                                                    ProfessionDefinition profession) {
         int level = progress.getLevel();
-        int exp = progress.getExp() + expGained;
-        while (config.expUp() > 0 && exp >= config.expUp() && level < config.maxLevel()) {
-            exp -= config.expUp();
+        long exp = (long) progress.getExp() + expGained;
+        while (profession.expPerLevel() > 0 && exp >= profession.expPerLevel() && level < profession.maxLevel()) {
+            exp -= profession.expPerLevel();
             level++;
         }
-        return new ProfessionProgressRecord(level, level >= config.maxLevel() ? 0 : exp);
+        return new ProfessionProgressRecord(level, level >= profession.maxLevel() ? 0 : (int) Math.min(exp, Integer.MAX_VALUE));
     }
 
-    private void announceLevelUp(Player player, int level) {
+    private void announceLevelUp(Player player, String professionCode, int level) {
         plugin.scheduler().runForEntity(player, () -> {
             player.sendMessage(ChatColor.GREEN + "Level Up! You are now level " + level + "!");
             OpenIdentityGui.refresh(plugin, player);
+            plugin.provider().changeEffectLevel(player.getUniqueId(), professionCode, level);
         });
     }
 }
