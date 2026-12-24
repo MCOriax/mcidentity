@@ -3,13 +3,13 @@ name: publish-release
 description: Publish the api, common and bukkit jars to GitHub Packages and create the tag and the GitHub release by merging a release/{version} pull request. Use when an approved version is ready to ship.
 metadata:
   tags: agents/skill area/release
-  related: "ci-pipeline secret-management engine-jar-export 0001-publish-and-tag-from-release-branch"
+  related: "ci-pipeline secret-management server-jar-export 0001-publish-and-tag-from-release-branch"
   updated: "2026-12-24"
 ---
 
 # Publish a Release
 
-Outcome: `api`, `common` and `bukkit` in the GitHub Maven registry, the tag `v{version}`, and a GitHub release with the engine jar.
+Outcome: `api`, `common` and `bukkit` in the GitHub Maven registry, the tag `v{version}`, and a GitHub release with the server jar.
 
 ## When to Use
 
@@ -28,7 +28,7 @@ Outcome: `api`, `common` and `bukkit` in the GitHub Maven registry, the tag `v{v
 4. Set the version in `skills/*/SKILL.md` and `skills/profession-configure/effects.md` (the `compileOnly` lines) when the public API changed.
 5. Open the pull request from `release/{version}` into `master`. The owner decides about the merge.
 6. The merge starts `.github/workflows/publish.yml`. It compares the version in the branch name with `project-version`, stops when the tag `v{version}` exists, and otherwise builds, publishes the three jars and creates the tag. No other merge or push publishes anything.
-7. `.github/workflows/release.yml` then builds the engine jar from the tag and creates the GitHub release.
+7. `.github/workflows/release.yml` then builds the server jar from the tag and creates the GitHub release.
 
 ## Verification
 

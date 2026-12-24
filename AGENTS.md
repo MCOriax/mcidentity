@@ -16,7 +16,7 @@ MCIdentity is a Minecraft profession manager for SpigotMC, PaperMC and Folia, sh
 ## Tech Stack
 
 - Java 25 toolchain, Gradle 9.9.4 with the committed wrapper (`gradle/wrapper/gradle-wrapper.properties`, `settings.gradle`)
-- Shared build logic from the `io.github.mcengine.build-logic` plugin (`build.gradle`); Shadow builds the engine jar
+- Shared build logic from the `io.github.mcengine.build-logic` plugin (`build.gradle`); Shadow builds the server jar
 - Storage: SQLite (default), MySQL, PostgreSQL, MongoDB and a central REST server
 - Version 7.2.0 in `project-version` of `gradle.properties`, group `io.github.mcoriax`
 
@@ -26,9 +26,8 @@ MCIdentity is a Minecraft profession manager for SpigotMC, PaperMC and Folia, sh
 |------|---------|
 | `api/` | Pure Java contracts and models. Published. |
 | `common/` | `MCIdentityProvider`, the one API file, the classes behind it, storage backends, central server client. Published. |
-| `bukkit/` | The plugin on every server: plugin class, commands, listeners, events. Published. |
+| `bukkit/` | The plugin on every server: plugin class, commands, listeners, events. Published. Holds `plugin.yml`, `config.yml` and `textures.yml`, and builds the server jar. |
 | `tools/` | AI tools on the MCLibs agent contract. Bundled, not published. |
-| `platforms/engine/` | All plugin resources and the only distributed jar. No Java. |
 | `.github/workflows/` | `publish.yml` and `release.yml`. |
 | `skills/` | Skills for server owners and developers of other plugins, published on the website. Public contract only. |
 | `wiki/` | Human documentation. |
@@ -62,7 +61,7 @@ MCIdentity is a Minecraft profession manager for SpigotMC, PaperMC and Folia, sh
 
 - [Gradle Multi-Project Rules](.agents/build/gradle-multi-project-rules.md): convention plugin, module scoping, test inputs
 - [Java 25 Toolchain](.agents/build/java-25-toolchain.md): toolchain provisioning and language level
-- [Engine Jar Export](.agents/build/engine-jar-export.md): building and copying the universal jar
+- [Server Jar Export](.agents/build/server-jar-export.md): building and copying the universal jar
 - [CI Pipeline](.agents/ci/ci-pipeline.md): the Publish and Release workflows
 
 ### Data, Threading, Security

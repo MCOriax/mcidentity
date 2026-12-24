@@ -10,8 +10,8 @@ related:
   - "[[secret-management]]"
 source-paths:
   - common/src/main/java/io/github/mcoriax/mcidentity/common/central/
-  - platforms/engine/src/main/resources/config.yml
-updated: 2026-12-22
+  - bukkit/src/main/resources/config.yml
+updated: 2026-12-24
 ---
 
 # Central Server REST Specs

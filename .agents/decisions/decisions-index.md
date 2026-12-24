@@ -15,3 +15,4 @@ updated: 2026-12-24
 - 0005 accepted: [[0005-shared-code-from-mclibs|Shared Code from MCLibs]]
 - 0006 accepted: [[0006-professions-come-from-add-ons|Professions Come From Add-ons]]
 - 0007 accepted: [[0007-one-api-file|One API File]]
+- 0008 accepted: [[0008-server-jar-in-bukkit|Server Jar in bukkit]]

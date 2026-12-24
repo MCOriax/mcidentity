@@ -41,7 +41,7 @@ class PermissionsTest {
      */
     private static ConfigurationSection declaredPermissions()
             throws IOException, InvalidConfigurationException {
-        Path file = Path.of("..", "platforms", "engine", "src", "main", "resources", "plugin.yml");
+        Path file = Path.of("src", "main", "resources", "plugin.yml");
         YamlConfiguration yaml = new YamlConfiguration();
         // Node names contain dots, so the path separator must be something else.
         yaml.options().pathSeparator('/');

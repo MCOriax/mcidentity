@@ -34,9 +34,8 @@ api        pure Java contracts (interfaces + models, no implementation)
   ▲
 common     cross platform data layer (storage backends, managers)
   ▲
-bukkit     shared Bukkit platform core (lifecycle, commands, listeners, events)
-  ▲
-platforms  the engine: resources and the universal jar
+bukkit     the plugin (lifecycle, commands, listeners, events), its resources
+           and the universal jar
 ```
 
 Higher modules depend on lower ones, never the reverse. The pure Java modules
@@ -91,12 +90,8 @@ through `IdentityToolPort`, which `bukkit/bridge/mcagents` implements. See
 ### `bukkit` — [`bukkit/`](../../bukkit/)
 
 The plugin itself, on every server (see
-[Bukkit platform layer](#5-bukkit-platform-layer)).
-
-### `platforms` — [`platforms/`](../../platforms/)
-
-The `platforms:engine` module: the resources and the single universal jar (see
-[Platform module](#6-platform-module)).
+[Bukkit platform layer](#5-bukkit-platform-layer)), with its resources and the single
+universal jar (see [The universal jar](#6-the-universal-jar)).
 
 ---
 
@@ -111,7 +106,7 @@ The `platforms:engine` module: the resources and the single universal jar (see
 - Every storage backend implements the same `IMCIdentityDB` contract from `api`,
   so gameplay code never knows which storage is active.
 - The `api`, `common`, and `bukkit` modules are published to GitHub Packages for
-  third party consumers; the engine jar is distributed as the plugin.
+  third party consumers; the server jar is distributed as the plugin.
 
 ### One API file
 
@@ -175,10 +170,10 @@ The `bukkit` module holds everything that touches the server API:
 
 ---
 
-## 6. Platform module
+## 6. The universal jar
 
-[`platforms/engine/`](../../platforms/engine/) holds `plugin.yml`, `config.yml`,
-and `textures.yml`, and builds the jar. It has no code: at
+[`bukkit/src/main/resources/`](../../bukkit/src/main/resources/) holds `plugin.yml`,
+`config.yml`, and `textures.yml`, and `bukkit` builds the jar. At
 start-up the plugin asks MCLibs for the scheduler of the server it runs on, so the same
 code runs unchanged on SpigotMC, PaperMC and Folia.
 

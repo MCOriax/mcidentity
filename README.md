@@ -10,7 +10,7 @@ separate add-ons.
 
 ## Key features
 
-- Multi-platform: SpigotMC, PaperMC, and Folia from a single shaded engine jar.
+- Multi-platform: SpigotMC, PaperMC, and Folia from a single shaded server jar.
 - One character per player, keyed by the player UUID; wear a profession with
   `/identity wear` or the profession GUI, gated by per profession permissions.
 - Selectable storage: SQLite (default), MySQL, PostgreSQL, MongoDB, or the
@@ -28,7 +28,7 @@ separate add-ons.
 
 ```bash
 ./gradlew build                            # compile every module and run tests
-./gradlew :platforms:engine:shadowJar      # build the universal shaded jar
+./gradlew :bukkit:shadowJar      # build the universal shaded jar
 ```
 
 Drop the resulting jar and the [MCLibs](https://github.com/MCEngine/plugin-libs) jar into

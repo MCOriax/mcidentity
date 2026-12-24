@@ -27,7 +27,7 @@ Keep `AGENTS.md` and `.agents/**` accurate whenever the repository changes.
 |------|---------|
 | `AGENTS.md` | Entry file: summary and index only. |
 | `.agents/architecture/` | Repository map, rules, module isolation, safe degradation. |
-| `.agents/build/` | Gradle wiring, Java toolchain, engine jar export. |
+| `.agents/build/` | Gradle wiring, Java toolchain, server jar export. |
 | `.agents/ci/` | GitHub Actions workflows. |
 | `.agents/storage/` | Storage facade, schema, SQL safety. |
 | `.agents/central/` | Central server REST contract. |

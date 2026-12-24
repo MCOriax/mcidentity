@@ -19,9 +19,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  *
  * <p>{@link MCIdentityProvider} is the only entry point the platform modules may use. Java
  * cannot express "public within this Gradle project", so the boundary is
- * enforced here instead: this test reads the {@code bukkit} and
- * {@code platforms:engine} sources and fails the build when one of them names a
- * storage internal.</p>
+ * enforced here instead: this test reads the {@code bukkit} sources and fails the
+ * build when one of them names a storage internal.</p>
  *
  * <p>When this test fails, the fix is to add what the caller needs to
  * {@link MCIdentityProvider} rather than to relax the rule.</p>
@@ -32,8 +31,7 @@ class ArchitectureBoundaryTest {
      * Source roots that must go through the facades, relative to this module.
      */
     private static final String[] PLATFORM_SOURCE_ROOTS = {
-        "../bukkit/src/main/java",
-        "../platforms/engine/src/main/java"
+        "../bukkit/src/main/java"
     };
 
     /**
@@ -51,10 +49,6 @@ class ArchitectureBoundaryTest {
 
         for (String root : PLATFORM_SOURCE_ROOTS) {
             Path sourceRoot = Path.of(root);
-            if (!Files.isDirectory(sourceRoot)) {
-                // An engine module without code has no source root.
-                continue;
-            }
             try (Stream<Path> files = Files.walk(sourceRoot)) {
                 files.filter(path -> path.toString().endsWith(".java")).forEach(path -> {
                     List<String> lines;

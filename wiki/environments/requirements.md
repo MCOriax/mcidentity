@@ -38,7 +38,7 @@ application.
 | Requirement | Detail |
 |---|---|
 | **Gradle** | Use the bundled Gradle wrapper (`./gradlew`); it provisions its own **JDK 25** toolchain, so no system JDK 25 is required to build. |
-| **Multi project build** | The build is a Gradle multi project defined in `settings.gradle`; modules are `api`, `common`, `tools`, `bukkit` and `platforms:engine`. |
+| **Multi project build** | The build is a Gradle multi project defined in `settings.gradle`; modules are `api`, `common`, `tools` and `bukkit`. |
 | **GitHub Packages login** | The build reads the MCLibs libraries from GitHub Packages with `GITHUB_ACTOR` and a `GITHUB_TOKEN` that has the `read:packages` scope. |
 | **Publishing (optional)** | The `api`, `common`, and `bukkit` library modules publish to GitHub Packages, which reads the `GITHUB_ACTOR` and `GITHUB_TOKEN` environment variables. See [Environment Variables](env.md). |
 
