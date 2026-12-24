@@ -16,7 +16,7 @@ updated: 2026-12-24
 - Character per player keyed by player UUID with one worn profession: complete, see [[identity-data-model]]
 - Storage backends SQLite, MySQL, PostgreSQL, MongoDB and the central REST server: complete, see [[storage-abstraction]]
 - RAM session cache with asynchronous writes: complete, see [[ram-caching-rules]]
-- Universal jar for SpigotMC, PaperMC and Folia from `platforms/engine`: complete, see [[engine-jar-export]]
+- Universal jar for SpigotMC, PaperMC and Folia from `build/libs/`: complete, see [[server-jar-export]]
 - Professions from the `professions/` folder and from add-ons; none ships in the jar: complete, see [[0006-professions-come-from-add-ons]]
 - One API file, with professions, effects and EXP actions from other plugins: complete, see [[0007-one-api-file]]
 - Published skills for users of the plugin in `skills/`: complete, see [[wiki-sync-rules]]
@@ -38,8 +38,8 @@ Where the tests are: [[repository-map#Where the Tests Are]].
 - `project-version` 7.2.0, `project-group` `io.github.mcoriax`: `gradle.properties`
 - Gradle 9.9.4: `gradle/wrapper/gradle-wrapper.properties`
 - Java 25 toolchain, provisioned by the foojay resolver: `settings.gradle`, see [[java-25-toolchain]]
-- Build logic plugin `io.github.mcengine.build-logic` 0.4.1: `build.gradle`
+- Build logic plugin `io.github.mcengine.build-logic` 0.5.0: `build.gradle`
 
 ## Last Change
 
-- [[2026-12-24-version-check|Plugin Class and Version Check]]
+- [[2026-12-24-server-jar-in-bukkit|Server Jar in bukkit]]

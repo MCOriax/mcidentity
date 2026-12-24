@@ -11,7 +11,7 @@ source-paths:
   - api/
   - common/
   - common/src/test/java/io/github/mcoriax/mcidentity/common/ArchitectureBoundaryTest.java
-updated: 2026-12-22
+updated: 2026-12-24
 ---
 
 # Module Isolation
@@ -36,6 +36,6 @@ updated: 2026-12-22
 
 ## Enforcement
 
-`ArchitectureBoundaryTest` in `common` reads the `bukkit` sources, and those of
-`platforms:engine` should it get any, and fails when one of them names a storage internal. How it is wired into the build is in
+`ArchitectureBoundaryTest` in `common` reads the `bukkit` sources
+and fails when one of them names a storage internal. How it is wired into the build is in
 [[gradle-multi-project-rules#ArchitectureBoundaryTest Is Wired Into the Build Graph]].

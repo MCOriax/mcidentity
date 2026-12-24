@@ -6,34 +6,33 @@ tags:
   - area/build
 related:
   - "[[module-isolation]]"
-  - "[[engine-jar-export]]"
+  - "[[server-jar-export]]"
 source-paths:
   - settings.gradle
   - build.gradle
   - gradle.properties
   - common/build.gradle
   - bukkit/build.gradle
-  - platforms/engine/build.gradle
-updated: 2026-12-22
+updated: 2026-12-24
 ---
 
 # Gradle Multi-Project Rules
 
-Five modules, one direction: `api ← common ← bukkit ← platforms:engine`, with `tools`
-standing apart and pulled in by `bukkit` (`compileOnly`) and engine.
+Four modules, one direction: `api ← common ← bukkit`, with `tools`
+standing apart and pulled in by `bukkit` (`compileOnly`, bundled in the server jar).
 
 ## Structure
 
 | Path | Role |
 |---|---|
-| `settings.gradle` | Includes the five modules and applies foojay-resolver 1.0.0. The convention plugin comes from the Gradle Plugin Portal, with no login. |
-| `build.gradle` | Applies `io.github.mcengine.build-logic` 0.4.1 and sets `mcengineBuild.pluginName` and, for the MCLibs libraries, `packageRepositories`. |
-| `common`, `bukkit`, `platforms/engine` `build.gradle` | Only what that module adds: dependencies and test inputs. `api` and `tools` need no build file. |
+| `settings.gradle` | Includes the four modules and applies foojay-resolver 1.0.0. The convention plugin comes from the Gradle Plugin Portal, with no login. |
+| `build.gradle` | Applies `io.github.mcengine.build-logic` 0.5.0 and sets `mcengineBuild.pluginName` and, for the MCLibs libraries, `packageRepositories`. |
+| `common`, `bukkit` `build.gradle` | Only what that module adds: dependencies and test inputs. `api` and `tools` need no build file. |
 | `gradle.properties` | `project-group`, `git-org-name`, `git-repository`, `project-version`. |
 
 The convention plugin supplies group and version, the Java 25 toolchain, UTF-8, the
-server repositories, the Spigot API in `bukkit` and the Folia API in the engine, JUnit,
-`plugin.yml` expansion, GitHub Packages publishing and the shaded engine jar. Do not
+server repositories, the Spigot API in `bukkit`, JUnit,
+`plugin.yml` expansion, GitHub Packages publishing and the shaded server jar. Do not
 configure any of these again in a module.
 
 ## Rules and Invariants
@@ -54,10 +53,10 @@ configure any of these again in a module.
 
 ## ArchitectureBoundaryTest Is Wired Into the Build Graph
 
-`ArchitectureBoundaryTest` in `common` reads the sources of `bukkit` and
-`platforms/engine`, which are not on its classpath. `common/build.gradle` declares them as
-`inputs.files(...)` of the `test` task, and `bukkit/build.gradle` declares `plugin.yml`
-and `config.yml` the same way for `PermissionsTest` and `PluginDescriptorTest`.
+`ArchitectureBoundaryTest` in `common` reads the sources of `bukkit`,
+which are not on its classpath. `common/build.gradle` declares them as
+`inputs.files(...)` of the `test` task, and `bukkit/build.gradle` declares
+`skills/profession-configure/` the same way for `ProfessionSkillTest`.
 
 - **Never drop these inputs.** Without them Gradle treats the test as up to date, and a new
   violation is never checked.

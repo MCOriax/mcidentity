@@ -8,7 +8,7 @@ How the build is put together. For what each module does at runtime see
 ## Modules
 
 ```
-api  ←  common  ←  bukkit  ←  platforms:engine
+api  ←  common  ←  bukkit
                      ↑
                    tools
 ```
@@ -18,8 +18,7 @@ api  ←  common  ←  bukkit  ←  platforms:engine
 | `api` | Pure Java contracts and models. | `mcidentity-api` |
 | `common` | Pure Java data layer: storage backends, session cache, provider. | `mcidentity-common` |
 | `tools` | Pure Java MCAgents tool definitions. | no |
-| `bukkit` | The shared platform core: lifecycle, commands, listeners, events, menus. | `mcidentity-bukkit` |
-| `platforms:engine` | `plugin.yml`, `config.yml`, `textures.yml` and the shaded jar. | no |
+| `bukkit` | The shared platform core: lifecycle, commands, listeners, events, menus. Holds `plugin.yml`, `config.yml` and `textures.yml`, and builds the server jar. | `mcidentity-bukkit` |
 
 A module may use the ones to its left, never the ones to its right. `api`, `common` and
 `tools` never see a Minecraft type, so they are tested without a server. Every package sits
@@ -38,14 +37,14 @@ comes from the Gradle Plugin Portal, so a build needs no login for it.
 | Command | Result |
 |---|---|
 | `./gradlew build` | Compiles and tests every module and builds the jar. |
-| `./gradlew :platforms:engine:shadowJar` | Builds only the jar. |
+| `./gradlew :bukkit:shadowJar` | Builds only the jar. |
 
-The jar is `platforms/engine/build/libs/MCIdentity-{version}.jar`. It is the only artifact
+The jar is `build/libs/MCIdentity-{version}.jar`. It is the only artifact
 to install, and it runs on SpigotMC, PaperMC and Folia. The PostgreSQL and MongoDB drivers
 are not inside: they come with MCLibs.
 
-`ArchitectureBoundaryTest` in `common` reads the sources of `bukkit` and `platforms:engine`
-and fails the build when one of them names a storage class instead of going through
+`ArchitectureBoundaryTest` in `common` reads the sources of `bukkit` and
+fails the build when one of them names a storage class instead of going through
 `MCIdentityProvider`.
 
 The Gradle wrapper pins the Gradle version and downloads a Java 25 JDK when none is

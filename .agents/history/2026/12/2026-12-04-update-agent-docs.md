@@ -30,7 +30,7 @@ The agent docs moved from topic folders (`index/`, `rules/`, `knowledge/`, `memo
 
 - Created: [Maintain Agent Docs](../../../skills/maintain-agent-docs/SKILL.md), [[project-status]], [[open-work]], [[known-issues]], [[decisions-index]], [[history-index]], the four decision records, [[2026-12-02-restructure-agent-docs]] and this entry.
 - Moved into `architecture/`: [[repository-map]] (from `wiki/context/`), [[repository-rules]] (from `rules/repository.md`), [[safe-degradation]] (from `ethics/`).
-- Moved into `build/`: [[gradle-multi-project-rules]], [[java-25-toolchain]] (from `dependencies/`), [[engine-jar-export]] (from `deploy/`).
+- Moved into `build/`: [[gradle-multi-project-rules]], [[java-25-toolchain]] (from `dependencies/`), [[server-jar-export]] (from `deploy/`).
 - Moved into other domains: [[ci-pipeline]] to `ci/`, [[central-server-rest-specs]] to `central/`, [[identity-data-model]] and [[ram-caching-rules]] to `professions/`, [[storage-abstraction]], [[sql-injection-prevention]] and [[schema-migrations]] to `storage/`, [[async-first-policy]] and [[folia-threading-model]] to `threading/`, [[wiki-sync-rules]] to `wiki/`.
 - Moved into `skills/`: [Feature Implementation Steps](../../../skills/feature-implementation-steps/SKILL.md) (from `planning/`), `create-custom-profession` (from `prompts/`), [Publish a Release](../../../skills/publish-release/SKILL.md) (from `deploy/`), [Folia Compatibility Check](../../../skills/folia-compatibility-check/SKILL.md) (from `prompts/`).
 - Updated: [[module-isolation]], [[secret-management]], Create Platform Implementation (removed later), [Add EXP Action](../../../skills/add-exp-action/SKILL.md), [Create Database Backend](../../../skills/create-database-backend/SKILL.md).

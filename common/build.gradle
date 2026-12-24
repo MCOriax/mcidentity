@@ -16,8 +16,6 @@ dependencies {
 test {
     // ArchitectureBoundaryTest reads these sources, which are not on this module's
     // classpath. Without the inputs Gradle would skip the test as up to date.
-    inputs.files(
-        fileTree("${rootDir}/bukkit/src/main/java") { include '**/*.java' },
-        fileTree("${rootDir}/platforms/engine/src/main/java") { include '**/*.java' }
-    ).withPropertyName('platformSources').withPathSensitivity(PathSensitivity.RELATIVE)
+    inputs.files(fileTree("${rootDir}/bukkit/src/main/java") { include '**/*.java' })
+        .withPropertyName('platformSources').withPathSensitivity(PathSensitivity.RELATIVE)
 }

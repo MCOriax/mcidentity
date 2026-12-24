@@ -9,7 +9,7 @@ related:
   - "[[module-isolation]]"
 source-paths:
   - gradle.properties
-  - platforms/
+  - bukkit/
 updated: 2026-12-24
 ---
 
@@ -37,7 +37,7 @@ file that owns its detail. Layout and commands are in [[repository-map]].
 - **Module boundaries.** `api` and `common` stay pure Java. See [[module-isolation]].
 - **Build wiring.** Module scoping, shading and the boundary test inputs are
   load-bearing. See [[gradle-multi-project-rules]].
-- **One universal jar.** Only `platforms:engine` produces a distributed plugin jar,
+- **One universal jar.** Only `bukkit` produces a distributed plugin jar,
   with one `plugin.yml`.
 - **One API file.** `MCIdentityProvider` only delegates; its logic lives in the class behind
   it, and nothing in `bukkit` bypasses it. See [[0007-one-api-file]].
@@ -66,7 +66,7 @@ Never change any of these without explicit approval from the owner.
 | Carrier | Where |
 |---|---|
 | `project-version` | `gradle.properties` |
-| Plugin manifest version | `platforms/engine/src/main/resources/plugin.yml`, interpolated from `project-version` |
+| Plugin manifest version | `bukkit/src/main/resources/plugin.yml`, interpolated from `project-version` |
 | Gradle wrapper and plugin versions | `gradle/`, `build.gradle`, `settings.gradle` |
 | Log directories | `wiki/logs/{Major}/{Minor}/{Patch}/` |
 | Git tags `v{Major}.{Minor}.{Patch}` | Created by `.github/workflows/publish.yml`. See [Publish a Release](../skills/publish-release/SKILL.md). |
@@ -77,7 +77,7 @@ Never change any of these without explicit approval from the owner.
 
 Every pull request says which of these it is:
 
-- **Engine or cross-platform adjustment.** Touches scheduling in `bukkit`, or `platforms:engine`. Call this out in the pull
+- **Server jar or cross-platform adjustment.** Touches scheduling or resources in `bukkit`. Call this out in the pull
   request body.
 - **Pure API addition.** Confined to `api` and `common`, with no platform impact.
   Lower risk and reviewable on its own.

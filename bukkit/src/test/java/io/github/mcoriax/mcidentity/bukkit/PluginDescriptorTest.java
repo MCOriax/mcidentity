@@ -15,7 +15,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 class PluginDescriptorTest {
 
     private static YamlConfiguration resource(String name) {
-        return YamlConfiguration.loadConfiguration(new File("../platforms/engine/src/main/resources", name));
+        return YamlConfiguration.loadConfiguration(new File("src/main/resources", name));
     }
 
     @Test

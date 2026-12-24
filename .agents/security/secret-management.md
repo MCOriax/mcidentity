@@ -9,8 +9,8 @@ related:
   - "[[central-server-rest-specs]]"
 source-paths:
   - build.gradle
-  - platforms/engine/src/main/resources/config.yml
-updated: 2026-12-22
+  - bukkit/src/main/resources/config.yml
+updated: 2026-12-24
 ---
 
 # Secret Management
