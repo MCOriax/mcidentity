@@ -36,8 +36,8 @@ Not for the maximum of health, food or energy: those are stats.
    }
 
    dependencies {
-       compileOnly 'io.github.mcoriax:mcidentity-api:7.2.0'
-       compileOnly 'io.github.mcoriax:mcidentity-common:7.2.0'
+       compileOnly 'io.github.mcoriax:mcidentity-api:7.2.1'
+       compileOnly 'io.github.mcoriax:mcidentity-common:7.2.1'
    }
    ```
 
