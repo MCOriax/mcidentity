@@ -36,7 +36,7 @@ Not for running something as long as a profession is worn: an event says nothing
    }
 
    dependencies {
-       compileOnly 'io.github.mcoriax:mcidentity-bukkit:7.1.0'
+       compileOnly 'io.github.mcoriax:mcidentity-bukkit:7.2.0'
    }
    ```
 
