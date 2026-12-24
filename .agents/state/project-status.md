@@ -19,6 +19,7 @@ updated: 2026-12-24
 - Universal jar for SpigotMC, PaperMC and Folia from `platforms/engine`: complete, see [[engine-jar-export]]
 - Professions from the `professions/` folder and from add-ons; none ships in the jar: complete, see [[0006-professions-come-from-add-ons]]
 - One API file, with professions, effects and EXP actions from other plugins: complete, not released, see [[0007-one-api-file]]
+- Published skills for users of the plugin in `skills/`: complete, not released, see [[wiki-sync-rules]]
 - Storage helpers shared with the add-ons: complete, see [[0005-shared-code-from-mclibs]]
 - MCAgents tool definitions with permission nodes in `tools/`: complete, see [[repository-map]]
 - Publish and Release workflows: complete, see [[ci-pipeline]]
@@ -40,4 +41,4 @@ Where the tests are: [[repository-map#Where the Tests Are]].
 
 ## Last Change
 
-- [[2026-12-24-provider-api|Provider API]]
+- [[2026-12-24-agent-skills|Agent Skills]]

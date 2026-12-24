@@ -22,7 +22,8 @@ file that owns its detail. Layout and commands are in [[repository-map]].
 
 - **No skills here.** The ability and skill system lives in the separate
   `mcidentity-skills` add-on. Never reintroduce an abilities or skills table, model,
-  GUI or command to this plugin.
+  GUI or command to this plugin. The root folder `skills/` holds instructions for AI
+  agents and has nothing to do with it.
 - **No runes or cosmetics here.** Runes live in the `mcidentity-rune` add-on, skins and
   auras in the `mcidentity-cosmetic` add-on. Each add-on reads the worn profession
   through `MCIdentityProvider#getActiveProfession(UUID)`. Never reintroduce a rune or

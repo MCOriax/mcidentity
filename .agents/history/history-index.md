@@ -10,6 +10,7 @@ updated: 2026-12-24
 
 ## 2026
 
+- 2026-12-24: [[2026-12-24-agent-skills|Agent Skills]]
 - 2026-12-24: [[2026-12-24-provider-api|Provider API]]
 - 2026-12-23: [[2026-12-23-open-core-license|Open Core License]]
 - 2026-12-23: [[2026-12-23-extension-professions|Extension Professions]]
