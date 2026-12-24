@@ -1,6 +1,6 @@
 package io.github.mcoriax.mcidentity.bukkit.listeners.utils;
 
-import io.github.mcoriax.mcidentity.bukkit.MCIdentityPlugin;
+import io.github.mcoriax.mcidentity.bukkit.MCIdentityLifecycle;
 import io.github.mcoriax.mcidentity.bukkit.commands.utils.OpenIdentityGui;
 import io.github.mcoriax.mcidentity.bukkit.commands.utils.OpenProfessionGui;
 import io.github.mcoriax.mcidentity.bukkit.permission.Permissions;
@@ -25,10 +25,10 @@ public final class HandleProfessionGuiClick {
 
     /**
      * Handles one click.
-     * @param plugin The plugin instance.
+     * @param lifecycle The services of the running plugin.
      * @param event The inventory click event.
      */
-    public static void execute(MCIdentityPlugin plugin, InventoryClickEvent event) {
+    public static void execute(MCIdentityLifecycle lifecycle, InventoryClickEvent event) {
         Player player = (Player) event.getWhoClicked();
         int slot = event.getRawSlot();
 
@@ -41,20 +41,20 @@ public final class HandleProfessionGuiClick {
         event.setCancelled(true);
 
         if (slot == OpenProfessionGui.BACK_SLOT) {
-            OpenIdentityGui.execute(plugin, player);
+            OpenIdentityGui.execute(lifecycle, player);
             return;
         }
 
-        String code = professionOf(plugin, event.getCurrentItem());
+        String code = professionOf(lifecycle, event.getCurrentItem());
         if (code == null) {
             return;
         }
 
-        String worn = plugin.provider().getActiveProfession(player.getUniqueId()).orElse(BaseProfession.CODE);
+        String worn = lifecycle.provider().getActiveProfession(player.getUniqueId()).orElse(BaseProfession.CODE);
         if (code.equalsIgnoreCase(worn)) {
             if (!BaseProfession.isBaseProfession(code) && Permissions.grants(player, Permissions.UNWEAR)) {
                 player.closeInventory();
-                ProfessionWearing.unwear(plugin, player, true);
+                ProfessionWearing.unwear(lifecycle, player, true);
             }
             return;
         }
@@ -63,20 +63,20 @@ public final class HandleProfessionGuiClick {
             return;
         }
         player.closeInventory();
-        ProfessionWearing.wear(plugin, player, code, true);
+        ProfessionWearing.wear(lifecycle, player, code, true);
     }
 
     /**
      * Reads the profession code stored on a list item.
-     * @param plugin The plugin instance.
+     * @param lifecycle The services of the running plugin.
      * @param item The clicked item.
      * @return The code, or null for an empty slot or a control.
      */
-    private static String professionOf(MCIdentityPlugin plugin, ItemStack item) {
+    private static String professionOf(MCIdentityLifecycle lifecycle, ItemStack item) {
         if (item == null || !item.hasItemMeta()) {
             return null;
         }
         ItemMeta meta = item.getItemMeta();
-        return meta.getPersistentDataContainer().get(OpenProfessionGui.professionKey(plugin), PersistentDataType.STRING);
+        return meta.getPersistentDataContainer().get(OpenProfessionGui.professionKey(lifecycle), PersistentDataType.STRING);
     }
 }

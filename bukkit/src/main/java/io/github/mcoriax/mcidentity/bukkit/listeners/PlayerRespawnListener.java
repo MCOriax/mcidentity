@@ -1,6 +1,6 @@
 package io.github.mcoriax.mcidentity.bukkit.listeners;
 
-import io.github.mcoriax.mcidentity.bukkit.MCIdentityPlugin;
+import io.github.mcoriax.mcidentity.bukkit.MCIdentityLifecycle;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -21,14 +21,14 @@ public class PlayerRespawnListener implements Listener {
     /**
      * The plugin instance.
      */
-    private final MCIdentityPlugin plugin;
+    private final MCIdentityLifecycle lifecycle;
 
     /**
      * Creates a new PlayerRespawnListener.
-     * @param plugin The plugin instance.
+     * @param lifecycle The services of the running plugin.
      */
-    public PlayerRespawnListener(MCIdentityPlugin plugin) {
-        this.plugin = plugin;
+    public PlayerRespawnListener(MCIdentityLifecycle lifecycle) {
+        this.lifecycle = lifecycle;
     }
 
     /**
@@ -40,8 +40,8 @@ public class PlayerRespawnListener implements Listener {
     public void onPlayerRespawn(PlayerRespawnEvent event) {
         Player player = event.getPlayer();
 
-        plugin.provider().restoreCurrentValues(player.getUniqueId());
+        lifecycle.provider().restoreCurrentValues(player.getUniqueId());
         // Once the player is alive again, so the vanilla bars show the restored values at once.
-        plugin.scheduler().runForEntity(player, () -> plugin.visuals().update(player));
+        lifecycle.scheduler().runForEntity(player, () -> lifecycle.visuals().update(player));
     }
 }

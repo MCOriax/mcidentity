@@ -168,7 +168,7 @@ model id.
 - **Fallback.** A missing or blank value counts as `global`. Without MCAgents a
   `global` value resolves blank.
 
-Other plugins read the resolved text model and key from `MCIdentityPlugin#getAgentsModel()`
+Other plugins read the resolved text model and key from `MCIdentityProvider#getAgentsModel()`
 and `#getAgentsToken()`; `#getAgentsSettings()` returns the block as configured. On
 enable the plugin logs `AI agent model: global (MCAgents)` or the explicit model. The
 key is never logged.

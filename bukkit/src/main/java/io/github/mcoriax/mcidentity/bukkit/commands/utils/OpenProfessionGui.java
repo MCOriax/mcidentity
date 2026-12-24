@@ -1,7 +1,7 @@
 package io.github.mcoriax.mcidentity.bukkit.commands.utils;
 
 import io.github.mcoriax.mcidentity.api.model.ProfessionDefinition;
-import io.github.mcoriax.mcidentity.bukkit.MCIdentityPlugin;
+import io.github.mcoriax.mcidentity.bukkit.MCIdentityLifecycle;
 import io.github.mcoriax.mcidentity.bukkit.permission.Permissions;
 import io.github.mcoriax.mcidentity.common.BaseProfession;
 import org.bukkit.Bukkit;
@@ -56,41 +56,41 @@ public final class OpenProfessionGui {
 
     /**
      * The key the profession code is stored under on each list item.
-     * @param plugin The plugin instance.
+     * @param lifecycle The services of the running plugin.
      * @return The key.
      */
-    public static NamespacedKey professionKey(MCIdentityPlugin plugin) {
-        return new NamespacedKey(plugin, "profession_code");
+    public static NamespacedKey professionKey(MCIdentityLifecycle lifecycle) {
+        return new NamespacedKey(lifecycle.plugin(), "profession_code");
     }
 
     /**
      * Opens the profession list for a player.
-     * @param plugin The plugin instance.
+     * @param lifecycle The services of the running plugin.
      * @param player The player to open it for.
      */
-    public static void execute(MCIdentityPlugin plugin, Player player) {
-        plugin.scheduler().runForEntity(player, () -> {
+    public static void execute(MCIdentityLifecycle lifecycle, Player player) {
+        lifecycle.scheduler().runForEntity(player, () -> {
             Inventory gui = Bukkit.createInventory(player, SIZE, TITLE);
-            String worn = plugin.provider().getActiveProfession(player.getUniqueId()).orElse(BaseProfession.CODE);
-            NamespacedKey key = professionKey(plugin);
+            String worn = lifecycle.provider().getActiveProfession(player.getUniqueId()).orElse(BaseProfession.CODE);
+            NamespacedKey key = professionKey(lifecycle);
 
             int slot = 0;
-            for (ProfessionDefinition profession : plugin.provider().getProfessions()) {
+            for (ProfessionDefinition profession : lifecycle.provider().getProfessions()) {
                 if (slot >= MAX_PROFESSIONS) {
                     break;
                 }
                 gui.setItem(slot++, professionItem(player, key, profession, worn));
             }
 
-            gui.setItem(BACK_SLOT, CreateCustomHead.execute(backTexture(plugin), ChatColor.YELLOW + "Back"));
+            gui.setItem(BACK_SLOT, CreateCustomHead.execute(backTexture(lifecycle), ChatColor.YELLOW + "Back"));
             player.openInventory(gui);
         });
     }
 
-    private static String backTexture(MCIdentityPlugin plugin) {
-        String texture = plugin.textures().getString("gui.buttons.back");
+    private static String backTexture(MCIdentityLifecycle lifecycle) {
+        String texture = lifecycle.textures().getString("gui.buttons.back");
         if (texture == null) {
-            plugin.getLogger().warning("Back button texture missing in textures.yml! Using fallback.");
+            lifecycle.plugin().getLogger().warning("Back button texture missing in textures.yml! Using fallback.");
             return DEFAULT_BACK_TEXTURE;
         }
         return texture;

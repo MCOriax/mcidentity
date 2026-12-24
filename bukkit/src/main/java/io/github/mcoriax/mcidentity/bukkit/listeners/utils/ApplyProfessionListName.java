@@ -1,6 +1,6 @@
 package io.github.mcoriax.mcidentity.bukkit.listeners.utils;
 
-import io.github.mcoriax.mcidentity.bukkit.MCIdentityPlugin;
+import io.github.mcoriax.mcidentity.bukkit.MCIdentityLifecycle;
 import org.bukkit.entity.Player;
 
 /**
@@ -21,14 +21,14 @@ public final class ApplyProfessionListName {
 
     /**
      * Refreshes the player's tab list name from their cached session.
-     * @param plugin The plugin instance.
+     * @param lifecycle The services of the running plugin.
      * @param player The player whose tab list entry is refreshed.
      */
-    public static void execute(MCIdentityPlugin plugin, Player player) {
-        plugin.scheduler().runForEntity(player, () -> {
+    public static void execute(MCIdentityLifecycle lifecycle, Player player) {
+        lifecycle.scheduler().runForEntity(player, () -> {
             // The tag is rebuilt here rather than at scheduling time, so it
             // reads the profession that actually took effect.
-            String listName = BuildProfessionNameTag.execute(plugin.provider(), player);
+            String listName = BuildProfessionNameTag.execute(lifecycle.provider(), player);
             if (!listName.equals(player.getPlayerListName())) {
                 player.setPlayerListName(listName);
             }

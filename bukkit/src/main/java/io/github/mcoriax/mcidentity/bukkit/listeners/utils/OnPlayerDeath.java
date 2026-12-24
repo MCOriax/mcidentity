@@ -1,6 +1,6 @@
 package io.github.mcoriax.mcidentity.bukkit.listeners.utils;
 
-import io.github.mcoriax.mcidentity.bukkit.MCIdentityPlugin;
+import io.github.mcoriax.mcidentity.bukkit.MCIdentityLifecycle;
 import org.bukkit.entity.Player;
 import org.bukkit.event.entity.PlayerDeathEvent;
 
@@ -21,29 +21,29 @@ public final class OnPlayerDeath {
 
     /**
      * Handles the player death event.
-     * @param plugin The plugin instance.
+     * @param lifecycle The services of the running plugin.
      * @param event The player death event.
      */
-    public static void execute(MCIdentityPlugin plugin, PlayerDeathEvent event) {
+    public static void execute(MCIdentityLifecycle lifecycle, PlayerDeathEvent event) {
         Player player = event.getEntity();
-        plugin.provider().restoreCurrentValues(player.getUniqueId());
-        plugin.visuals().update(player);
-        restartEffects(plugin, player);
+        lifecycle.provider().restoreCurrentValues(player.getUniqueId());
+        lifecycle.visuals().update(player);
+        restartEffects(lifecycle, player);
     }
 
     /**
      * Starts the effects that death cleared again, once the player is alive.
      * It looks instead of waiting for the respawn event, which Folia does not fire.
      */
-    private static void restartEffects(MCIdentityPlugin plugin, Player player) {
-        plugin.scheduler().runForEntityLater(player, () -> {
+    private static void restartEffects(MCIdentityLifecycle lifecycle, Player player) {
+        lifecycle.scheduler().runForEntityLater(player, () -> {
             if (!player.isOnline()) {
                 return;
             }
             if (player.isDead()) {
-                restartEffects(plugin, player);
+                restartEffects(lifecycle, player);
             } else {
-                plugin.provider().startEffects(player.getUniqueId());
+                lifecycle.provider().startEffects(player.getUniqueId());
             }
         }, RESPAWN_CHECK_TICKS);
     }

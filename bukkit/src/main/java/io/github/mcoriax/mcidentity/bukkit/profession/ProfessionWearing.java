@@ -1,7 +1,7 @@
 package io.github.mcoriax.mcidentity.bukkit.profession;
 
 import io.github.mcoriax.mcidentity.api.model.ActionType;
-import io.github.mcoriax.mcidentity.bukkit.MCIdentityPlugin;
+import io.github.mcoriax.mcidentity.bukkit.MCIdentityLifecycle;
 import io.github.mcoriax.mcidentity.bukkit.commands.utils.OpenProfessionGui;
 import io.github.mcoriax.mcidentity.bukkit.event.MCProfessionEquipEvent;
 import io.github.mcoriax.mcidentity.bukkit.event.MCProfessionUnequipEvent;
@@ -36,16 +36,16 @@ public final class ProfessionWearing {
 
     /**
      * Puts on a profession.
-     * @param plugin The plugin instance.
+     * @param lifecycle The services of the running plugin.
      * @param player The player wearing it.
      * @param requestedCode The profession's code as typed or clicked.
      * @param reopenGui Whether to reopen the profession GUI once done.
      */
-    public static void wear(MCIdentityPlugin plugin, Player player, String requestedCode, boolean reopenGui) {
+    public static void wear(MCIdentityLifecycle lifecycle, Player player, String requestedCode, boolean reopenGui) {
         String code = requestedCode.trim().toLowerCase(Locale.ROOT);
         UUID playerUuid = player.getUniqueId();
 
-        if (!plugin.provider().hasProfession(code)) {
+        if (!lifecycle.provider().hasProfession(code)) {
             player.sendMessage(ChatColor.RED + "Error: Profession '" + code + "' does not exist!");
             return;
         }
@@ -54,12 +54,12 @@ public final class ProfessionWearing {
             return;
         }
 
-        String previous = plugin.provider().getActiveProfession(playerUuid).orElse(BaseProfession.CODE);
+        String previous = lifecycle.provider().getActiveProfession(playerUuid).orElse(BaseProfession.CODE);
         if (previous.equalsIgnoreCase(code)) {
             player.sendMessage(ChatColor.YELLOW + "You are already wearing that profession.");
             return;
         }
-        if (!readyToChange(plugin.provider(), player)) {
+        if (!readyToChange(lifecycle.provider(), player)) {
             return;
         }
 
@@ -69,24 +69,24 @@ public final class ProfessionWearing {
             return;
         }
 
-        String displayName = plugin.provider().getProfession(code).displayName();
-        apply(plugin, player, code, ActionType.EQUIP,
+        String displayName = lifecycle.provider().getProfession(code).displayName();
+        apply(lifecycle, player, code, ActionType.EQUIP,
                 ChatColor.GREEN + "You are now wearing " + displayName + ".", reopenGui);
     }
 
     /**
      * Takes off the worn profession, returning the player to the base profession.
-     * @param plugin The plugin instance.
+     * @param lifecycle The services of the running plugin.
      * @param player The player.
      * @param reopenGui Whether to reopen the profession GUI once done.
      */
-    public static void unwear(MCIdentityPlugin plugin, Player player, boolean reopenGui) {
-        String current = plugin.provider().getActiveProfession(player.getUniqueId()).orElse(BaseProfession.CODE);
+    public static void unwear(MCIdentityLifecycle lifecycle, Player player, boolean reopenGui) {
+        String current = lifecycle.provider().getActiveProfession(player.getUniqueId()).orElse(BaseProfession.CODE);
         if (BaseProfession.isBaseProfession(current)) {
             player.sendMessage(ChatColor.RED + "You are not wearing a profession.");
             return;
         }
-        if (!readyToChange(plugin.provider(), player)) {
+        if (!readyToChange(lifecycle.provider(), player)) {
             return;
         }
 
@@ -96,7 +96,7 @@ public final class ProfessionWearing {
             return;
         }
 
-        apply(plugin, player, BaseProfession.CODE, ActionType.UNEQUIP,
+        apply(lifecycle, player, BaseProfession.CODE, ActionType.UNEQUIP,
                 ChatColor.GREEN + "Profession removed. You are back to the base Player profession.", reopenGui);
     }
 
@@ -122,17 +122,17 @@ public final class ProfessionWearing {
 
     /**
      * Stores the change, logs it, and refreshes the player once it lands.
-     * @param plugin The plugin instance.
+     * @param lifecycle The services of the running plugin.
      * @param player The player.
      * @param code The profession now worn.
      * @param actionType The action to log.
      * @param message The message sent on success.
      * @param reopenGui Whether to reopen the profession GUI.
      */
-    private static void apply(MCIdentityPlugin plugin, Player player, String code, ActionType actionType,
+    private static void apply(MCIdentityLifecycle lifecycle, Player player, String code, ActionType actionType,
                               String message, boolean reopenGui) {
         UUID playerUuid = player.getUniqueId();
-        MCIdentityProvider provider = plugin.provider();
+        MCIdentityProvider provider = lifecycle.provider();
         provider.setEquipPending(playerUuid, true);
         provider.setActiveProfession(playerUuid, code)
             .thenCompose(v -> provider.logAction(playerUuid, code, actionType))
@@ -141,18 +141,18 @@ public final class ProfessionWearing {
                 if (ex == null) {
                     provider.setSwapCooldown(playerUuid);
                 } else {
-                    plugin.getLogger().warning("Failed to change the profession of " + player.getName()
+                    lifecycle.plugin().getLogger().warning("Failed to change the profession of " + player.getName()
                         + ": " + ex.getMessage());
                 }
                 provider.setEquipPending(playerUuid, false);
-                plugin.scheduler().runForEntity(player, () -> {
+                lifecycle.scheduler().runForEntity(player, () -> {
                     if (ex != null) {
                         player.sendMessage(ChatColor.RED + "Failed to change your profession. Please try again.");
                         return;
                     }
                     player.sendMessage(message);
                     if (reopenGui) {
-                        OpenProfessionGui.execute(plugin, player);
+                        OpenProfessionGui.execute(lifecycle, player);
                     }
                 });
             });
@@ -160,11 +160,11 @@ public final class ProfessionWearing {
 
     /**
      * Redraws the action bar, health and food bars, and the tab list name.
-     * @param plugin The plugin instance.
+     * @param lifecycle The services of the running plugin.
      * @param player The player.
      */
-    public static void refresh(MCIdentityPlugin plugin, Player player) {
-        plugin.visuals().update(player);
-        ApplyProfessionListName.execute(plugin, player);
+    public static void refresh(MCIdentityLifecycle lifecycle, Player player) {
+        lifecycle.visuals().update(player);
+        ApplyProfessionListName.execute(lifecycle, player);
     }
 }

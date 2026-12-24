@@ -2,7 +2,7 @@ package io.github.mcoriax.mcidentity.bukkit.commands.utils;
 
 import io.github.mcoriax.mcidentity.api.model.ActiveProfessionSession;
 import io.github.mcoriax.mcidentity.api.model.ProfessionDefinition;
-import io.github.mcoriax.mcidentity.bukkit.MCIdentityPlugin;
+import io.github.mcoriax.mcidentity.bukkit.MCIdentityLifecycle;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.Material;
@@ -39,11 +39,11 @@ public final class OpenIdentityGui {
 
     /**
      * Opens the main identity GUI for a player.
-     * @param plugin The plugin instance.
+     * @param lifecycle The services of the running plugin.
      * @param player The player to open the GUI for.
      */
-    public static void execute(MCIdentityPlugin plugin, Player player) {
-        plugin.scheduler().runForEntity(player, () -> {
+    public static void execute(MCIdentityLifecycle lifecycle, Player player) {
+        lifecycle.scheduler().runForEntity(player, () -> {
             Inventory gui = Bukkit.createInventory(player, 9, TITLE);
 
             ItemStack blackGlass = new ItemStack(Material.BLACK_STAINED_GLASS_PANE);
@@ -59,19 +59,19 @@ public final class OpenIdentityGui {
             }
 
             gui.setItem(PROFESSIONS_SLOT, professionsButton());
-            gui.setItem(WORN_SLOT, wornProfession(plugin, player));
+            gui.setItem(WORN_SLOT, wornProfession(lifecycle, player));
             player.openInventory(gui);
         });
     }
 
     /**
      * Redraws the GUI when the player has it open. Call it on the player's thread.
-     * @param plugin The plugin instance.
+     * @param lifecycle The services of the running plugin.
      * @param player The player.
      */
-    public static void refresh(MCIdentityPlugin plugin, Player player) {
+    public static void refresh(MCIdentityLifecycle lifecycle, Player player) {
         if (TITLE.equals(player.getOpenInventory().getTitle())) {
-            execute(plugin, player);
+            execute(lifecycle, player);
         }
     }
 
@@ -95,8 +95,8 @@ public final class OpenIdentityGui {
      * @param player The player the GUI belongs to.
      * @return The item.
      */
-    private static ItemStack wornProfession(MCIdentityPlugin plugin, Player player) {
-        ActiveProfessionSession session = plugin.provider().getSession(player.getUniqueId()).orElse(null);
+    private static ItemStack wornProfession(MCIdentityLifecycle lifecycle, Player player) {
+        ActiveProfessionSession session = lifecycle.provider().getSession(player.getUniqueId()).orElse(null);
         if (session == null) {
             ItemStack redGlass = new ItemStack(Material.RED_STAINED_GLASS_PANE);
             ItemMeta meta = redGlass.getItemMeta();
@@ -106,7 +106,7 @@ public final class OpenIdentityGui {
             }
             return redGlass;
         }
-        ProfessionDefinition profession = plugin.provider().getProfession(session.professionCode());
+        ProfessionDefinition profession = lifecycle.provider().getProfession(session.professionCode());
         return ProfessionHeads.build(player, profession, ChatColor.GREEN + profession.displayName(),
             List.of(
                 ChatColor.GRAY + "Level: " + ChatColor.YELLOW + session.progress().getLevel(),

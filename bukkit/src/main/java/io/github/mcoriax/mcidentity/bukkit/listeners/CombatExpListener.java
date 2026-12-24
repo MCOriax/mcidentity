@@ -1,6 +1,6 @@
 package io.github.mcoriax.mcidentity.bukkit.listeners;
 
-import io.github.mcoriax.mcidentity.bukkit.MCIdentityPlugin;
+import io.github.mcoriax.mcidentity.bukkit.MCIdentityLifecycle;
 import io.github.mcoriax.mcidentity.api.model.ActiveProfessionSession;
 import io.github.mcoriax.mcidentity.bukkit.util.ExpAction;
 import io.github.mcoriax.mcidentity.bukkit.util.ExperienceManager;
@@ -35,16 +35,16 @@ public class CombatExpListener implements Listener {
     /** Dodge chance contributed by each point of agility. */
     private static final double DODGE_CHANCE_PER_AGILITY = 0.002D;
 
-    private final MCIdentityPlugin plugin;
+    private final MCIdentityLifecycle lifecycle;
     private final ExperienceManager exp;
 
     /**
      * Creates the listener.
-     * @param plugin The plugin.
+     * @param lifecycle The services of the running plugin.
      */
-    public CombatExpListener(MCIdentityPlugin plugin) {
-        this.plugin = plugin;
-        this.exp = plugin.experience();
+    public CombatExpListener(MCIdentityLifecycle lifecycle) {
+        this.lifecycle = lifecycle;
+        this.exp = lifecycle.experience();
     }
 
     /**
@@ -57,7 +57,7 @@ public class CombatExpListener implements Listener {
             return;
         }
 
-        Optional<ActiveProfessionSession> optSession = plugin.provider().getSession(player.getUniqueId());
+        Optional<ActiveProfessionSession> optSession = lifecycle.provider().getSession(player.getUniqueId());
         if (optSession.isEmpty()) {
             return;
         }
@@ -86,7 +86,7 @@ public class CombatExpListener implements Listener {
         if (!(event.getDamager() instanceof Player player)) {
             return;
         }
-        plugin.provider().getSession(player.getUniqueId()).ifPresent(session -> {
+        lifecycle.provider().getSession(player.getUniqueId()).ifPresent(session -> {
             int strength = session.stats().getStrength();
             if (strength > 0) {
                 event.setDamage(event.getDamage() + strength);
@@ -144,7 +144,7 @@ public class CombatExpListener implements Listener {
      * @param player The player who dodged.
      */
     private void notifyDodge(Player player) {
-        plugin.scheduler().runForEntity(player, () -> {
+        lifecycle.scheduler().runForEntity(player, () -> {
             player.sendMessage(ChatColor.AQUA + "You dodged the attack!");
         });
     }

@@ -4,7 +4,7 @@ import io.github.mcengine.mclibs.bukkit.scheduler.PlatformTask;
 import io.github.mcoriax.mcidentity.api.model.ActiveProfessionSession;
 import io.github.mcoriax.mcidentity.api.model.PlayerStats;
 import io.github.mcoriax.mcidentity.api.model.ProfessionProgress;
-import io.github.mcoriax.mcidentity.bukkit.MCIdentityPlugin;
+import io.github.mcoriax.mcidentity.bukkit.MCIdentityLifecycle;
 import io.github.mcoriax.mcidentity.common.BaseProfession;
 import io.github.mcoriax.mcidentity.common.MCIdentityProvider;
 import io.github.mcoriax.mcidentity.common.model.PlayerStatsRecord;
@@ -37,7 +37,7 @@ public final class PassiveExpService {
     private static final long FLUSH_PERIOD_MILLIS = 5 * 60 * 1_000L;
     private static final long STOP_WAIT_SECONDS = 10L;
 
-    private final MCIdentityPlugin plugin;
+    private final MCIdentityLifecycle lifecycle;
 
     /** EXP earned and not stored yet, by player UUID. */
     private final Map<UUID, Integer> buffer = new ConcurrentHashMap<>();
@@ -47,16 +47,16 @@ public final class PassiveExpService {
 
     /**
      * Creates the service, without starting it.
-     * @param plugin The plugin.
+     * @param lifecycle The services of the running plugin.
      */
-    public PassiveExpService(MCIdentityPlugin plugin) {
-        this.plugin = plugin;
+    public PassiveExpService(MCIdentityLifecycle lifecycle) {
+        this.lifecycle = lifecycle;
     }
 
     /** Starts the EXP tick and the periodic bulk write. */
     public void start() {
-        tickTask = plugin.scheduler().runAsyncTimer(this::tick, TICK_PERIOD_MILLIS, TICK_PERIOD_MILLIS);
-        flushTask = plugin.scheduler().runAsyncTimer(this::flushAll, FLUSH_PERIOD_MILLIS, FLUSH_PERIOD_MILLIS);
+        tickTask = lifecycle.scheduler().runAsyncTimer(this::tick, TICK_PERIOD_MILLIS, TICK_PERIOD_MILLIS);
+        flushTask = lifecycle.scheduler().runAsyncTimer(this::flushAll, FLUSH_PERIOD_MILLIS, FLUSH_PERIOD_MILLIS);
     }
 
     /** Stops the tasks and stores everything still buffered, waiting briefly for the writes. */
@@ -74,7 +74,7 @@ public final class PassiveExpService {
     }
 
     private void warnFlushIncomplete(Exception cause) {
-        plugin.getLogger().warning("Passive EXP flush on shutdown did not complete: " + cause.getMessage());
+        lifecycle.plugin().getLogger().warning("Passive EXP flush on shutdown did not complete: " + cause.getMessage());
     }
 
     /**
@@ -105,7 +105,7 @@ public final class PassiveExpService {
      * @return Completes when storage is updated.
      */
     private CompletableFuture<Void> creditExp(UUID playerUuid, int gained) {
-        MCIdentityProvider provider = plugin.provider();
+        MCIdentityProvider provider = lifecycle.provider();
         return provider.getProgress(playerUuid, BaseProfession.CODE).thenCompose(optProgress -> {
             ProfessionProgress progress = optProgress.orElseGet(ProfessionProgressRecord::starting);
             long exp = (long) progress.getExp() + gained;
@@ -149,8 +149,8 @@ public final class PassiveExpService {
     private void announceLevelUp(UUID playerUuid, int level) {
         Player player = Bukkit.getPlayer(playerUuid);
         // A disabled plugin cannot schedule: the flush on shutdown levels silently.
-        if (player != null && plugin.isEnabled()) {
-            plugin.scheduler().runForEntity(player, () -> player.sendMessage(
+        if (player != null && lifecycle.plugin().isEnabled()) {
+            lifecycle.scheduler().runForEntity(player, () -> player.sendMessage(
                 ChatColor.GREEN + "Your base Player profession is now level " + level + "!"));
         }
     }

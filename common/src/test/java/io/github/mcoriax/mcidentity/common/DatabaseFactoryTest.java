@@ -1,5 +1,7 @@
 package io.github.mcoriax.mcidentity.common;
 
+import io.github.mcengine.mclibs.api.agent.AgentAccess;
+import io.github.mcengine.mclibs.api.agent.AgentsSettings;
 import io.github.mcoriax.mcidentity.api.db.IMCIdentityDB;
 import io.github.mcoriax.mcidentity.common.db.MySQLDB;
 import io.github.mcoriax.mcidentity.common.db.PostgreSQLDB;
@@ -9,6 +11,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import java.util.Map;
+import java.util.Optional;
 import java.util.logging.Logger;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -98,7 +101,8 @@ class DatabaseFactoryTest {
     @DisplayName("The provider is created over the named backend")
     void providerCreateUsesTheBackend() {
         MCIdentityProvider provider = MCIdentityProvider.create("sqlite", Map.of("file", "test.db"),
-            mock(IdentityServer.class), Logger.getAnonymousLogger());
+            mock(IdentityServer.class), Logger.getAnonymousLogger(),
+            new AgentAccess(new AgentsSettings(null, null), Optional::empty));
         try {
             assertFalse(provider.isRemoteStorage());
             assertTrue(provider.pingStorage().join());

@@ -1,6 +1,6 @@
 package io.github.mcoriax.mcidentity.bukkit.listeners;
 
-import io.github.mcoriax.mcidentity.bukkit.MCIdentityPlugin;
+import io.github.mcoriax.mcidentity.bukkit.MCIdentityLifecycle;
 import io.github.mcoriax.mcidentity.bukkit.util.BlockFlag;
 import io.github.mcoriax.mcidentity.bukkit.util.ExpAction;
 import io.github.mcoriax.mcidentity.bukkit.util.ExperienceManager;
@@ -51,16 +51,16 @@ public class FarmingAndRanchingExpListener implements Listener {
             Material.PITCHER_CROP
     );
 
-    private final MCIdentityPlugin plugin;
+    private final MCIdentityLifecycle lifecycle;
     private final ExperienceManager exp;
 
     /**
      * Creates the listener.
-     * @param plugin The plugin.
+     * @param lifecycle The services of the running plugin.
      */
-    public FarmingAndRanchingExpListener(MCIdentityPlugin plugin) {
-        this.plugin = plugin;
-        this.exp = plugin.experience();
+    public FarmingAndRanchingExpListener(MCIdentityLifecycle lifecycle) {
+        this.lifecycle = lifecycle;
+        this.exp = lifecycle.experience();
     }
 
     /**
@@ -103,10 +103,10 @@ public class FarmingAndRanchingExpListener implements Listener {
         }
 
         // Anti-exploit: never reward stripping at a location we already rewarded.
-        if (BlockFlag.isSet(block, plugin, STRIPPED_FLAG)) {
+        if (BlockFlag.isSet(block, lifecycle.plugin(), STRIPPED_FLAG)) {
             return;
         }
-        BlockFlag.set(block, plugin, STRIPPED_FLAG);
+        BlockFlag.set(block, lifecycle.plugin(), STRIPPED_FLAG);
 
         exp.awardExp(event.getPlayer(), ExpAction.STRIP_LOG, logType.name().toLowerCase());
     }

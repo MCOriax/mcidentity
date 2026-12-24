@@ -14,47 +14,47 @@ import java.util.function.Consumer;
  */
 final class BukkitIdentityServer implements IdentityServer {
 
-    private final MCIdentityPlugin plugin;
+    private final MCIdentityLifecycle lifecycle;
 
-    BukkitIdentityServer(MCIdentityPlugin plugin) {
-        this.plugin = plugin;
+    BukkitIdentityServer(MCIdentityLifecycle lifecycle) {
+        this.lifecycle = lifecycle;
     }
 
     @Override
     public void registerProfessions(File folder) {
-        new ProfessionConfigLoader(plugin.provider(), plugin.getLogger()).load(folder);
+        new ProfessionConfigLoader(lifecycle.provider(), lifecycle.plugin().getLogger()).load(folder);
     }
 
     @Override
     public void awardExp(UUID playerUuid, String action) {
-        onPlayer(playerUuid, player -> plugin.experience().awardExp(player, action));
+        onPlayer(playerUuid, player -> lifecycle.experience().awardExp(player, action));
     }
 
     @Override
     public void awardExp(UUID playerUuid, String action, String targetType) {
-        onPlayer(playerUuid, player -> plugin.experience().awardExp(player, action, targetType));
+        onPlayer(playerUuid, player -> lifecycle.experience().awardExp(player, action, targetType));
     }
 
     @Override
     public void awardExp(UUID playerUuid, int exp) {
-        onPlayer(playerUuid, player -> plugin.experience().awardExp(player, exp));
+        onPlayer(playerUuid, player -> lifecycle.experience().awardExp(player, exp));
     }
 
     @Override
     public void professionChanged(UUID playerUuid) {
         onPlayer(playerUuid, player -> {
-            ProfessionWearing.refresh(plugin, player);
-            plugin.provider().startEffects(playerUuid);
+            ProfessionWearing.refresh(lifecycle, player);
+            lifecycle.provider().startEffects(playerUuid);
         });
     }
 
     private void onPlayer(UUID playerUuid, Consumer<Player> work) {
         Player player = Bukkit.getPlayer(playerUuid);
         // A disabled plugin cannot schedule.
-        if (player == null || !plugin.isEnabled()) {
+        if (player == null || !lifecycle.plugin().isEnabled()) {
             return;
         }
-        plugin.scheduler().runForEntity(player, () -> {
+        lifecycle.scheduler().runForEntity(player, () -> {
             // A player who quit since then gets no effect that nothing would stop.
             if (player.isOnline()) {
                 work.accept(player);

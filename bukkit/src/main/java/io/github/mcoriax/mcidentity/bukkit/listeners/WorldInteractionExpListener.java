@@ -1,6 +1,6 @@
 package io.github.mcoriax.mcidentity.bukkit.listeners;
 
-import io.github.mcoriax.mcidentity.bukkit.MCIdentityPlugin;
+import io.github.mcoriax.mcidentity.bukkit.MCIdentityLifecycle;
 import io.github.mcoriax.mcidentity.bukkit.util.BlockFlag;
 import io.github.mcoriax.mcidentity.bukkit.util.CooldownTracker;
 import io.github.mcoriax.mcidentity.bukkit.util.ExpAction;
@@ -65,7 +65,7 @@ public class WorldInteractionExpListener implements Listener {
             Material.PITCHER_PLANT
     );
 
-    private final MCIdentityPlugin plugin;
+    private final MCIdentityLifecycle lifecycle;
     private final ExperienceManager exp;
 
     /**
@@ -79,11 +79,11 @@ public class WorldInteractionExpListener implements Listener {
 
     /**
      * Creates the listener.
-     * @param plugin The plugin.
+     * @param lifecycle The services of the running plugin.
      */
-    public WorldInteractionExpListener(MCIdentityPlugin plugin) {
-        this.plugin = plugin;
-        this.exp = plugin.experience();
+    public WorldInteractionExpListener(MCIdentityLifecycle lifecycle) {
+        this.lifecycle = lifecycle;
+        this.exp = lifecycle.experience();
     }
 
     /**
@@ -129,10 +129,10 @@ public class WorldInteractionExpListener implements Listener {
             return;
         }
         // Anti-exploit: only the first planting at a given location is rewarded.
-        if (BlockFlag.isSet(block, plugin, FLOWER_PLANTED_FLAG)) {
+        if (BlockFlag.isSet(block, lifecycle.plugin(), FLOWER_PLANTED_FLAG)) {
             return;
         }
-        BlockFlag.set(block, plugin, FLOWER_PLANTED_FLAG);
+        BlockFlag.set(block, lifecycle.plugin(), FLOWER_PLANTED_FLAG);
 
         exp.awardExp(event.getPlayer(), ExpAction.PLANT_FLOWER, block.getType().name().toLowerCase());
     }
@@ -214,10 +214,10 @@ public class WorldInteractionExpListener implements Listener {
             return;
         }
         // Anti-exploit: a suspicious block holds a single loot and is rewarded only once.
-        if (BlockFlag.isSet(block, plugin, BRUSHED_FLAG)) {
+        if (BlockFlag.isSet(block, lifecycle.plugin(), BRUSHED_FLAG)) {
             return;
         }
-        BlockFlag.set(block, plugin, BRUSHED_FLAG);
+        BlockFlag.set(block, lifecycle.plugin(), BRUSHED_FLAG);
 
         exp.awardExp(player, ExpAction.BRUSH_ARCHAEOLOGY, block.getType().name().toLowerCase());
     }
@@ -236,10 +236,10 @@ public class WorldInteractionExpListener implements Listener {
         if (block.getBlockData() instanceof EndPortalFrame frame && frame.hasEye()) {
             return;
         }
-        if (BlockFlag.isSet(block, plugin, ENDER_EYE_FLAG)) {
+        if (BlockFlag.isSet(block, lifecycle.plugin(), ENDER_EYE_FLAG)) {
             return;
         }
-        BlockFlag.set(block, plugin, ENDER_EYE_FLAG);
+        BlockFlag.set(block, lifecycle.plugin(), ENDER_EYE_FLAG);
 
         exp.awardExp(player, ExpAction.USE_ENDER_EYE_PORTAL);
     }
@@ -256,10 +256,10 @@ public class WorldInteractionExpListener implements Listener {
             return;
         }
         // Anti-exploit: only the first planting at a given pot is rewarded.
-        if (BlockFlag.isSet(block, plugin, FLOWER_POTTED_FLAG)) {
+        if (BlockFlag.isSet(block, lifecycle.plugin(), FLOWER_POTTED_FLAG)) {
             return;
         }
-        BlockFlag.set(block, plugin, FLOWER_POTTED_FLAG);
+        BlockFlag.set(block, lifecycle.plugin(), FLOWER_POTTED_FLAG);
 
         exp.awardExp(player, ExpAction.PLANT_FLOWER, item.getType().name().toLowerCase());
     }

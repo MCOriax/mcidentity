@@ -3,7 +3,7 @@ package io.github.mcoriax.mcidentity.bukkit.commands.utils;
 import io.github.mcengine.mclibs.bukkit.scheduler.PlatformScheduler;
 import io.github.mcoriax.mcidentity.api.db.IMCIdentityDB;
 import io.github.mcoriax.mcidentity.api.model.PlayerStats;
-import io.github.mcoriax.mcidentity.bukkit.MCIdentityPlugin;
+import io.github.mcoriax.mcidentity.bukkit.MCIdentityLifecycle;
 import io.github.mcoriax.mcidentity.bukkit.TestIdentity;
 import io.github.mcoriax.mcidentity.bukkit.event.MCIdentityStatAddEvent;
 import io.github.mcoriax.mcidentity.common.model.PlayerStatsRecord;
@@ -36,7 +36,7 @@ class UpdateIdentityStatsTest {
 
     private final UUID playerUuid = UUID.randomUUID();
     private final Player player = mock(Player.class);
-    private final MCIdentityPlugin plugin = mock(MCIdentityPlugin.class);
+    private final MCIdentityLifecycle lifecycle = mock(MCIdentityLifecycle.class);
     private final PluginManager pluginManager = mock(PluginManager.class);
     private final TestIdentity identity = new TestIdentity();
     private final IMCIdentityDB database = identity.database;
@@ -47,9 +47,9 @@ class UpdateIdentityStatsTest {
         bukkit = mockStatic(Bukkit.class);
         bukkit.when(Bukkit::getPluginManager).thenReturn(pluginManager);
         bukkit.when(Bukkit::isPrimaryThread).thenReturn(true);
-        when(plugin.scheduler()).thenReturn(mock(PlatformScheduler.class));
+        when(lifecycle.scheduler()).thenReturn(mock(PlatformScheduler.class));
         when(player.getUniqueId()).thenReturn(playerUuid);
-        when(plugin.provider()).thenReturn(identity.provider);
+        when(lifecycle.provider()).thenReturn(identity.provider);
         identity.join(playerUuid, "miner", 1, 0, new PlayerStatsRecord(10, 100, 20, 20, 1, 0, 0, 0, 0, 0));
     }
 
@@ -63,7 +63,7 @@ class UpdateIdentityStatsTest {
     }
 
     private void spend(String stat, int amount) {
-        UpdateIdentityStats.execute(plugin, player, identity.provider.getSession(playerUuid).orElseThrow(), stat, amount);
+        UpdateIdentityStats.execute(lifecycle, player, identity.provider.getSession(playerUuid).orElseThrow(), stat, amount);
     }
 
     @Test

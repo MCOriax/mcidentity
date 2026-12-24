@@ -1,7 +1,7 @@
 package io.github.mcoriax.mcidentity.bukkit.commands;
 
 import io.github.mcoriax.mcidentity.api.model.ActiveProfessionSession;
-import io.github.mcoriax.mcidentity.bukkit.MCIdentityPlugin;
+import io.github.mcoriax.mcidentity.bukkit.MCIdentityLifecycle;
 import io.github.mcoriax.mcidentity.bukkit.commands.utils.HandleStatsCommand;
 import io.github.mcoriax.mcidentity.bukkit.commands.utils.OpenIdentityGui;
 import io.github.mcoriax.mcidentity.bukkit.commands.utils.RenderProfessionInfo;
@@ -28,14 +28,14 @@ public class MCIdentityCommand implements CommandExecutor {
     /**
      * The plugin instance.
      */
-    private final MCIdentityPlugin plugin;
+    private final MCIdentityLifecycle lifecycle;
 
     /**
      * Creates a new MCIdentityCommand.
-     * @param plugin The plugin instance.
+     * @param lifecycle The services of the running plugin.
      */
-    public MCIdentityCommand(MCIdentityPlugin plugin) {
-        this.plugin = plugin;
+    public MCIdentityCommand(MCIdentityLifecycle lifecycle) {
+        this.lifecycle = lifecycle;
     }
 
     /**
@@ -55,7 +55,7 @@ public class MCIdentityCommand implements CommandExecutor {
 
         if (args.length == 0) {
             if (permitted(player, Permissions.USE)) {
-                OpenIdentityGui.execute(plugin, player);
+                OpenIdentityGui.execute(lifecycle, player);
             }
             return true;
         }
@@ -73,9 +73,9 @@ public class MCIdentityCommand implements CommandExecutor {
             case "help" -> handled(() -> SendHelp.execute(player));
             case "wiki" -> handled(() -> SendWiki.execute(player));
             case "check" -> handled(() -> handleCheck(player));
-            case "stats" -> handled(() -> HandleStatsCommand.execute(plugin, player, args));
+            case "stats" -> handled(() -> HandleStatsCommand.execute(lifecycle, player, args));
             case "wear" -> handled(() -> handleWear(player, args));
-            case "unwear" -> handled(() -> ProfessionWearing.unwear(plugin, player, false));
+            case "unwear" -> handled(() -> ProfessionWearing.unwear(lifecycle, player, false));
             default -> false;
         };
     }
@@ -114,7 +114,7 @@ public class MCIdentityCommand implements CommandExecutor {
             player.sendMessage(ChatColor.RED + "Usage: /identity wear <profession>");
             return;
         }
-        ProfessionWearing.wear(plugin, player, args[1], false);
+        ProfessionWearing.wear(lifecycle, player, args[1], false);
     }
 
     /**
@@ -122,11 +122,11 @@ public class MCIdentityCommand implements CommandExecutor {
      * @param player The player who issued the command.
      */
     private void handleCheck(Player player) {
-        Optional<ActiveProfessionSession> session = plugin.provider().getSession(player.getUniqueId());
+        Optional<ActiveProfessionSession> session = lifecycle.provider().getSession(player.getUniqueId());
         if (session.isEmpty()) {
             player.sendMessage(ChatColor.RED + "Your profession data is not loaded yet!");
             return;
         }
-        RenderProfessionInfo.execute(plugin, player, session.get());
+        RenderProfessionInfo.execute(lifecycle, player, session.get());
     }
 }

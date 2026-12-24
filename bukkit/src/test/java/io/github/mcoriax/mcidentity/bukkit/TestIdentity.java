@@ -1,5 +1,7 @@
 package io.github.mcoriax.mcidentity.bukkit;
 
+import io.github.mcengine.mclibs.api.agent.AgentAccess;
+import io.github.mcengine.mclibs.api.agent.AgentsSettings;
 import io.github.mcoriax.mcidentity.api.db.IMCIdentityDB;
 import io.github.mcoriax.mcidentity.api.model.PlayerStats;
 import io.github.mcoriax.mcidentity.common.IdentityServer;
@@ -23,7 +25,8 @@ public final class TestIdentity {
 
     public final IMCIdentityDB database = mock(IMCIdentityDB.class);
     public final MCIdentityProvider provider =
-        new MCIdentityProvider(database, mock(IdentityServer.class), Logger.getAnonymousLogger());
+        new MCIdentityProvider(database, mock(IdentityServer.class), Logger.getAnonymousLogger(),
+            new AgentAccess(new AgentsSettings(null, null), Optional::empty));
 
     public TestIdentity() {
         when(database.updateProgress(any(), anyString(), any())).thenReturn(CompletableFuture.completedFuture(null));

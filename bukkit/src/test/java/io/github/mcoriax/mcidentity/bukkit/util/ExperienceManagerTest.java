@@ -5,12 +5,13 @@ import io.github.mcoriax.mcidentity.api.effect.ProfessionEffect;
 import io.github.mcoriax.mcidentity.api.model.ActiveProfessionSession;
 import io.github.mcengine.mclibs.bukkit.scheduler.PlatformScheduler;
 import io.github.mcoriax.mcidentity.api.model.ProfessionDefinition;
-import io.github.mcoriax.mcidentity.bukkit.MCIdentityPlugin;
+import io.github.mcoriax.mcidentity.bukkit.MCIdentityLifecycle;
 import io.github.mcoriax.mcidentity.bukkit.TestIdentity;
 import io.github.mcoriax.mcidentity.common.BaseProfession;
 import io.github.mcoriax.mcidentity.common.model.PlayerStatsRecord;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.InventoryView;
+import org.bukkit.plugin.java.JavaPlugin;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -51,11 +52,13 @@ class ExperienceManagerTest {
         when(probe.id()).thenReturn("probe");
         when(player.getUniqueId()).thenReturn(playerUuid);
 
-        MCIdentityPlugin plugin = mock(MCIdentityPlugin.class);
+        MCIdentityLifecycle lifecycle = mock(MCIdentityLifecycle.class);
+        JavaPlugin plugin = mock(JavaPlugin.class);
+        when(lifecycle.plugin()).thenReturn(plugin);
         when(plugin.getLogger()).thenReturn(Logger.getAnonymousLogger());
-        when(plugin.scheduler()).thenReturn(scheduler);
-        when(plugin.provider()).thenReturn(identity.provider);
-        experience = new ExperienceManager(plugin);
+        when(lifecycle.scheduler()).thenReturn(scheduler);
+        when(lifecycle.provider()).thenReturn(identity.provider);
+        experience = new ExperienceManager(lifecycle);
 
         identity.provider.registerProfession(ProfessionDefinition.builder(MINER).levels(MAX_LEVEL, EXP_UP)
             .expAction("jump", "5")

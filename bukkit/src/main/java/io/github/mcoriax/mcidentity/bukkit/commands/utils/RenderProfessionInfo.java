@@ -2,7 +2,7 @@ package io.github.mcoriax.mcidentity.bukkit.commands.utils;
 
 import io.github.mcoriax.mcidentity.api.model.ActiveProfessionSession;
 import io.github.mcoriax.mcidentity.api.model.PlayerStats;
-import io.github.mcoriax.mcidentity.bukkit.MCIdentityPlugin;
+import io.github.mcoriax.mcidentity.bukkit.MCIdentityLifecycle;
 import org.bukkit.ChatColor;
 import org.bukkit.entity.Player;
 
@@ -16,15 +16,15 @@ public final class RenderProfessionInfo {
 
     /**
      * Renders the session to the player's chat.
-     * @param plugin The plugin instance.
+     * @param lifecycle The services of the running plugin.
      * @param player The player to display info to.
      * @param session The player's cached session.
      */
-    public static void execute(MCIdentityPlugin plugin, Player player, ActiveProfessionSession session) {
+    public static void execute(MCIdentityLifecycle lifecycle, Player player, ActiveProfessionSession session) {
         PlayerStats stats = session.stats();
         player.sendMessage("" + ChatColor.GOLD + ChatColor.BOLD + "--- Profession Data ---");
 
-        player.sendMessage(infoLine("Profession", plugin.provider().getProfession(session.professionCode()).displayName(), ChatColor.GREEN));
+        player.sendMessage(infoLine("Profession", lifecycle.provider().getProfession(session.professionCode()).displayName(), ChatColor.GREEN));
         player.sendMessage(infoLine("Level", String.valueOf(session.progress().getLevel()), ChatColor.YELLOW));
         player.sendMessage(infoLine("Exp", String.valueOf(session.progress().getExp()), ChatColor.YELLOW));
         player.sendMessage(infoLine("Stat Points", String.valueOf(stats.getStatPoints()), ChatColor.YELLOW));

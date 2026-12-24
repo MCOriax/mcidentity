@@ -1,6 +1,6 @@
 package io.github.mcoriax.mcidentity.bukkit.listeners;
 
-import io.github.mcoriax.mcidentity.bukkit.MCIdentityPlugin;
+import io.github.mcoriax.mcidentity.bukkit.MCIdentityLifecycle;
 import io.github.mcoriax.mcidentity.bukkit.listeners.utils.OnInventoryClick;
 import io.github.mcoriax.mcidentity.bukkit.listeners.utils.OnPlayerDeath;
 import io.github.mcoriax.mcidentity.bukkit.listeners.utils.OnPlayerJoin;
@@ -20,14 +20,14 @@ public class MCIdentityListener implements Listener {
     /**
      * The plugin instance.
      */
-    private final MCIdentityPlugin plugin;
+    private final MCIdentityLifecycle lifecycle;
 
     /**
      * Creates a new MCIdentityListener.
-     * @param plugin The plugin instance.
+     * @param lifecycle The services of the running plugin.
      */
-    public MCIdentityListener(MCIdentityPlugin plugin) {
-        this.plugin = plugin;
+    public MCIdentityListener(MCIdentityLifecycle lifecycle) {
+        this.lifecycle = lifecycle;
     }
 
     /**
@@ -36,7 +36,7 @@ public class MCIdentityListener implements Listener {
      */
     @EventHandler
     public void onPlayerJoin(PlayerJoinEvent event) {
-        OnPlayerJoin.execute(plugin, event);
+        OnPlayerJoin.execute(lifecycle, event);
     }
 
     /**
@@ -45,7 +45,7 @@ public class MCIdentityListener implements Listener {
      */
     @EventHandler
     public void onPlayerQuit(PlayerQuitEvent event) {
-        OnPlayerQuit.execute(plugin, event);
+        OnPlayerQuit.execute(lifecycle, event);
     }
 
     /**
@@ -54,7 +54,7 @@ public class MCIdentityListener implements Listener {
      */
     @EventHandler
     public void onInventoryClick(InventoryClickEvent event) {
-        OnInventoryClick.execute(plugin, event);
+        OnInventoryClick.execute(lifecycle, event);
     }
 
     /**
@@ -63,6 +63,6 @@ public class MCIdentityListener implements Listener {
      */
     @EventHandler
     public void onPlayerDeath(PlayerDeathEvent event) {
-        OnPlayerDeath.execute(plugin, event);
+        OnPlayerDeath.execute(lifecycle, event);
     }
 }

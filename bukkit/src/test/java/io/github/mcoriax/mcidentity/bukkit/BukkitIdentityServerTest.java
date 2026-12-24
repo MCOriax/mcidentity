@@ -8,6 +8,7 @@ import io.github.mcoriax.mcidentity.common.MCIdentityProvider;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.event.entity.PlayerDeathEvent;
+import org.bukkit.plugin.java.JavaPlugin;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -36,8 +37,8 @@ class BukkitIdentityServerTest {
     private final PlatformScheduler scheduler = mock(PlatformScheduler.class);
     private final ExperienceManager experience = mock(ExperienceManager.class);
     private final MCIdentityProvider provider = mock(MCIdentityProvider.class);
-    private final MCIdentityPlugin plugin = mock(MCIdentityPlugin.class);
-    private final BukkitIdentityServer server = new BukkitIdentityServer(plugin);
+    private final MCIdentityLifecycle lifecycle = mock(MCIdentityLifecycle.class);
+    private final BukkitIdentityServer server = new BukkitIdentityServer(lifecycle);
     private MockedStatic<Bukkit> bukkit;
 
     @BeforeEach
@@ -45,11 +46,13 @@ class BukkitIdentityServerTest {
         bukkit = mockStatic(Bukkit.class);
         bukkit.when(() -> Bukkit.getPlayer(playerUuid)).thenReturn(player);
         when(player.getUniqueId()).thenReturn(playerUuid);
+        JavaPlugin plugin = mock(JavaPlugin.class);
+        when(lifecycle.plugin()).thenReturn(plugin);
         when(plugin.isEnabled()).thenReturn(true);
-        when(plugin.scheduler()).thenReturn(scheduler);
-        when(plugin.experience()).thenReturn(experience);
-        when(plugin.provider()).thenReturn(provider);
-        when(plugin.visuals()).thenReturn(mock(IdentityVisuals.class));
+        when(lifecycle.scheduler()).thenReturn(scheduler);
+        when(lifecycle.experience()).thenReturn(experience);
+        when(lifecycle.provider()).thenReturn(provider);
+        when(lifecycle.visuals()).thenReturn(mock(IdentityVisuals.class));
         doAnswer(call -> {
             call.<Runnable>getArgument(1).run();
             return null;
@@ -95,7 +98,7 @@ class BukkitIdentityServerTest {
         PlayerDeathEvent event = mock(PlayerDeathEvent.class);
         when(event.getEntity()).thenReturn(player);
 
-        OnPlayerDeath.execute(plugin, event);
+        OnPlayerDeath.execute(lifecycle, event);
 
         verify(scheduler, times(3)).runForEntityLater(any(), any(), anyLong());
         verify(provider).startEffects(playerUuid);

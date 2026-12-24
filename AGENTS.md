@@ -36,6 +36,7 @@ MCIdentity is a Minecraft profession manager for SpigotMC, PaperMC and Folia, sh
 ## Key Boundaries
 
 - `MCIdentityProvider` holds the whole API and only delegates; everything else calls it. See [Decision 0007](.agents/decisions/0007-one-api-file.md).
+- `MCIdentityPlugin` holds only what the server calls and hands it to `MCIdentityLifecycle`. Put API in `MCIdentityProvider`, never in the plugin class.
 - `api` and `common` never import a platform type. See [Module Isolation](.agents/architecture/module-isolation.md).
 - All persistence goes through `IMCIdentityDB`. See [Storage Abstraction](.agents/storage/storage-abstraction.md).
 - Nothing blocks the game thread; world and player work runs through `PlatformScheduler`. See [Async First Policy](.agents/threading/async-first-policy.md) and [Folia Threading Model](.agents/threading/folia-threading-model.md).

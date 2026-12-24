@@ -1,6 +1,6 @@
 package io.github.mcoriax.mcidentity.bukkit.listeners;
 
-import io.github.mcoriax.mcidentity.bukkit.MCIdentityPlugin;
+import io.github.mcoriax.mcidentity.bukkit.MCIdentityLifecycle;
 import io.github.mcoriax.mcidentity.bukkit.util.BlockFlag;
 import io.github.mcoriax.mcidentity.bukkit.util.CooldownTracker;
 import io.github.mcoriax.mcidentity.bukkit.util.ExpAction;
@@ -35,7 +35,7 @@ public class InteractionAndArtExpListener implements Listener {
     /** Metadata flag marking a pumpkin that was already rewarded for carving. */
     private static final String CARVED_FLAG = "mcidentity_carved";
 
-    private final MCIdentityPlugin plugin;
+    private final MCIdentityLifecycle lifecycle;
     private final ExperienceManager exp;
 
     /**
@@ -49,11 +49,11 @@ public class InteractionAndArtExpListener implements Listener {
 
     /**
      * Creates the listener.
-     * @param plugin The plugin.
+     * @param lifecycle The services of the running plugin.
      */
-    public InteractionAndArtExpListener(MCIdentityPlugin plugin) {
-        this.plugin = plugin;
-        this.exp = plugin.experience();
+    public InteractionAndArtExpListener(MCIdentityLifecycle lifecycle) {
+        this.lifecycle = lifecycle;
+        this.exp = lifecycle.experience();
     }
 
     /**
@@ -137,10 +137,10 @@ public class InteractionAndArtExpListener implements Listener {
         if (item == null || item.getType() != Material.SHEARS) {
             return;
         }
-        if (BlockFlag.isSet(block, plugin, CARVED_FLAG)) {
+        if (BlockFlag.isSet(block, lifecycle.plugin(), CARVED_FLAG)) {
             return;
         }
-        BlockFlag.set(block, plugin, CARVED_FLAG);
+        BlockFlag.set(block, lifecycle.plugin(), CARVED_FLAG);
 
         exp.awardExp(player, ExpAction.CARVE_PUMPKIN);
     }

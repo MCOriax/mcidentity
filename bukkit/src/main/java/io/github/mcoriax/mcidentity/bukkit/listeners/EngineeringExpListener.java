@@ -1,6 +1,6 @@
 package io.github.mcoriax.mcidentity.bukkit.listeners;
 
-import io.github.mcoriax.mcidentity.bukkit.MCIdentityPlugin;
+import io.github.mcoriax.mcidentity.bukkit.MCIdentityLifecycle;
 import io.github.mcoriax.mcidentity.bukkit.util.BlockFlag;
 import io.github.mcoriax.mcidentity.bukkit.util.ExpAction;
 import io.github.mcoriax.mcidentity.bukkit.util.ExperienceManager;
@@ -60,16 +60,16 @@ public class EngineeringExpListener implements Listener {
             Material.NOTE_BLOCK
     );
 
-    private final MCIdentityPlugin plugin;
+    private final MCIdentityLifecycle lifecycle;
     private final ExperienceManager exp;
 
     /**
      * Creates the listener.
-     * @param plugin The plugin.
+     * @param lifecycle The services of the running plugin.
      */
-    public EngineeringExpListener(MCIdentityPlugin plugin) {
-        this.plugin = plugin;
-        this.exp = plugin.experience();
+    public EngineeringExpListener(MCIdentityLifecycle lifecycle) {
+        this.lifecycle = lifecycle;
+        this.exp = lifecycle.experience();
     }
 
     /**
@@ -84,17 +84,17 @@ public class EngineeringExpListener implements Listener {
 
         if (type == Material.CONDUIT) {
             // Anti-exploit: only the first placement at a given location is rewarded.
-            if (BlockFlag.isSet(block, plugin, CONDUIT_FLAG)) {
+            if (BlockFlag.isSet(block, lifecycle.plugin(), CONDUIT_FLAG)) {
                 return;
             }
-            BlockFlag.set(block, plugin, CONDUIT_FLAG);
+            BlockFlag.set(block, lifecycle.plugin(), CONDUIT_FLAG);
             exp.awardExp(player, ExpAction.ACTIVATE_CONDUIT);
         } else if (isRedstoneComponent(type)) {
             // Anti-exploit: only the first placement at a given location is rewarded.
-            if (BlockFlag.isSet(block, plugin, REDSTONE_FLAG)) {
+            if (BlockFlag.isSet(block, lifecycle.plugin(), REDSTONE_FLAG)) {
                 return;
             }
-            BlockFlag.set(block, plugin, REDSTONE_FLAG);
+            BlockFlag.set(block, lifecycle.plugin(), REDSTONE_FLAG);
             exp.awardExp(player, ExpAction.PLACE_REDSTONE, type.name().toLowerCase());
         }
     }
