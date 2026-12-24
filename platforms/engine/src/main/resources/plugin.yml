@@ -14,6 +14,7 @@ softdepend:
   - MCMultiverse
   - MCRealm
 author: MCOriax
+website: https://github.com/MCOriax/mcidentity
 description: A universal plugin for SpigotMC, PaperMC, and Folia
 
 permissions:
@@ -42,6 +43,7 @@ permissions:
       mcoriax.mcidentity.command.wear: true
       mcoriax.mcidentity.command.unwear: true
       mcoriax.mcidentity.profession.*: true
+      mcoriax.mcidentity.command.version: true
 
   mcoriax.mcidentity.profession.*:
     description: Wear every profession. Revoke it and grant mcoriax.mcidentity.profession.<code> to limit which professions a player may wear
@@ -74,3 +76,7 @@ permissions:
   mcoriax.mcidentity.command.unwear:
     description: Take off the worn profession with /identity unwear
     default: true
+
+  mcoriax.mcidentity.command.version:
+    description: Check for a newer version with /identity version check
+    default: op

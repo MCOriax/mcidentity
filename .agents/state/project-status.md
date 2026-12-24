@@ -23,6 +23,7 @@ updated: 2026-12-24
 - Storage helpers shared with the add-ons: complete, see [[0005-shared-code-from-mclibs]]
 - MCAgents tool definitions with permission nodes in `tools/`: complete, see [[repository-map]]
 - Publish and Release workflows: complete, see [[ci-pipeline]]
+- `/identity version check` and one check after every server start, through `PluginVersions` of MCLibs.
 
 ## Build and Test Health
 

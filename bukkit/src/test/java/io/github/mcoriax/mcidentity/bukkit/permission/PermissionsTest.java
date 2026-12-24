@@ -31,7 +31,7 @@ class PermissionsTest {
     /**
      * The nodes that must default to operators only.
      */
-    private static final Set<String> OPERATOR_NODES = Set.of(Permissions.ALL);
+    private static final Set<String> OPERATOR_NODES = Set.of(Permissions.ALL, Permissions.VERSION);
 
     /**
      * Reads the {@code permissions} section of {@code plugin.yml}.
@@ -101,6 +101,7 @@ class PermissionsTest {
             assertTrue(all.getBoolean(node), "wildcard misses " + node);
         }
         assertTrue(all.getBoolean(Permissions.USE), "wildcard misses " + Permissions.USE);
+        assertTrue(all.getBoolean(Permissions.VERSION), "wildcard misses " + Permissions.VERSION);
         assertTrue(all.getBoolean(Permissions.PROFESSION_ALL), "wildcard misses " + Permissions.PROFESSION_ALL);
     }
 

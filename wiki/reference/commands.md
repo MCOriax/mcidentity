@@ -12,10 +12,12 @@
 - `/identity unwear`: Take off the worn profession and return to the base `player` profession. Fires the cancellable `MCProfessionUnequipEvent`.
 - `/identity stats` or `/identity stats get`: View your unspent stat points.
 - `/identity stats add <stat_type> <amount>`: Spend stat points on `energy`, `health`, `food`, `strength`, `defense`, `wisdom`, `luck`, `agility`, or `resilience` (for example `/identity stats add food 5`).
+- `/identity version check`: Check for a newer version, see [Version check](#version-check).
 
 ## Permissions
 
-Every sub-command checks its own node, and every node defaults to `true`. `/help`, tab
+Every sub-command checks its own node. Every node defaults to `true`, except the one of the
+version check. `/help`, tab
 completion and the command itself all read the same node, so a player is neither shown nor
 allowed a sub-command they lack.
 
@@ -28,6 +30,7 @@ allowed a sub-command they lack.
 | `/identity stats [get\|add]` | `mcoriax.mcidentity.command.stats` | `true` |
 | `/identity wear` | `mcoriax.mcidentity.command.wear` | `true` |
 | `/identity unwear` | `mcoriax.mcidentity.command.unwear` | `true` |
+| `/identity version check` | `mcoriax.mcidentity.command.version` | `op` |
 
 ### Wearing a profession
 
@@ -43,3 +46,10 @@ The base `player` profession needs no node. To limit a group to some professions
 
 - `mcoriax.mcidentity.*` (`op`): every command node, every AI tool node, and
   `mcoriax.mcidentity.profession.*`.
+
+## Version check
+
+`/identity version check` compares the running version with the newest `v{version}` tag of
+[MCOriax/mcidentity](https://github.com/MCOriax/mcidentity) and tells you the result. The plugin does the same
+once after every server start, and writes the result to the server log. A `/reload` does not
+repeat it. The command needs `mcoriax.mcidentity.command.version`, which operators have by default.

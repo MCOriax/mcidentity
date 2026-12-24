@@ -6,6 +6,7 @@ import io.github.mcengine.mclibs.bukkit.agent.AgentServices;
 import io.github.mcengine.mclibs.bukkit.agent.AgentsConfig;
 import io.github.mcengine.mclibs.bukkit.scheduler.PlatformScheduler;
 import io.github.mcengine.mclibs.bukkit.scheduler.PlatformSchedulers;
+import io.github.mcengine.mclibs.bukkit.version.PluginVersions;
 import io.github.mcoriax.mcidentity.bukkit.bridge.mcagents.BukkitIdentityToolPort;
 import io.github.mcoriax.mcidentity.bukkit.commands.MCIdentityCommand;
 import io.github.mcoriax.mcidentity.bukkit.config.DatabaseOptions;
@@ -15,6 +16,7 @@ import io.github.mcoriax.mcidentity.bukkit.listeners.PlayerLoginListener;
 import io.github.mcoriax.mcidentity.bukkit.listeners.PlayerRespawnListener;
 import io.github.mcoriax.mcidentity.bukkit.listeners.ProfessionNameTagListener;
 import io.github.mcoriax.mcidentity.bukkit.listeners.StatsListener;
+import io.github.mcoriax.mcidentity.bukkit.permission.Permissions;
 import io.github.mcoriax.mcidentity.bukkit.storage.StorageRetry;
 import io.github.mcoriax.mcidentity.bukkit.tabcompleter.MCIdentityTabCompleter;
 import io.github.mcoriax.mcidentity.bukkit.util.ExperienceManager;
@@ -157,6 +159,7 @@ public final class MCIdentityLifecycle {
         PluginCommand command = plugin.getCommand("identity");
         command.setExecutor(new MCIdentityCommand(this));
         command.setTabCompleter(new MCIdentityTabCompleter(provider));
+        PluginVersions.enable(plugin, "identity", Permissions.VERSION);
     }
 
     private void registerListeners() {

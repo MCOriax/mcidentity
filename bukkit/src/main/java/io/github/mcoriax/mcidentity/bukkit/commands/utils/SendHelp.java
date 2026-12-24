@@ -20,6 +20,7 @@ public class SendHelp {
         sendIfPermitted(player, Permissions.STATS, helpLine("/identity stats <get|add>", "View or upgrade your stats."));
         sendIfPermitted(player, Permissions.WEAR, helpLine("/identity wear <profession>", "Wear a profession."));
         sendIfPermitted(player, Permissions.UNWEAR, helpLine("/identity unwear", "Take off your profession and return to the base Player profession."));
+        sendIfPermitted(player, Permissions.VERSION, helpLine("/identity version check", "Check for a newer version."));
     }
 
     /**
