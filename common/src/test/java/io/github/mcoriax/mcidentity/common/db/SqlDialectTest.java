@@ -34,7 +34,7 @@ class SqlDialectTest {
         private final Connection connection;
 
         TestMySQLDB(Connection connection) {
-            super("localhost", 3306, "db", "user", "pass");
+            super("localhost", 3306, "db", "user", "pass", false);
             this.connection = connection;
         }
 
@@ -51,7 +51,7 @@ class SqlDialectTest {
         private final Connection connection;
 
         TestPostgreSQLDB(Connection connection) {
-            super("localhost", 5432, "db", "user", "pass");
+            super("localhost", 5432, "db", "user", "pass", false);
             this.connection = connection;
         }
 

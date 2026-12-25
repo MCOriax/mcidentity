@@ -3,7 +3,7 @@ name: mcidentity-change-stats
 description: Lets another plugin raise, lower or replace the stats and stat points that MCIdentity keeps for a player. Use it when a potion, a shop or a quest of your plugin changes strength, health or another stat for good.
 metadata:
   tags: agents/skill plugin/mcidentity
-  updated: "2026-12-24"
+  updated: "2026-12-25"
 ---
 
 # Change the Stats of a Player
@@ -50,11 +50,11 @@ Not for healing a player, and not for a bonus that ends: nothing takes it back w
    ```java
    package com.example.myplugin;
 
-   import io.github.mcoriax.mcidentity.api.model.PlayerStats;
    import io.github.mcoriax.mcidentity.common.MCIdentityProvider;
    import io.github.mcoriax.mcidentity.common.model.PlayerStatsRecord;
    import org.bukkit.Bukkit;
 
+   import java.util.Map;
    import java.util.Optional;
    import java.util.UUID;
    import java.util.concurrent.CompletableFuture;
@@ -82,13 +82,15 @@ Not for healing a player, and not for a bonus that ends: nothing takes it back w
        /** Gives stat points that the player can spend. */
        public static CompletableFuture<Void> addStatPoints(UUID player, int points) {
            MCIdentityProvider provider = provider();
-           if (provider == null) {
-               return CompletableFuture.completedFuture(null);
-           }
-           return provider.getStats(player).thenCompose((Optional<PlayerStats> stats) -> stats.isEmpty()
-               ? CompletableFuture.completedFuture(null)
-               : provider.updateStats(player, PlayerStatsRecord.copyOf(stats.get())
-                   .withStatPoints(stats.get().getStatPoints() + points)));
+           return provider == null ? CompletableFuture.completedFuture(null)
+               : provider.changeStats(player, Map.of("stat_points", points)).thenApply(stats -> null);
+       }
+
+       /** Trades 10 luck for 5 strength. False when the player has too little luck; nothing changes then. */
+       public static CompletableFuture<Boolean> tradeLuck(UUID player) {
+           MCIdentityProvider provider = provider();
+           return provider == null ? CompletableFuture.completedFuture(false)
+               : provider.changeStats(player, Map.of("luck", -10, "strength", 5)).thenApply(Optional::isPresent);
        }
 
        /** Puts every stat back to what a new player has. */
@@ -109,18 +111,19 @@ Not for healing a player, and not for a bonus that ends: nothing takes it back w
 | Function of `MCIdentityProvider` | What it does |
 |---|---|
 | `CompletableFuture<Void> addStat(UUID, String name, int amount)` | Adds to one stat. Costs no stat points. An unknown name changes nothing. |
+| `CompletableFuture<Optional<PlayerStats>> changeStats(UUID, Map<String, Integer>)` | Adds to several stats at once, all or nothing. The name `stat_points` works too. Empty when a value would fall below 0 or the player never joined. An unknown name fails the future. |
 | `CompletableFuture<Void> updateStats(UUID, PlayerStats)` | Replaces all stats and the stat points |
 | `CompletableFuture<Optional<PlayerStats>> getStats(UUID)` | The stored stats, or empty when the player never joined |
 
 - The names: `energy`, `health`, `food`, `strength`, `defense`, `wisdom`, `luck`, `agility`, `resilience`. `health`, `energy` and `food` are the maximum of the bars.
 - `new PlayerStatsRecord(statPoints, energy, health, food, strength, defense, wisdom, luck, agility, resilience)` sets every value yourself.
-- Prefer `addStat` for one stat. `updateStats` writes all of them, so a change that happens between your read and your write is lost.
+- Prefer `addStat` for one stat and `changeStats` for more. `updateStats` writes all of them, so a change that happens between your read and your write is lost.
 - `starting()` is 0 stat points, 100 energy, 20 health, 20 food and 0 of the rest.
 
 ## Failures and Threads
 
-- Every function can be called from any thread, for online and offline players. An online player has the new stats at once or as soon as the future completes.
-- A storage failure is logged by MCIdentity, and the future still completes.
+- Every function can be called from any thread, for online and offline players. An online player has the new stats as soon as the future completes.
+- A storage failure is logged by MCIdentity, and the future completes with the error. Nothing was changed then.
 - The futures complete on a storage thread. Before you touch the player there, go back to the thread of the player: `player.getScheduler().run(plugin, task -> ..., null)` on PaperMC and Folia, or `Bukkit.getScheduler().runTask(plugin, ...)` on SpigotMC.
 
 ## Without the Plugin

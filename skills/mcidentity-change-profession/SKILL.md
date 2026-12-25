@@ -3,7 +3,7 @@ name: mcidentity-change-profession
 description: Lets another plugin put a player into a MCIdentity profession or take them out of it, with or without the cooldown. Use it when a quest, a shop or an admin command of your plugin decides what a player wears.
 metadata:
   tags: agents/skill plugin/mcidentity
-  updated: "2026-12-24"
+  updated: "2026-12-25"
 ---
 
 # Change the Profession of a Player
@@ -110,7 +110,7 @@ Not for giving a level or EXP.
 
 | Function of `MCIdentityProvider` | What it does |
 |---|---|
-| `CompletableFuture<Void> setActiveProfession(UUID, String code)` | Stores the profession. An online player wears it at once, and its effects start. |
+| `CompletableFuture<Void> setActiveProfession(UUID, String code)` | Stores the profession. An online player wears it as soon as it is stored, and its effects start. |
 | `CompletableFuture<Void> clearActiveProfession(UUID)` | The same with the base profession `player` |
 | `CompletableFuture<Void> logAction(UUID, String code, ActionType)` | Adds an entry to the stored log: `ActionType.EQUIP` or `ActionType.UNEQUIP` |
 | `boolean isOnSwapCooldown(UUID)`, `long getRemainingSwapCooldownMillis(UUID)` | Whether and how long the player has to wait. The time is `profession_swap_cooldown` of the server; 0 means never. |
@@ -119,7 +119,7 @@ Not for giving a level or EXP.
 
 - A player keeps the level and the EXP of every profession. They go on where they stopped.
 - Every function can be called from any thread, for online and offline players.
-- A storage failure is logged by MCIdentity, and the future still completes. An online player then wears the profession until they quit.
+- A storage failure is logged by MCIdentity, and the future completes with the error. Nothing was changed then.
 - The futures complete on a storage thread. Before you touch the player there, go back to the thread of the player: `player.getScheduler().run(plugin, task -> ..., null)` on PaperMC and Folia, or `Bukkit.getScheduler().runTask(plugin, ...)` on SpigotMC. `player.sendMessage` works from any thread.
 
 ## Without the Plugin

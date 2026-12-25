@@ -11,7 +11,6 @@ import java.util.logging.Logger;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
-import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /**
@@ -33,11 +32,14 @@ class DatabaseWorkerTest {
     }
 
     @Test
-    void aDriverFailureDegrades() {
+    void onlyAReadWithAFallbackHidesADriverFailure() {
         assertEquals("fallback", worker.read("fallback", () -> {
             throw new SQLException("down");
         }).join());
-        assertNull(worker.write(() -> {
+        assertThrows(CompletionException.class, () -> worker.readOrThrow(() -> {
+            throw new SQLException("down");
+        }).join());
+        assertThrows(CompletionException.class, () -> worker.write(() -> {
             throw new SQLException("down");
         }).join());
     }

@@ -1,8 +1,11 @@
 package io.github.mcoriax.mcidentity.common.db;
 
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.UnaryOperator;
+import java.util.stream.Collectors;
 
 /**
  * The finished per-stat statements of the relational backends.
@@ -52,6 +55,20 @@ final class StatStatements {
      */
     static String add(String statKey) {
         return ADD_STAT_SQL.get(statKey);
+    }
+
+    /**
+     * Builds the statement that adds to several columns unless one of them would fall below zero.
+     * Every column takes its amount twice: first all in order, then the player, then all again.
+     * @param columns The columns, checked here against the allow-list.
+     * @return The statement.
+     */
+    static String change(Collection<String> columns) {
+        StatKeys.requireChangeable(Set.copyOf(columns));
+        return "UPDATE player_stats SET "
+            + columns.stream().map(column -> column + " = " + column + " + ?").collect(Collectors.joining(", "))
+            + " WHERE player_uuid = ?"
+            + columns.stream().map(column -> " AND " + column + " + ? >= 0").collect(Collectors.joining());
     }
 
     /**

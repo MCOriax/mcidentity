@@ -1,5 +1,6 @@
 package io.github.mcoriax.mcidentity.bukkit.commands.utils;
 
+import java.util.Map;
 import io.github.mcengine.mclibs.bukkit.scheduler.PlatformScheduler;
 import io.github.mcoriax.mcidentity.api.db.IMCIdentityDB;
 import io.github.mcoriax.mcidentity.api.model.PlayerStats;
@@ -63,7 +64,7 @@ class UpdateIdentityStatsTest {
     }
 
     private void spend(String stat, int amount) {
-        UpdateIdentityStats.execute(lifecycle, player, identity.provider.getSession(playerUuid).orElseThrow(), stat, amount);
+        UpdateIdentityStats.execute(lifecycle, player, stat, amount);
     }
 
     @Test
@@ -79,7 +80,7 @@ class UpdateIdentityStatsTest {
         assertEquals(4, event.getAmount());
         assertEquals(5, stats().getStrength());
         assertEquals(6, stats().getStatPoints());
-        verify(database).updateStats(any(), any());
+        verify(database).changeStats(playerUuid, Map.of("stat_points", -4, "strength", 4));
     }
 
     @Test
@@ -93,7 +94,7 @@ class UpdateIdentityStatsTest {
 
         assertEquals(1, stats().getStrength());
         assertEquals(10, stats().getStatPoints());
-        verify(database, never()).updateStats(any(), any());
+        verify(database, never()).changeStats(any(), any());
     }
 
     @Test

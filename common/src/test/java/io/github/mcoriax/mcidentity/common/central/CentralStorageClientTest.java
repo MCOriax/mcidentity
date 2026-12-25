@@ -105,16 +105,17 @@ class CentralStorageClientTest {
     }
 
     /**
-     * Writes complete normally even when the server rejects them.
+     * A write that did not happen, and a strict read, tell the caller.
      * @throws Exception On a transport failure.
      */
     @Test
-    void writeNeverFailsTheFuture() throws Exception {
+    void aFailureReachesTheCaller() throws Exception {
         JsonObject body = new JsonObject();
-        assertNull(client.write("POST", "/broken", body).get());
-        assertEquals(1, auths.size());
+        assertThrows(ExecutionException.class, () -> client.write("POST", "/broken", body).get());
+        assertThrows(ExecutionException.class, () -> client.<Integer>readOrThrow("/broken", -1, json -> 1).get());
+        assertEquals(-1, client.<Integer>readOrThrow("/missing", -1, json -> 1).get());
         server.stop(0);
-        assertDoesNotThrow(() -> client.write("POST", "/ok", body).get());
+        assertThrows(ExecutionException.class, () -> client.write("POST", "/ok", body).get());
     }
 
     /**

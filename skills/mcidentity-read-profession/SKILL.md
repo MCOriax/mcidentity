@@ -3,7 +3,7 @@ name: mcidentity-read-profession
 description: Lets another plugin read which MCIdentity profession a player wears and which professions the server has. Use it when an item, a door or a menu of your plugin depends on the profession of the player.
 metadata:
   tags: agents/skill plugin/mcidentity
-  updated: "2026-12-24"
+  updated: "2026-12-25"
 ---
 
 # Read the Profession of a Player
@@ -129,7 +129,7 @@ Not for the level or the stats of a player.
 
 ## Failures and Threads
 
-- A storage failure is logged by MCIdentity, and the future completes with an empty result.
+- A storage failure is logged by MCIdentity, and the future completes with the error. An empty result only means that nothing is stored.
 - The future completes on a storage thread. Before you touch the player there, go back to the thread of the player: `player.getScheduler().run(plugin, task -> ..., null)` on PaperMC and Folia, or `Bukkit.getScheduler().runTask(plugin, ...)` on SpigotMC.
 
 ## Without the Plugin

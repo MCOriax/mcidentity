@@ -4,6 +4,7 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.TimeUnit;
 import java.util.function.Supplier;
 
 /**
@@ -58,8 +59,13 @@ final class PlayerQueue {
      * @return A future that completes when every call queued now has ended. It never fails.
      */
     CompletableFuture<Void> drained() {
+        if (tails.isEmpty()) {
+            return CompletableFuture.completedFuture(null);
+        }
         return CompletableFuture.allOf(tails.values().stream()
             .map(tail -> tail.handle((value, error) -> null))
-            .toArray(CompletableFuture[]::new));
+            .toArray(CompletableFuture[]::new))
+            // A call that ended may be about to start the next one, so look again a moment later.
+            .thenComposeAsync(ended -> drained(), CompletableFuture.delayedExecutor(20, TimeUnit.MILLISECONDS));
     }
 }

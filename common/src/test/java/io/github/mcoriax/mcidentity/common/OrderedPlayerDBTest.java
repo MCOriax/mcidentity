@@ -40,32 +40,45 @@ class OrderedPlayerDBTest {
     }
 
     @Test
-    @DisplayName("Newer progress waits for the running write and replaces the one that waits")
-    void newestProgressIsWrittenLast() {
+    @DisplayName("Writes of one player run one after the other")
+    void writesKeepTheirOrder() {
         database.updateProgress(player, "miner", exp(1));
         CompletableFuture<Void> second = database.updateProgress(player, "miner", exp(2));
-        CompletableFuture<Void> third = database.updateProgress(player, "miner", exp(3));
-        verify(backend, never()).updateProgress(player, "miner", exp(3));
+        verify(backend, never()).updateProgress(player, "miner", exp(2));
         assertFalse(second.isDone());
 
         slow.complete(null);
 
         InOrder order = inOrder(backend);
         order.verify(backend).updateProgress(player, "miner", exp(1));
-        order.verify(backend).updateProgress(player, "miner", exp(3));
-        verify(backend, never()).updateProgress(player, "miner", exp(2));
-        assertTrue(second.isDone() && third.isDone());
+        order.verify(backend).updateProgress(player, "miner", exp(2));
+        assertTrue(second.isDone());
     }
 
     @Test
-    @DisplayName("Another profession has a write of its own")
-    void otherProfessionIsKept() {
-        database.updateProgress(player, "miner", exp(1));
-        database.updateProgress(player, "miner", exp(2));
-        database.updateProgress(player, "hunter", exp(9));
+    @DisplayName("Nothing comes between the calls of one turn")
+    void aTurnIsNotInterrupted() {
+        CompletableFuture<Void> turn = database.inOneTurn(player, db -> db.updateProgress(player, "miner", exp(1))
+            .thenCompose(v -> db.updateProgress(player, "miner", exp(2))));
+        database.updateProgress(player, "miner", exp(3));
         slow.complete(null);
-        verify(backend).updateProgress(player, "miner", exp(2));
-        verify(backend).updateProgress(player, "hunter", exp(9));
+
+        InOrder order = inOrder(backend);
+        order.verify(backend).updateProgress(player, "miner", exp(2));
+        order.verify(backend).updateProgress(player, "miner", exp(3));
+        assertTrue(turn.isDone());
+    }
+
+    @Test
+    @DisplayName("Closing also waits for a call that starts when another one ends")
+    void shutdownWaitsForFollowUps() {
+        database.updateProgress(player, "miner", exp(1))
+            .thenRun(() -> database.updateProgress(player, "miner", exp(2)));
+        slow.completeAsync(() -> null, CompletableFuture.delayedExecutor(50, java.util.concurrent.TimeUnit.MILLISECONDS));
+        database.shutdown();
+        InOrder order = inOrder(backend);
+        order.verify(backend).updateProgress(player, "miner", exp(2));
+        order.verify(backend).shutdown();
     }
 
     @Test

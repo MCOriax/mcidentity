@@ -1,5 +1,6 @@
 package io.github.mcoriax.mcidentity.bukkit;
 
+import org.bukkit.inventory.InventoryView;
 import io.github.mcengine.mclibs.bukkit.scheduler.PlatformScheduler;
 import io.github.mcoriax.mcidentity.bukkit.listeners.utils.OnPlayerDeath;
 import io.github.mcoriax.mcidentity.bukkit.util.ExperienceManager;
@@ -16,6 +17,7 @@ import org.mockito.MockedStatic;
 
 import java.util.UUID;
 
+import static org.mockito.ArgumentMatchers.contains;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.doAnswer;
@@ -80,6 +82,19 @@ class BukkitIdentityServerTest {
         verify(experience).awardExp(player, "quest");
         verify(experience).awardExp(player, "quest", "dragon");
         verify(experience).awardExp(player, 5);
+    }
+
+    @Test
+    void everyNewLevelIsToldToThePlayerAndTheEffects() {
+        when(player.isOnline()).thenReturn(true);
+        when(player.getOpenInventory()).thenReturn(mock(InventoryView.class));
+
+        server.levelChanged(playerUuid, "miner", 1, 3);
+
+        verify(player).sendMessage(contains("level 2!"));
+        verify(player).sendMessage(contains("level 3!"));
+        verify(provider).changeEffectLevel(playerUuid, "miner", 2);
+        verify(provider).changeEffectLevel(playerUuid, "miner", 3);
     }
 
     @Test

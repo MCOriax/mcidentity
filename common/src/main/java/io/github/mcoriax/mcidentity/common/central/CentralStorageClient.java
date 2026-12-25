@@ -19,9 +19,8 @@ import java.util.logging.Logger;
  * share it.
  *
  * <p>{@link CentralHttpClient} from MCLibs does the HTTP work and fails the
- * future of a call that failed. A storage backend must degrade instead, so here
- * writes complete after logging and reads answer their fallback. Closing waits
- * for the requests still running, because the last writes of a session are sent
+ * future of a call that failed; here every failure is logged too, and
+ * {@link #read} answers its fallback. Closing waits for the requests still running, because the last writes of a session are sent
  * while the server stops.</p>
  */
 public final class CentralStorageClient implements AutoCloseable {
@@ -63,13 +62,10 @@ public final class CentralStorageClient implements AutoCloseable {
      * @param method The HTTP method.
      * @param path The path after the server URL.
      * @param body The JSON body, or null for none.
-     * @return A future that completes once the call has finished, even when it failed.
+     * @return A future that completes once the server accepted the change, and fails otherwise.
      */
     public CompletableFuture<Void> write(String method, String path, JsonObject body) {
-        return track(http.write(method, path, body).exceptionally(error -> {
-            LOGGER.warning(() -> method + " " + path + ": " + ErrorText.of(error));
-            return null;
-        }));
+        return track(logged(method, path, http.write(method, path, body)));
     }
 
     /**
@@ -81,10 +77,19 @@ public final class CentralStorageClient implements AutoCloseable {
      * @return A future with the value, or the fallback.
      */
     public <T> CompletableFuture<T> read(String path, T fallback, Function<JsonElement, T> parser) {
-        return track(http.read(path, fallback, parser).exceptionally(error -> {
-            LOGGER.warning(() -> "GET " + path + ": " + ErrorText.of(error));
-            return fallback;
-        }));
+        return readOrThrow(path, fallback, parser).exceptionally(error -> fallback);
+    }
+
+    /**
+     * Reads a resource whose failure must not look like an empty answer, logging every failure except 404.
+     * @param path The path after the server URL.
+     * @param missing The answer when the server does not have the resource (404).
+     * @param parser Turns the reply into the value.
+     * @param <T> The value type.
+     * @return A future with the value. It fails when the call does.
+     */
+    public <T> CompletableFuture<T> readOrThrow(String path, T missing, Function<JsonElement, T> parser) {
+        return track(logged("GET", path, http.read(path, missing, parser)));
     }
 
     /** {@return a future that completes when the server's {@code /health} answers, and fails otherwise} */
@@ -110,6 +115,14 @@ public final class CentralStorageClient implements AutoCloseable {
             .exceptionally(error -> null)
             .join();
         http.close();
+    }
+
+    private static <T> CompletableFuture<T> logged(String method, String path, CompletableFuture<T> call) {
+        return call.whenComplete((result, error) -> {
+            if (error != null) {
+                LOGGER.warning(() -> method + " " + path + ": " + ErrorText.of(error));
+            }
+        });
     }
 
     private <T> CompletableFuture<T> track(CompletableFuture<T> call) {

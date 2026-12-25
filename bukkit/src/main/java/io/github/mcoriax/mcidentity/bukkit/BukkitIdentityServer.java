@@ -1,8 +1,11 @@
 package io.github.mcoriax.mcidentity.bukkit;
 
+import io.github.mcoriax.mcidentity.bukkit.commands.utils.OpenIdentityGui;
 import io.github.mcoriax.mcidentity.bukkit.profession.ProfessionWearing;
+import io.github.mcoriax.mcidentity.common.BaseProfession;
 import io.github.mcoriax.mcidentity.common.IdentityServer;
 import org.bukkit.Bukkit;
+import org.bukkit.ChatColor;
 import org.bukkit.entity.Player;
 
 import java.io.File;
@@ -45,6 +48,19 @@ final class BukkitIdentityServer implements IdentityServer {
         onPlayer(playerUuid, player -> {
             ProfessionWearing.refresh(lifecycle, player);
             lifecycle.provider().startEffects(playerUuid);
+        });
+    }
+
+    @Override
+    public void levelChanged(UUID playerUuid, String professionCode, int from, int to) {
+        onPlayer(playerUuid, player -> {
+            for (int level = from + 1; level <= to; level++) {
+                player.sendMessage(ChatColor.GREEN + (BaseProfession.isBaseProfession(professionCode)
+                    ? "Your base Player profession is now level " + level + "!"
+                    : "Level Up! You are now level " + level + "!"));
+                lifecycle.provider().changeEffectLevel(playerUuid, professionCode, level);
+            }
+            OpenIdentityGui.refresh(lifecycle, player);
         });
     }
 

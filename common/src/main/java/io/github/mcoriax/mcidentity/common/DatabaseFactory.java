@@ -66,13 +66,15 @@ final class DatabaseFactory {
                 intOption(options, "port", 3306),
                 stringOption(options, OPTION_DATABASE, DEFAULT_DATABASE_NAME),
                 stringOption(options, "username", "root"),
-                stringOption(options, "password", ""));
+                stringOption(options, "password", ""),
+                booleanOption(options, "ssl"));
             case "postgresql", "postgres" -> new PostgreSQLDB(
                 stringOption(options, "host", "localhost"),
                 intOption(options, "port", 5432),
                 stringOption(options, OPTION_DATABASE, DEFAULT_DATABASE_NAME),
                 stringOption(options, "username", "postgres"),
-                stringOption(options, "password", ""));
+                stringOption(options, "password", ""),
+                booleanOption(options, "ssl"));
             case "mongodb", "mongo" -> new MongoDB(
                 stringOption(options, "uri", "mongodb://localhost:27017"),
                 stringOption(options, OPTION_DATABASE, DEFAULT_DATABASE_NAME));
@@ -80,7 +82,8 @@ final class DatabaseFactory {
                 stringOption(options, "url", "https://server.com"),
                 stringOption(options, "token", ""),
                 intOption(options, "timeout_seconds", 10));
-            default -> throw new IllegalArgumentException("Unknown database.type: " + type);
+            default -> throw new IllegalArgumentException("Unknown database.type: " + type
+                + " (supported: sqlite, mysql, postgresql, mongodb, central)");
         };
     }
 
@@ -123,6 +126,11 @@ final class DatabaseFactory {
     private static String stringOption(Map<String, Object> options, String key, String fallback) {
         Object value = options.get(key);
         return value != null ? value.toString() : fallback;
+    }
+
+    /** Reads an on or off option, off when it is absent. */
+    private static boolean booleanOption(Map<String, Object> options, String key) {
+        return Boolean.parseBoolean(stringOption(options, key, "false"));
     }
 
     /**

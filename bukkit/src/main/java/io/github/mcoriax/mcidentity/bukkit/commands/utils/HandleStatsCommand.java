@@ -47,7 +47,7 @@ public class HandleStatsCommand {
                 return;
             }
 
-            UpdateIdentityStats.execute(lifecycle, player, session, statType, amount);
+            UpdateIdentityStats.execute(lifecycle, player, statType, amount);
             return;
         }
 

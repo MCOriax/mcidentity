@@ -40,7 +40,7 @@ public class MCIdentityTabCompleter implements TabCompleter {
     /**
      * Every stat {@code /identity stats add} accepts.
      */
-    private static final List<String> STAT_NAMES = List.of(
+    public static final List<String> STAT_NAMES = List.of(
         "health", "energy", "strength", "defense", "wisdom",
         "luck", "agility", "resilience", "food");
 

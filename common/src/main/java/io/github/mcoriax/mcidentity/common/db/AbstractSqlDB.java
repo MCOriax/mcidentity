@@ -16,6 +16,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
@@ -31,10 +32,7 @@ import java.util.logging.Logger;
  * game thread is never blocked, and borrows a connection from a pool that
  * keeps one open per worker thread.</p>
  *
- * <p>Failure semantics mirror the central server client: reads resolve to
- * their neutral fallback (empty optional, empty collection, or zero) and
- * writes complete normally after logging, while {@link #createPlayer} and
- * {@link #initializeSchema} complete exceptionally so callers can react.</p>
+ * <p>A failed call is logged and fails its future.</p>
  */
 public abstract class AbstractSqlDB implements IMCIdentityDB {
 
@@ -158,7 +156,7 @@ public abstract class AbstractSqlDB implements IMCIdentityDB {
     /** {@inheritDoc} */
     @Override
     public CompletableFuture<Collection<Profession>> getProfessions() {
-        return read(Collections.emptyList(), conn -> {
+        return worker.read(Collections.emptyList(), () -> withResult(conn -> {
             List<Profession> professions = new ArrayList<>();
             String sql = "SELECT system_code, display_name FROM identity_professions";
             try (PreparedStatement ps = conn.prepareStatement(sql); ResultSet rs = ps.executeQuery()) {
@@ -167,7 +165,7 @@ public abstract class AbstractSqlDB implements IMCIdentityDB {
                 }
             }
             return professions;
-        });
+        }));
     }
 
     /** {@inheritDoc} */
@@ -186,7 +184,7 @@ public abstract class AbstractSqlDB implements IMCIdentityDB {
     /** {@inheritDoc} */
     @Override
     public CompletableFuture<Optional<ProfessionProgress>> getProgress(UUID playerUuid, String professionCode) {
-        return read(Optional.empty(), conn -> {
+        return read(conn -> {
             String sql = "SELECT current_level, exp FROM player_profession_progress WHERE player_uuid = ? AND profession_code = ?";
             try (PreparedStatement ps = conn.prepareStatement(sql)) {
                 ps.setString(1, playerUuid.toString());
@@ -217,17 +215,44 @@ public abstract class AbstractSqlDB implements IMCIdentityDB {
 
     /** {@inheritDoc} */
     @Override
-    public CompletableFuture<Optional<PlayerStats>> getStats(UUID playerUuid) {
-        return read(Optional.empty(), conn -> {
-            try (PreparedStatement ps = conn.prepareStatement(SqlPlayerRows.SELECT_STATS_SQL)) {
-                ps.setString(1, playerUuid.toString());
-                try (ResultSet rs = ps.executeQuery()) {
-                    if (rs.next()) {
-                        return Optional.of(SqlPlayerRows.readStats(rs));
-                    }
+    public CompletableFuture<Boolean> replaceProgress(UUID playerUuid, String professionCode,
+                                                      Optional<ProfessionProgress> expected, ProfessionProgress progress) {
+        return read(conn -> {
+            String sql = expected.isEmpty() ? insertIgnoreStatements().progress()
+                : "UPDATE player_profession_progress SET current_level = ?, exp = ? "
+                    + "WHERE player_uuid = ? AND profession_code = ? AND current_level = ? AND exp = ?";
+            try (PreparedStatement ps = conn.prepareStatement(sql)) {
+                ps.setInt(1, progress.getLevel());
+                ps.setInt(2, progress.getExp());
+                ps.setString(3, playerUuid.toString());
+                ps.setString(4, professionCode);
+                if (expected.isPresent()) {
+                    ps.setInt(5, expected.get().getLevel());
+                    ps.setInt(6, expected.get().getExp());
                 }
+                return ps.executeUpdate() == 1;
             }
-            return Optional.empty();
+        });
+    }
+
+    @Override
+    public CompletableFuture<Optional<PlayerStats>> getStats(UUID playerUuid) {
+        return read(conn -> SqlPlayerRows.selectStats(conn, playerUuid));
+    }
+
+    @Override
+    public CompletableFuture<Optional<PlayerStats>> changeStats(UUID playerUuid, Map<String, Integer> changes) {
+        List<String> columns = List.copyOf(changes.keySet());
+        String sql = StatStatements.change(columns);
+        return read(conn -> {
+            try (PreparedStatement ps = conn.prepareStatement(sql)) {
+                for (int i = 0; i < columns.size(); i++) {
+                    ps.setInt(i + 1, changes.get(columns.get(i)));
+                    ps.setInt(i + 2 + columns.size(), changes.get(columns.get(i)));
+                }
+                ps.setString(columns.size() + 1, playerUuid.toString());
+                return ps.executeUpdate() == 0 ? Optional.empty() : SqlPlayerRows.selectStats(conn, playerUuid);
+            }
         });
     }
 
@@ -238,7 +263,7 @@ public abstract class AbstractSqlDB implements IMCIdentityDB {
         if (sql == null) {
             return CompletableFuture.completedFuture(0);
         }
-        return read(0, conn -> {
+        return read(conn -> {
             try (PreparedStatement ps = conn.prepareStatement(sql)) {
                 ps.setString(1, playerUuid.toString());
                 try (ResultSet rs = ps.executeQuery()) {
@@ -254,7 +279,7 @@ public abstract class AbstractSqlDB implements IMCIdentityDB {
     /** {@inheritDoc} */
     @Override
     public CompletableFuture<Optional<String>> getActiveProfession(UUID playerUuid) {
-        return read(Optional.empty(), conn -> {
+        return read(conn -> {
             String sql = "SELECT active_profession FROM player_professions WHERE player_uuid = ?";
             try (PreparedStatement ps = conn.prepareStatement(sql)) {
                 ps.setString(1, playerUuid.toString());
@@ -340,12 +365,14 @@ public abstract class AbstractSqlDB implements IMCIdentityDB {
         return worker.writeOrThrow(() -> withConnection(action), failureMessage);
     }
 
-    private <T> CompletableFuture<T> read(T fallback, SqlFunction<T> action) {
-        return worker.read(fallback, () -> {
-            try (Connection conn = openConnection()) {
-                return action.apply(conn);
-            }
-        });
+    private <T> CompletableFuture<T> read(SqlFunction<T> action) {
+        return worker.readOrThrow(() -> withResult(action));
+    }
+
+    private <T> T withResult(SqlFunction<T> action) throws SQLException {
+        try (Connection conn = openConnection()) {
+            return action.apply(conn);
+        }
     }
 
     private void withConnection(SqlConsumer action) throws SQLException {

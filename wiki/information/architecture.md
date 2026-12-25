@@ -186,9 +186,11 @@ code runs unchanged on SpigotMC, PaperMC and Folia.
   thread on a dedicated worker pool, so the game thread is never blocked.
 - **RAM caching.** Player sessions and profession config are
   cached in memory by `MCIdentityProvider` and synced back to storage.
-- **Safe fallbacks.** Failed reads resolve to empty results or zero and are
-  logged, so a storage failure degrades gracefully instead of crashing
-  gameplay.
+- **Safe failures.** A failed read or write is logged and changes nothing. A
+  failed read never counts as "no data", and earned EXP waits in memory until
+  storage accepts it.
+- **Shared storage.** Stats change by an amount, and progress is replaced only
+  when it is still what the plugin read, so several servers can use one storage.
 - **Buffered passive EXP.** Passive base leveling EXP is buffered per player
   in memory and flushed to storage in bulk (every five minutes and on quit).
 - **Cold boot protection.** With the `central` backend, pre login pings run on

@@ -117,8 +117,8 @@ if (provider == null) {
 > completes on a storage thread. Go back to the player's thread (the Bukkit scheduler, or
 > the entity scheduler on Folia) before you use the server API.
 
-> **Storage failures.** MCIdentity logs them. A read then answers as if there were no data,
-> and a write still completes.
+> **Storage failures.** MCIdentity logs them, and the `CompletableFuture` completes with the
+> error. Nothing was changed then. Use `exceptionally` or `whenComplete` to react.
 
 Everything is keyed by the **player's own UUID**. There are no identity UUIDs.
 
@@ -151,6 +151,7 @@ ProfessionDefinition miner = provider.getProfession("miner");
 | `awardExp(UUID, int)` | Adds EXP to the worn profession. |
 | `updateProgress(UUID, String, ProfessionProgress)` | Overwrites one profession's level and EXP. |
 | `updateStats(UUID, PlayerStats)` | Overwrites the stat points and nine stats. |
+| `changeStats(UUID, Map<String, Integer>)` | Adds to several stats at once, all or nothing. `stat_points` works too. Empty when a value would fall below 0. |
 | `addStat(UUID, String, int)` | Adds to one stat. An unknown stat changes nothing. |
 | `updateHealth`, `updateEnergy`, `updateFood` `(UUID, double)` | Set a live value of an online player. |
 | `logAction(UUID, String, ActionType)` | Writes an `EQUIP` or `UNEQUIP` log entry. |
@@ -215,8 +216,8 @@ MCLibs plugin, which MCIdentity requires anyway.
 |---|---|---|
 | `bukkit.config.DatabaseOptions` | `mcidentity-bukkit` | `read(config, dataFolder, type, defaultSqliteFile)` returns the connection settings of a `database.type`. |
 | `bukkit.storage.StorageRetry` | `mcidentity-bukkit` | Repeats a storage start-up every ten seconds until it succeeds: `start()`, `isInitialized()`, `stop()`. |
-| `common.db.DatabaseWorker` | `mcidentity-common` | Runs database work on its own threads: `write`, `writeOrThrow`, `read` with a fallback, `shutdown()`. |
-| `common.central.CentralStorageClient` | `mcidentity-common` | Sends requests to the central server. Failed writes are logged, failed reads answer a fallback, and `close()` waits for running requests. |
+| `common.db.DatabaseWorker` | `mcidentity-common` | Runs database work on its own threads: `write`, `writeOrThrow` and `readOrThrow` log a failure and complete with it, `read` answers a fallback, `shutdown()` waits for the queued work. |
+| `common.central.CentralStorageClient` | `mcidentity-common` | Sends requests to the central server. A failed `write` or `readOrThrow` is logged and completes with the error, a failed `read` answers a fallback, and `close()` waits for running requests. |
 
 All packages start with `io.github.mcoriax.mcidentity`.
 

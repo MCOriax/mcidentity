@@ -5,9 +5,12 @@ import io.github.mcoriax.mcidentity.api.model.ProfessionProgress;
 import io.github.mcoriax.mcidentity.common.model.PlayerStatsRecord;
 import io.github.mcoriax.mcidentity.common.model.ProfessionProgressRecord;
 
+import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.util.Optional;
+import java.util.UUID;
 
 /**
  * Binds and reads the player keyed rows shared by the three SQL dialects.
@@ -20,6 +23,16 @@ final class SqlPlayerRows {
     static final String SELECT_STATS_SQL = "SELECT stat_points, energy, health, food, strength, defense, wisdom, luck, agility, resilience FROM player_stats WHERE player_uuid = ?";
 
     private SqlPlayerRows() {
+    }
+
+    /** Reads a player's stats, empty without a row. */
+    static Optional<PlayerStats> selectStats(Connection conn, UUID playerUuid) throws SQLException {
+        try (PreparedStatement ps = conn.prepareStatement(SELECT_STATS_SQL)) {
+            ps.setString(1, playerUuid.toString());
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? Optional.of(readStats(rs)) : Optional.empty();
+            }
+        }
     }
 
     /**

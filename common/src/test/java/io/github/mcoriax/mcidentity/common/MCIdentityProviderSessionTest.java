@@ -1,5 +1,6 @@
 package io.github.mcoriax.mcidentity.common;
 
+import java.util.function.UnaryOperator;
 import io.github.mcoriax.mcidentity.api.model.ActiveProfessionSession;
 import io.github.mcoriax.mcidentity.common.model.PlayerStatsRecord;
 import io.github.mcoriax.mcidentity.common.model.ProfessionProgressRecord;
@@ -28,7 +29,7 @@ class MCIdentityProviderSessionTest extends ProviderTestSupport {
             .thenReturn(CompletableFuture.completedFuture(Optional.of(new ProfessionProgressRecord(6, 1))));
         when(mockDatabase.getStats(playerId)).thenReturn(CompletableFuture.completedFuture(Optional.of(stats)));
 
-        ActiveProfessionSession session = provider.loadSession(playerId).join().orElseThrow();
+        ActiveProfessionSession session = provider.loadSession(playerId, UnaryOperator.identity()).join().orElseThrow();
 
         assertEquals("miner", session.professionCode());
         assertEquals(6, session.progress().getLevel());
@@ -43,7 +44,7 @@ class MCIdentityProviderSessionTest extends ProviderTestSupport {
         when(mockDatabase.getProgress(any(), anyString())).thenReturn(CompletableFuture.completedFuture(Optional.empty()));
         when(mockDatabase.getStats(playerId)).thenReturn(CompletableFuture.completedFuture(Optional.of(stats)));
 
-        ActiveProfessionSession session = provider.loadSession(playerId).join().orElseThrow();
+        ActiveProfessionSession session = provider.loadSession(playerId, UnaryOperator.identity()).join().orElseThrow();
 
         assertEquals(BaseProfession.CODE, session.professionCode());
         assertEquals(1, session.progress().getLevel());
@@ -56,7 +57,7 @@ class MCIdentityProviderSessionTest extends ProviderTestSupport {
         when(mockDatabase.getProgress(any(), anyString())).thenReturn(CompletableFuture.completedFuture(Optional.empty()));
         when(mockDatabase.getStats(playerId)).thenReturn(CompletableFuture.completedFuture(Optional.empty()));
 
-        assertTrue(provider.loadSession(playerId).join().isEmpty());
+        assertTrue(provider.loadSession(playerId, UnaryOperator.identity()).join().isEmpty());
         assertTrue(provider.getSession(playerId).isEmpty());
     }
 }

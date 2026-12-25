@@ -3,7 +3,7 @@ name: mcidentity-set-level
 description: Lets another plugin set the level and the EXP of a player in one MCIdentity profession. Use it when an admin command, an import or a reset of your plugin decides the level itself.
 metadata:
   tags: agents/skill plugin/mcidentity
-  updated: "2026-12-24"
+  updated: "2026-12-25"
 ---
 
 # Set the Level of a Player
@@ -96,8 +96,8 @@ Not for rewards. A set level gives no stat points and no message, while earned E
 
 - `new ProfessionProgressRecord(int level, int exp)` is the progress. `exp` is the EXP since the last level.
 - It writes what you give it. It does not check the code or the maximum level, so the class above does.
-- A player who wears the profession sees the new level at once.
-- It can be called from any thread. The future completes on a storage thread. A storage failure is logged by MCIdentity, and the future still completes.
+- A player who wears the profession sees the new level as soon as the future completes.
+- It can be called from any thread. The future completes on a storage thread. A storage failure is logged by MCIdentity, and the future completes with the error. Nothing was changed then.
 
 ## Without the Plugin
 

@@ -32,19 +32,26 @@ database:
     database: "mcidentity"
     username: "root"
     password: "password"
+    ssl: false
   postgresql:
     host: "localhost"
     port: 5432
     database: "mcidentity"
     username: "postgres"
     password: "password"
+    ssl: false
   mongodb:
     uri: "mongodb://localhost:27017"
     database: "mcidentity"
 ```
 
-The `central` type reads the existing `central_server` section (`url`,
-`token`, `timeout_seconds`).
+`ssl` belongs to MySQL and PostgreSQL. `false` encrypts the connection when the database
+offers it. `true` always encrypts it and also checks the certificate of the database, which
+is the safe choice when the database runs on another machine.
+
+The `central` type reads the `central_server` section (`url`, `token`,
+`timeout_seconds`). See [Environment Variables](../environments/env.md#3-runtime-configuration)
+for the kind of token.
 
 ## How it works
 
@@ -55,16 +62,21 @@ The `central` type reads the existing `central_server` section (`url`,
   and upsert dialect. `MongoDB` keeps one collection per table, keyed by
   the player UUID.
 - `MCIdentityCentralServer` implements the same contract by sending
-  asynchronous JSON requests over a single pooled HTTP client, carrying the
-  bearer token configured in `config.yml` (`central_server.token`).
+  asynchronous JSON requests, signed with the issued key from `config.yml`
+  (`central_server.token`).
 - Every operation runs asynchronously on a dedicated worker pool, so the
   game thread is never blocked.
-- The changes of one player are saved in the order they happened. When EXP
-  arrives faster than the storage saves it, only the newest value is written.
+- The changes of one player are saved in the order they happened.
+- Two servers can share one database. Stats change by an amount and not by a new
+  total, and progress is written only when nobody changed it in the meantime.
+  Otherwise the plugin reads it again and adds the EXP to the new value.
+- EXP that could not be saved stays in memory and is tried again every five
+  minutes and at shutdown. A warning in the log tells when some was left.
 - The SQL backends keep their connections open: one for SQLite, and up to four
   for MySQL and PostgreSQL.
-- Reads that fail resolve to safe fallbacks (empty results or zero) so the
-  game server keeps running; failures are logged.
+- A failed read or write is logged and changes nothing. A player whose data
+  cannot be read gets a message and plays without a profession until they join
+  again, so a failure never writes a new character over the old one.
 - Stat identifiers are validated against a fixed allow-list before they are
   used, on the plugin and (for the central server) on the API as well.
 
