@@ -27,20 +27,20 @@ public final class ExpListeners {
             new CraftingExpListener(exp),
             new InteractionExpListener(lifecycle.provider(), exp),
             new MagicAndEconomyExpListener(exp),
-            new BuildingAndSurvivalExpListener(lifecycle),
+            new BuildingAndSurvivalExpListener(exp),
             new AdvancedExplorationExpListener(exp),
             new SupportExpListener(exp),
-            new FarmingAndRanchingExpListener(lifecycle),
+            new FarmingAndRanchingExpListener(exp),
             new ExplorationAndTravelExpListener(exp),
             new InteractionAndArtExpListener(lifecycle),
             new UtilityAndCombatExpListener(exp),
-            new EngineeringExpListener(lifecycle),
+            new EngineeringExpListener(exp),
             new DimensionsExpListener(exp),
             new SurvivalExpListener(exp),
             new SpecialEventsExpListener(exp),
-            new SpecialtyFarmingExpListener(exp),
+            new SpecialtyFarmingExpListener(lifecycle.scheduler(), exp),
             new RanchingAndWildlifeExpListener(exp),
             new WorkstationExpListener(exp),
-            new WorldInteractionExpListener(lifecycle));
+            new WorldInteractionExpListener(exp));
     }
 }

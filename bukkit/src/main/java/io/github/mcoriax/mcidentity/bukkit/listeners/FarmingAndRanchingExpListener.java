@@ -1,12 +1,13 @@
 package io.github.mcoriax.mcidentity.bukkit.listeners;
 
-import io.github.mcoriax.mcidentity.bukkit.MCIdentityLifecycle;
-import io.github.mcoriax.mcidentity.bukkit.util.BlockFlag;
+import io.github.mcoriax.mcidentity.bukkit.util.BlockMark;
+import io.github.mcoriax.mcidentity.bukkit.util.CooldownTracker;
 import io.github.mcoriax.mcidentity.bukkit.util.ExpAction;
 import io.github.mcoriax.mcidentity.bukkit.util.ExperienceManager;
 import org.bukkit.Material;
 import org.bukkit.Tag;
 import org.bukkit.block.Block;
+import org.bukkit.entity.Ageable;
 import org.bukkit.entity.Cow;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Goat;
@@ -19,6 +20,7 @@ import org.bukkit.event.block.BlockPlaceEvent;
 import org.bukkit.event.player.PlayerBucketEntityEvent;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
+import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
 
@@ -32,9 +34,6 @@ import java.util.Set;
  * the active profession's YAML decides whether any EXP is awarded.</p>
  */
 public class FarmingAndRanchingExpListener implements Listener {
-
-    /** Metadata flag marking a log that was already rewarded for stripping. */
-    private static final String STRIPPED_FLAG = "mcidentity_stripped";
 
     /** Block materials considered plantable crops. */
     private static final Set<Material> CROPS = Set.of(
@@ -51,16 +50,19 @@ public class FarmingAndRanchingExpListener implements Listener {
             Material.PITCHER_CROP
     );
 
-    private final MCIdentityLifecycle lifecycle;
     private final ExperienceManager exp;
+
+    /** Milk is free and unlimited, so only the cooldown limits it. */
+    private final CooldownTracker milkCooldown = new CooldownTracker(60_000L);
+    /** The same animal can be released and caught again. */
+    private final CooldownTracker bucketCooldown = new CooldownTracker(60_000L);
 
     /**
      * Creates the listener.
-     * @param lifecycle The services of the running plugin.
+     * @param exp Awards the EXP.
      */
-    public FarmingAndRanchingExpListener(MCIdentityLifecycle lifecycle) {
-        this.lifecycle = lifecycle;
-        this.exp = lifecycle.experience();
+    public FarmingAndRanchingExpListener(ExperienceManager exp) {
+        this.exp = exp;
     }
 
     /**
@@ -75,7 +77,8 @@ public class FarmingAndRanchingExpListener implements Listener {
         }
 
         // Keyed by the crop material so configs may reward specific crops.
-        exp.awardExp(event.getPlayer(), ExpAction.PLANT_CROP, block.getType().name().toLowerCase());
+        BlockMark.PLANTED.payOnce(block, () ->
+            exp.awardExp(event.getPlayer(), ExpAction.PLANT_CROP, block.getType().name().toLowerCase()));
     }
 
     /**
@@ -102,13 +105,8 @@ public class FarmingAndRanchingExpListener implements Listener {
             return;
         }
 
-        // Anti-exploit: never reward stripping at a location we already rewarded.
-        if (BlockFlag.isSet(block, lifecycle.plugin(), STRIPPED_FLAG)) {
-            return;
-        }
-        BlockFlag.set(block, lifecycle.plugin(), STRIPPED_FLAG);
-
-        exp.awardExp(event.getPlayer(), ExpAction.STRIP_LOG, logType.name().toLowerCase());
+        BlockMark.STRIPPED.payOnce(block, () ->
+            exp.awardExp(event.getPlayer(), ExpAction.STRIP_LOG, logType.name().toLowerCase()));
     }
 
     /**
@@ -129,7 +127,8 @@ public class FarmingAndRanchingExpListener implements Listener {
 
         Player player = event.getPlayer();
         ItemStack item = player.getInventory().getItemInMainHand();
-        if (item.getType() != Material.BUCKET) {
+        if (item.getType() != Material.BUCKET || !((Ageable) target).isAdult()
+                || !milkCooldown.tryAcquire(player.getUniqueId())) {
             return;
         }
 
@@ -142,7 +141,19 @@ public class FarmingAndRanchingExpListener implements Listener {
      */
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onBucketEntity(PlayerBucketEntityEvent event) {
-        exp.awardExp(event.getPlayer(), ExpAction.CATCH_ENTITY_BUCKET,
+        if (bucketCooldown.tryAcquire(event.getPlayer().getUniqueId())) {
+            exp.awardExp(event.getPlayer(), ExpAction.CATCH_ENTITY_BUCKET,
                 event.getEntity().getType().name().toLowerCase());
+        }
+    }
+
+    /**
+     * Clears tracked cooldown state when a player leaves the server.
+     * @param event The player quit event.
+     */
+    @EventHandler
+    public void onPlayerQuit(PlayerQuitEvent event) {
+        milkCooldown.clear(event.getPlayer().getUniqueId());
+        bucketCooldown.clear(event.getPlayer().getUniqueId());
     }
 }

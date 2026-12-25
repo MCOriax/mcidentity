@@ -2,13 +2,13 @@ package io.github.mcoriax.mcidentity.bukkit.listeners;
 
 import io.github.mcoriax.mcidentity.bukkit.util.ExpAction;
 import io.github.mcoriax.mcidentity.bukkit.util.ExperienceManager;
+import io.github.mcoriax.mcidentity.bukkit.util.ResultClick;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.enchantment.EnchantItemEvent;
-import org.bukkit.event.inventory.InventoryAction;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryType;
 import org.bukkit.inventory.ItemStack;
@@ -64,7 +64,7 @@ public class MagicAndEconomyExpListener implements Listener {
         }
 
         // Only react to the player actually taking the produced result item.
-        if (event.getRawSlot() != RESULT_SLOT || event.getAction() == InventoryAction.NOTHING) {
+        if (event.getRawSlot() != RESULT_SLOT || !ResultClick.takesItem(event)) {
             return;
         }
         if (!(event.getWhoClicked() instanceof Player player)) {
@@ -72,10 +72,6 @@ public class MagicAndEconomyExpListener implements Listener {
         }
 
         ItemStack result = event.getCurrentItem();
-        if (result == null || result.getType() == Material.AIR) {
-            return;
-        }
-
         if (topType == InventoryType.MERCHANT) {
             exp.awardExp(player, ExpAction.VILLAGER_TRADE, result.getType().name().toLowerCase());
         } else if (isRepairable(result.getType())) {

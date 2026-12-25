@@ -4,7 +4,7 @@ description: Steps for adding a new profession EXP action key that profession YA
 metadata:
   tags: agents/skill area/professions
   related: "folia-compatibility-check"
-  updated: "2026-12-24"
+  updated: "2026-12-25"
 ---
 
 # Add an EXP Action
@@ -30,7 +30,12 @@ Paths below are in `bukkit/src/main/java/io/github/mcoriax/mcidentity/bukkit/`.
 2. Add or extend a listener in `listeners/`, such as `GatheringExpListener`. A new listener class is added to `ExpListeners`. Use `ignoreCancelled = true` and the priority `MONITOR`, so a cancelled event gives nothing.
 3. Call `awardExp(player, action)`, `awardExp(player, action, target)` or `awardExp(player, action, amount)` of `util/ExperienceManager.java`. Never compute a reward or a level in the listener. EXP that comes in every second goes through `PassiveExpService`.
 4. The listener stays on the thread of the event and touches only the player and the block of that event. World or player work elsewhere goes through `plugin.scheduler()`.
-5. When a player can repeat the act for free, limit it, the way the other listeners do.
+5. Pay for the result and not for the click, and limit what a player can repeat for free:
+   - `util/ResultClick#takesItem`: a click on a result slot really moves the item.
+   - `util/BlockMark#payOnce`: a place in the world pays once. Add a mark of your own to the enum.
+   - `util/FairFight#pays`: the opponent is no player, armor stand, pet or spawner mob.
+   - `util/CooldownTracker`: one reward in a time. Clear it when the player quits.
+   - The server can skip the action of a click, for example while sneaking. Look at the block one tick later, the way `SpecialtyFarmingExpListener#onCollectHoney` does.
 6. Update, in the same commit:
    - `skills/profession-configure/exp-actions.md`: a row in the table of its category, and its YAML block. Correct the number of actions there and in `SKILL.md` of the same folder.
    - `skills/profession-configure/examples.md`: the example "Everything".

@@ -12,6 +12,7 @@ import io.github.mcoriax.mcidentity.bukkit.commands.MCIdentityCommand;
 import io.github.mcoriax.mcidentity.bukkit.config.DatabaseOptions;
 import io.github.mcoriax.mcidentity.bukkit.listeners.ExpListeners;
 import io.github.mcoriax.mcidentity.bukkit.listeners.MCIdentityListener;
+import io.github.mcoriax.mcidentity.bukkit.listeners.PlacedBlockListener;
 import io.github.mcoriax.mcidentity.bukkit.listeners.PlayerLoginListener;
 import io.github.mcoriax.mcidentity.bukkit.listeners.PlayerRespawnListener;
 import io.github.mcoriax.mcidentity.bukkit.listeners.ProfessionNameTagListener;
@@ -164,6 +165,7 @@ public final class MCIdentityLifecycle {
     private void registerListeners() {
         register(new MCIdentityListener(this));
         register(new StatsListener(provider, experience));
+        register(new PlacedBlockListener());
         register(new PlayerRespawnListener(this));
         register(new ProfessionNameTagListener(this));
         ExpListeners.create(this).forEach(this::register);

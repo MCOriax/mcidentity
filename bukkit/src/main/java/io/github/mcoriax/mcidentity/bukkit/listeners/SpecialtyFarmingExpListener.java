@@ -1,14 +1,15 @@
 package io.github.mcoriax.mcidentity.bukkit.listeners;
 
+import io.github.mcengine.mclibs.bukkit.scheduler.PlatformScheduler;
 import io.github.mcoriax.mcidentity.bukkit.util.CooldownTracker;
 import io.github.mcoriax.mcidentity.bukkit.util.ExpAction;
 import io.github.mcoriax.mcidentity.bukkit.util.ExperienceManager;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
-import org.bukkit.block.data.BlockData;
 import org.bukkit.block.data.type.Beehive;
 import org.bukkit.entity.AnimalTamer;
 import org.bukkit.entity.Entity;
+import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.Tameable;
 import org.bukkit.event.EventHandler;
@@ -33,18 +34,25 @@ import org.bukkit.inventory.ItemStack;
  */
 public class SpecialtyFarmingExpListener implements Listener {
 
+    private final PlatformScheduler scheduler;
     private final ExperienceManager exp;
 
     /**
      * Cooldown for pet-feeding rewards.
      */
     private final CooldownTracker feedCooldown = new CooldownTracker(1_500L);
+    /**
+     * Cooldown for honey rewards: several clicks in one tick empty the hive once.
+     */
+    private final CooldownTracker honeyCooldown = new CooldownTracker(1_000L);
 
     /**
      * Creates the listener.
+     * @param scheduler The plugin's scheduler.
      * @param exp Awards the EXP.
      */
-    public SpecialtyFarmingExpListener(ExperienceManager exp) {
+    public SpecialtyFarmingExpListener(PlatformScheduler scheduler, ExperienceManager exp) {
+        this.scheduler = scheduler;
         this.exp = exp;
     }
 
@@ -59,7 +67,7 @@ public class SpecialtyFarmingExpListener implements Listener {
         }
 
         Entity target = event.getRightClicked();
-        if (!(target instanceof Tameable tameable) || !tameable.isTamed()) {
+        if (!(target instanceof Tameable tameable) || !tameable.isTamed() || !(target instanceof LivingEntity pet)) {
             return;
         }
 
@@ -74,11 +82,13 @@ public class SpecialtyFarmingExpListener implements Listener {
         if (!isPetFood(item)) {
             return;
         }
-        if (!feedCooldown.tryAcquire(player.getUniqueId())) {
-            return;
-        }
-
-        exp.awardExp(player, ExpAction.FEED_PET, target.getType().name().toLowerCase());
+        // A pet that is not hurt does not eat, so look whether the food healed it.
+        double before = pet.getHealth();
+        scheduler.runForEntityLater(pet, () -> {
+            if (pet.getHealth() > before && feedCooldown.tryAcquire(player.getUniqueId())) {
+                exp.awardExp(player, ExpAction.FEED_PET, target.getType().name().toLowerCase());
+            }
+        }, 1L);
     }
 
     /**
@@ -111,16 +121,20 @@ public class SpecialtyFarmingExpListener implements Listener {
             return;
         }
 
-        BlockData data = block.getBlockData();
-        if (!(data instanceof Beehive hive)) {
+        if (!isFullHive(block)) {
             return;
         }
-        // Only a full hive actually yields honey, which prevents instant re-harvesting.
-        if (hive.getHoneyLevel() < hive.getMaximumHoneyLevel()) {
-            return;
-        }
+        // The click is not always used, for example while sneaking, so look whether the honey is gone.
+        Player player = event.getPlayer();
+        scheduler.runForEntityLater(player, () -> {
+            if (!isFullHive(block) && honeyCooldown.tryAcquire(player.getUniqueId())) {
+                exp.awardExp(player, ExpAction.COLLECT_HONEY);
+            }
+        }, 1L);
+    }
 
-        exp.awardExp(event.getPlayer(), ExpAction.COLLECT_HONEY);
+    private static boolean isFullHive(Block block) {
+        return block.getBlockData() instanceof Beehive hive && hive.getHoneyLevel() == hive.getMaximumHoneyLevel();
     }
 
     /**
@@ -130,6 +144,7 @@ public class SpecialtyFarmingExpListener implements Listener {
     @EventHandler
     public void onPlayerQuit(PlayerQuitEvent event) {
         feedCooldown.clear(event.getPlayer().getUniqueId());
+        honeyCooldown.clear(event.getPlayer().getUniqueId());
     }
 
     /**

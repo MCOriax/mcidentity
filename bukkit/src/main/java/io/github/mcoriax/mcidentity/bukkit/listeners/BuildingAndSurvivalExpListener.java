@@ -1,7 +1,6 @@
 package io.github.mcoriax.mcidentity.bukkit.listeners;
 
-import io.github.mcoriax.mcidentity.bukkit.MCIdentityLifecycle;
-import io.github.mcoriax.mcidentity.bukkit.util.BlockFlag;
+import io.github.mcoriax.mcidentity.bukkit.util.BlockMark;
 import io.github.mcoriax.mcidentity.bukkit.util.ExpAction;
 import io.github.mcoriax.mcidentity.bukkit.util.ExperienceManager;
 import org.bukkit.block.Block;
@@ -18,26 +17,20 @@ import org.bukkit.inventory.ItemStack;
  * Handles building and survival related EXP actions:
  * {@code place_block}, {@code consume_food} and {@code shear_entity}.
  *
- * <p>The {@code place_block} handler marks every player-placed block with a
- * metadata flag. A location that already carries the flag is never rewarded
- * again, which prevents the classic place / break / replace EXP farm at a fixed
+ * <p>The {@code place_block} handler marks every place that gave EXP. It is never
+ * rewarded again, which prevents the classic place / break / replace EXP farm at a fixed
  * spot while still rewarding genuine building.</p>
  */
 public class BuildingAndSurvivalExpListener implements Listener {
 
-    /** Metadata key used to flag blocks that were already rewarded once. */
-    private static final String PLACED_METADATA_KEY = "mcidentity_placed";
-
-    private final MCIdentityLifecycle lifecycle;
     private final ExperienceManager exp;
 
     /**
      * Creates the listener.
-     * @param lifecycle The services of the running plugin.
+     * @param exp Awards the EXP.
      */
-    public BuildingAndSurvivalExpListener(MCIdentityLifecycle lifecycle) {
-        this.lifecycle = lifecycle;
-        this.exp = lifecycle.experience();
+    public BuildingAndSurvivalExpListener(ExperienceManager exp) {
+        this.exp = exp;
     }
 
     /**
@@ -49,13 +42,7 @@ public class BuildingAndSurvivalExpListener implements Listener {
         Player player = event.getPlayer();
         Block block = event.getBlockPlaced();
 
-        // Anti-exploit: skip blocks placed where we have already rewarded a placement.
-        if (BlockFlag.isSet(block, lifecycle.plugin(), PLACED_METADATA_KEY)) {
-            return;
-        }
-        BlockFlag.set(block, lifecycle.plugin(), PLACED_METADATA_KEY);
-
-        exp.awardExp(player, ExpAction.PLACE_BLOCK, block.getType().name().toLowerCase());
+        BlockMark.BUILT.payOnce(block, () -> exp.awardExp(player, ExpAction.PLACE_BLOCK, block.getType().name().toLowerCase()));
     }
 
     /**

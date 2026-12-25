@@ -1,5 +1,7 @@
 package io.github.mcoriax.mcidentity.bukkit.listeners;
 
+import org.bukkit.persistence.PersistentDataContainer;
+import org.bukkit.event.entity.EntityDamageEvent;
 import io.github.mcoriax.mcidentity.bukkit.MCIdentityLifecycle;
 import io.github.mcoriax.mcidentity.bukkit.TestIdentity;
 import io.github.mcoriax.mcidentity.bukkit.util.ExpAction;
@@ -39,11 +41,15 @@ class CombatExpListenerTest {
     @Test
     void theStrengthBonusIsAddedBeforeOtherPluginsReadTheFinalDamage() throws Exception {
         when(player.getUniqueId()).thenReturn(playerUuid);
-        identity.join(playerUuid, "miner", 1, 0, new PlayerStatsRecord(0, 100, 20, 20, 3, 0, 0, 0, 0, 0));
+        identity.join(playerUuid, "miner", 1, 0, new PlayerStatsRecord(0, 100, 20, 20, 6, 0, 0, 0, 0, 0));
         AtomicReference<Double> damage = new AtomicReference<>(5.0);
         EntityDamageByEntityEvent event = mock(EntityDamageByEntityEvent.class);
         when(event.getDamager()).thenReturn(player);
-        when(event.getEntity()).thenReturn(mock(Zombie.class));
+        Zombie zombie = mock(Zombie.class);
+        when(zombie.getPersistentDataContainer()).thenReturn(mock(PersistentDataContainer.class));
+        when(event.getEntity()).thenReturn(zombie);
+        when(event.getCause()).thenReturn(EntityDamageEvent.DamageCause.ENTITY_ATTACK);
+        when(player.getAttackCooldown()).thenReturn(0.5f);
         when(event.getDamage()).thenAnswer(call -> damage.get());
         when(event.getFinalDamage()).thenAnswer(call -> damage.get());
         doAnswer(call -> {

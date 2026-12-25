@@ -14,10 +14,10 @@ Any other top-level key is an action of another plugin. It gives EXP only when t
 
 | Key | When it gives EXP | Rewarded by |
 |---|---|---|
-| `deal_damage` | The player deals melee damage to another entity. | amount: final damage dealt |
-| `kill_mob` | The player kills an entity. | target: entity type |
-| `deal_ranged_damage` | The player deals damage with a projectile, for example a bow. | amount: final damage dealt |
-| `critical_hit` | The player lands a critical melee hit. | amount: final damage dealt |
+| `deal_damage` | The player deals melee damage to a mob. Players, armor stands, tamed animals and mobs from a spawner or a spawn egg give nothing. | amount: final damage dealt |
+| `kill_mob` | The player kills a mob. Players, armor stands, tamed animals and mobs from a spawner or a spawn egg give nothing. | target: entity type |
+| `deal_ranged_damage` | The player deals damage to a mob with a projectile, for example a bow. Players, armor stands, tamed animals and mobs from a spawner or a spawn egg give nothing. | amount: final damage dealt |
+| `critical_hit` | The player lands a critical melee hit on a mob. Players, armor stands, tamed animals and mobs from a spawner or a spawn egg give nothing. | amount: final damage dealt |
 
 ```yaml
 deal_damage:
@@ -44,9 +44,9 @@ critical_hit:
 
 | Key | When it gives EXP | Rewarded by |
 |---|---|---|
-| `receive_damage` | The player takes damage. | amount: damage taken |
-| `shield_block` | The player blocks incoming damage with a shield. | amount: blocked damage |
-| `dodge_action` | The player evades incoming damage. The `agility` stat raises the chance. | nothing |
+| `receive_damage` | The player takes damage from a mob. Falls, cactus, fire and other players give nothing. | amount: damage taken |
+| `shield_block` | The player stops the damage of a mob with a shield. One reward every 5 seconds. | amount: blocked damage |
+| `dodge_action` | The player evades the attack of a mob. The `agility` stat raises the chance. | nothing |
 
 ```yaml
 receive_damage:
@@ -65,8 +65,8 @@ dodge_action: 20
 
 | Key | When it gives EXP | Rewarded by |
 |---|---|---|
-| `break_ore` | The player breaks an ore block. | target: ore material |
-| `chop_tree` | The player breaks a log block. | target: log material |
+| `break_ore` | The player breaks an ore block that no player placed. | target: ore material |
+| `chop_tree` | The player breaks a log block that no player placed. | target: log material |
 | `harvest_crop` | The player breaks a fully grown crop. | target: crop material |
 | `fish_caught` | The player reels in a fish. | nothing |
 
@@ -96,9 +96,9 @@ fish_caught: 4~8
 
 | Key | When it gives EXP | Rewarded by |
 |---|---|---|
-| `craft_item` | The player crafts an item. | target: result material |
+| `craft_item` | The player crafts an item and takes it. A craft that can be undone, such as a block from ingots, gives nothing. | target: result material |
 | `smelt_furnace` | The player extracts a smelted item from a furnace. | target: result material |
-| `brew_potion` | The player collects a brewed potion from a brewing stand. | nothing |
+| `brew_potion` | The player takes a potion out of a brewing stand. Each bottle pays once for each brewing. | nothing |
 
 ```yaml
 craft_item:
@@ -120,7 +120,7 @@ brew_potion: 12
 |---|---|---|
 | `tame_animal` | The player tames an animal. | target: entity type |
 | `breed_animal` | The player breeds two animals. | target: entity type |
-| `explore_biome` | The player enters a biome for the first time since they joined. | target: biome name |
+| `explore_biome` | The player enters a biome for the first time. The server remembers the biomes that paid. | target: biome name |
 | `heal_target` | The player heals another entity with a splash potion. | nothing |
 
 ```yaml
@@ -171,7 +171,7 @@ repair_item:
 
 | Key | When it gives EXP | Rewarded by |
 |---|---|---|
-| `place_block` | The player places a block. A location is rewarded only once, preventing the place / break / replace EXP farm. | target: block material |
+| `place_block` | The player places a block. A location is rewarded only once, also after a restart, preventing the place / break / replace EXP farm. | target: block material |
 | `consume_food` | The player eats a food item. Non-food consumables such as potions and milk are ignored. | target: food material |
 | `shear_entity` | The player shears an entity such as a sheep. | target: entity type |
 
@@ -223,10 +223,10 @@ apply_buff: 15~25
 
 | Key | When it gives EXP | Rewarded by |
 |---|---|---|
-| `plant_crop` | The player plants a crop seed. | target: planted crop material |
+| `plant_crop` | The player plants a crop seed. A location pays again only after a fully grown crop was harvested there. | target: planted crop material |
 | `strip_log` | The player strips a log with an axe. A location is rewarded only once, preventing the place / strip / break / replace farm. | target: log material |
-| `milk_entity` | The player milks a cow, mushroom cow or goat with a bucket. | target: entity type |
-| `catch_entity_bucket` | The player captures an entity in a bucket, such as a fish or an axolotl. | target: entity type |
+| `milk_entity` | The player milks a grown cow, mushroom cow or goat with a bucket. One reward every 60 seconds. | target: entity type |
+| `catch_entity_bucket` | The player captures an entity in a bucket, such as a fish or an axolotl. One reward every 60 seconds. | target: entity type |
 
 ```yaml
 plant_crop:
@@ -277,7 +277,7 @@ leash_entity:
 
 | Key | When it gives EXP | Rewarded by |
 |---|---|---|
-| `play_music_disc` | The player inserts a music disc into an empty jukebox. Ejecting a disc is not rewarded. | nothing |
+| `play_music_disc` | The player puts a music disc into an empty jukebox. Taking it out is not rewarded. One reward every 60 seconds. | nothing |
 | `dye_item` | The player dyes a sheep. Rate-limited per player. | target: dye material |
 | `carve_pumpkin` | The player carves a pumpkin with shears. A location is rewarded only once. | nothing |
 | `ring_bell` | The player rings a bell. Rate-limited per player. | nothing |
@@ -382,7 +382,7 @@ summon_boss:
 
 | Key | When it gives EXP | Rewarded by |
 |---|---|---|
-| `feed_pet` | The player feeds one of their own tamed pets an actual food item. Rate-limited per player. | target: entity type |
+| `feed_pet` | The player heals one of their own tamed pets with food. A pet that is not hurt does not eat. Rate-limited per player. | target: entity type |
 | `hatch_egg` | A thrown egg hatches into a chick. | nothing |
 | `collect_honey` | The player bottles honey from a full beehive or bee nest with a glass bottle. Only a full hive yields honey, which the bees take real time to refill. | nothing |
 
@@ -401,7 +401,7 @@ collect_honey: 5~10
 |---|---|---|
 | `shear_sheep_color` | The player shears a sheep. Fires alongside `shear_entity`, so configs can reward rare colors specifically. Re-shearing is gated by vanilla wool regrowth. | target: sheep's wool color |
 | `shear_mushroom_cow` | The player shears a mooshroom. A mooshroom is sheared only once before it reverts to a cow, so it cannot be farmed. | nothing |
-| `spawn_axolotl_bucket` | The player releases an axolotl from a bucket into the world. The companion action to `catch_entity_bucket`. | nothing |
+| `spawn_axolotl_bucket` | The player releases an axolotl from a bucket into the world. The companion action to `catch_entity_bucket`. One reward every 60 seconds. | nothing |
 | `sniff_sniffer_egg` | A sniffer unearths an ancient seed. The dig is not attributed by the Bukkit API, so the reward is credited to the nearest player around the sniffer. | target: unearthed seed item |
 
 ```yaml

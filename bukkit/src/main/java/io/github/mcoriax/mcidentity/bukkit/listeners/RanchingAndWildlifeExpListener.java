@@ -1,5 +1,6 @@
 package io.github.mcoriax.mcidentity.bukkit.listeners;
 
+import io.github.mcoriax.mcidentity.bukkit.util.CooldownTracker;
 import io.github.mcoriax.mcidentity.bukkit.util.ExpAction;
 import io.github.mcoriax.mcidentity.bukkit.util.ExperienceManager;
 import io.github.mcoriax.mcidentity.bukkit.util.PlayerProximity;
@@ -14,8 +15,9 @@ import org.bukkit.entity.Sniffer;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
-import org.bukkit.event.entity.ItemSpawnEvent;
+import org.bukkit.event.entity.EntityDropItemEvent;
 import org.bukkit.event.player.PlayerBucketEmptyEvent;
+import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.player.PlayerShearEntityEvent;
 
 /**
@@ -26,17 +28,18 @@ import org.bukkit.event.player.PlayerShearEntityEvent;
  * <p>Each handler only detects the action and forwards it to the
  * {@link ExperienceManager}; the active profession's YAML decides whether any EXP is
  * awarded. Shearing is naturally self-limiting (wool regrows over time and a mooshroom
- * reverts to a cow), bucket release places a single entity, and the sniffer dig is
+ * reverts to a cow), bucket release is rate-limited, and the sniffer dig is
  * credited to the nearest player because the Bukkit API does not attribute it.</p>
  */
 public class RanchingAndWildlifeExpListener implements Listener {
 
-    /** Maximum distance from a freshly dug seed to confirm the sniffer that produced it. */
-    private static final double SNIFFER_PROXIMITY = 3.0D;
     /** Maximum distance from a sniffer dig to look for the player to credit. */
     private static final double SNIFFER_ATTRIBUTION_RADIUS = 12.0D;
 
     private final ExperienceManager exp;
+
+    /** The same axolotl can be caught and released again. */
+    private final CooldownTracker axolotlCooldown = new CooldownTracker(60_000L);
 
     /**
      * Creates the listener.
@@ -74,7 +77,8 @@ public class RanchingAndWildlifeExpListener implements Listener {
      */
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onAxolotlBucketEmpty(PlayerBucketEmptyEvent event) {
-        if (event.getBucket() != Material.AXOLOTL_BUCKET) {
+        if (event.getBucket() != Material.AXOLOTL_BUCKET
+                || !axolotlCooldown.tryAcquire(event.getPlayer().getUniqueId())) {
             return;
         }
 
@@ -83,18 +87,17 @@ public class RanchingAndWildlifeExpListener implements Listener {
 
     /**
      * Awards EXP to the nearest player when a sniffer digs up an ancient seed.
-     * @param event The item spawn event.
+     * @param event The entity drop item event.
      */
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
-    public void onItemSpawn(ItemSpawnEvent event) {
-        Item drop = event.getEntity();
+    public void onSnifferDig(EntityDropItemEvent event) {
+        if (!(event.getEntity() instanceof Sniffer)) {
+            return;
+        }
+        Item drop = event.getItemDrop();
         Material type = drop.getItemStack().getType();
         // Sniffers only ever unearth the ancient torchflower seed or the pitcher pod.
         if (type != Material.TORCHFLOWER_SEEDS && type != Material.PITCHER_POD) {
-            return;
-        }
-        // Confirm a sniffer is right next to the new seed so ordinary item drops are ignored.
-        if (!hasSnifferNearby(drop)) {
             return;
         }
 
@@ -107,16 +110,11 @@ public class RanchingAndWildlifeExpListener implements Listener {
     }
 
     /**
-     * Determines whether a sniffer is standing next to a freshly spawned seed item.
-     * @param drop The spawned seed item.
-     * @return true if at least one sniffer is within {@link #SNIFFER_PROXIMITY} blocks.
+     * Clears tracked cooldown state when a player leaves the server.
+     * @param event The player quit event.
      */
-    private boolean hasSnifferNearby(Item drop) {
-        for (Entity nearby : drop.getNearbyEntities(SNIFFER_PROXIMITY, SNIFFER_PROXIMITY, SNIFFER_PROXIMITY)) {
-            if (nearby instanceof Sniffer) {
-                return true;
-            }
-        }
-        return false;
+    @EventHandler
+    public void onPlayerQuit(PlayerQuitEvent event) {
+        axolotlCooldown.clear(event.getPlayer().getUniqueId());
     }
 }
