@@ -1,16 +1,12 @@
 package io.github.mcoriax.mcidentity.bukkit.util;
 
 import io.github.mcoriax.mcidentity.api.db.IMCIdentityDB;
-import io.github.mcoriax.mcidentity.api.effect.ProfessionEffect;
 import io.github.mcoriax.mcidentity.api.model.ActiveProfessionSession;
-import io.github.mcengine.mclibs.bukkit.scheduler.PlatformScheduler;
 import io.github.mcoriax.mcidentity.api.model.ProfessionDefinition;
 import io.github.mcoriax.mcidentity.bukkit.MCIdentityLifecycle;
 import io.github.mcoriax.mcidentity.bukkit.TestIdentity;
-import io.github.mcoriax.mcidentity.common.BaseProfession;
 import io.github.mcoriax.mcidentity.common.model.PlayerStatsRecord;
 import org.bukkit.entity.Player;
-import org.bukkit.inventory.InventoryView;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -20,10 +16,10 @@ import java.util.UUID;
 import java.util.logging.Logger;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
@@ -31,7 +27,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
- * The reward lookup and the level-up math, over a mocked storage backend.
+ * The reward lookup, over a mocked storage backend.
  */
 class ExperienceManagerTest {
 
@@ -42,21 +38,17 @@ class ExperienceManagerTest {
     private final UUID playerUuid = UUID.randomUUID();
     private final TestIdentity identity = new TestIdentity();
     private final IMCIdentityDB database = identity.database;
-    private final PlatformScheduler scheduler = mock(PlatformScheduler.class);
     private final Player player = mock(Player.class);
-    private final ProfessionEffect probe = mock(ProfessionEffect.class);
     private ExperienceManager experience;
 
     @BeforeEach
     void setUp() {
-        when(probe.id()).thenReturn("probe");
         when(player.getUniqueId()).thenReturn(playerUuid);
 
         MCIdentityLifecycle lifecycle = mock(MCIdentityLifecycle.class);
         JavaPlugin plugin = mock(JavaPlugin.class);
         when(lifecycle.plugin()).thenReturn(plugin);
         when(plugin.getLogger()).thenReturn(Logger.getAnonymousLogger());
-        when(lifecycle.scheduler()).thenReturn(scheduler);
         when(lifecycle.provider()).thenReturn(identity.provider);
         experience = new ExperienceManager(lifecycle);
 
@@ -66,8 +58,7 @@ class ExperienceManagerTest {
             .expAction("ranged", "3~7")
             .expAction("kill_mob", Map.of("zombie", "20"))
             .expAction("deal_damage", Map.of("1~10", "2", "11-20", "4", "50", "9"))
-            .effect("probe").build());
-        identity.provider.registerEffect(probe);
+            .build());
     }
 
     private void wearing(int level, int exp) {
@@ -80,10 +71,6 @@ class ExperienceManagerTest {
         assertEquals(exp, session.progress().getExp(), "exp");
     }
 
-    private int statPoints() {
-        return identity.provider.getSession(playerUuid).orElseThrow().stats().getStatPoints();
-    }
-
     @Test
     void plainActionAddsItsReward() {
         wearing(1, 0);
@@ -93,15 +80,15 @@ class ExperienceManagerTest {
         experience.awardExp(player, "jump", 3.0);
 
         assertProgress(1, 15);
-        verify(database, times(3)).updateProgress(any(), anyString(), any());
+        verify(database, times(3)).replaceProgress(any(), anyString(), any(), any());
     }
 
     @Test
     void targetPicksItsOwnReward() {
         wearing(1, 0);
 
-        experience.awardExp(player, "kill_mob", "ZOMBIE");
-        experience.awardExp(player, "kill_mob", "cow");
+        assertTrue(experience.awardExp(player, "kill_mob", "ZOMBIE"));
+        assertFalse(experience.awardExp(player, "kill_mob", "cow"));
         // A nested action has no reward without a target.
         experience.awardExp(player, "kill_mob");
 
@@ -147,38 +134,6 @@ class ExperienceManagerTest {
         experience.awardExp(player, "broken");
 
         assertProgress(1, 0);
-        verify(database, never()).updateProgress(any(), anyString(), any());
-    }
-
-    @Test
-    void levelUpKeepsTheRemainderAndGrantsStatPoints() {
-        doAnswer(call -> {
-            call.<Runnable>getArgument(1).run();
-            return null;
-        }).when(scheduler).runForEntity(any(), any());
-        when(player.getOpenInventory()).thenReturn(mock(InventoryView.class));
-        wearing(1, 95);
-        identity.provider.startEffects(playerUuid);
-
-        experience.calculateExpAndLevel(player, identity.provider.getSession(playerUuid).orElseThrow(), 210);
-
-        assertProgress(4, 5);
-        int perLevel = (statPoints() - 1) / 3;
-        assertEquals(BaseProfession.STAT_POINTS_PER_LEVEL, perLevel);
-        verify(scheduler, times(3)).runForEntity(any(), any());
-        verify(probe).onLevelChange(playerUuid, 4);
-        verify(database).updateStats(any(), any());
-    }
-
-    @Test
-    void theCapStopsLevelsAndDropsLeftoverExp() {
-        wearing(MAX_LEVEL - 1, 0);
-        experience.calculateExpAndLevel(player, identity.provider.getSession(playerUuid).orElseThrow(), 1000);
-        assertProgress(MAX_LEVEL, 0);
-        int points = statPoints();
-
-        experience.calculateExpAndLevel(player, identity.provider.getSession(playerUuid).orElseThrow(), 1000);
-        assertProgress(MAX_LEVEL, 0);
-        assertEquals(points, statPoints());
+        verify(database, never()).replaceProgress(any(), anyString(), any(), any());
     }
 }

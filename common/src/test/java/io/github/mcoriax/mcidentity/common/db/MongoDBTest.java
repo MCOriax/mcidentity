@@ -1,5 +1,9 @@
 package io.github.mcoriax.mcidentity.common.db;
 
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import java.util.Map;
+import com.mongodb.client.result.UpdateResult;
 import com.mongodb.client.FindIterable;
 import com.mongodb.client.MongoCollection;
 import com.mongodb.client.MongoDatabase;
@@ -117,6 +121,24 @@ class MongoDBTest {
 
         verify(mockDatabase).getCollection("player_profession_progress");
         verify(mockCollection).updateOne(any(Bson.class), any(Bson.class), any(UpdateOptions.class));
+    }
+
+    @Test
+    @DisplayName("Progress is replaced only when the document still holds what was read")
+    void replaceProgress() {
+        ProfessionProgressRecord read = new ProfessionProgressRecord(3, 9);
+        when(mockCollection.updateOne(any(Bson.class), any(Bson.class)))
+            .thenReturn(UpdateResult.acknowledged(1, 1L, null), UpdateResult.acknowledged(0, 0L, null));
+
+        assertTrue(db.replaceProgress(playerId, "miner", Optional.of(read), new ProfessionProgressRecord(4, 0)).join());
+        assertFalse(db.replaceProgress(playerId, "miner", Optional.of(read), new ProfessionProgressRecord(4, 0)).join());
+    }
+
+    @Test
+    @DisplayName("A stat change that finds no fitting document is refused")
+    void changeStatsRefused() {
+        assertTrue(db.changeStats(playerId, Map.of("stat_points", -5, "luck", 5)).join().isEmpty());
+        assertThrows(IllegalArgumentException.class, () -> db.changeStats(playerId, Map.of("$where", 1)));
     }
 
     @Test

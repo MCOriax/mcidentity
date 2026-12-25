@@ -1,5 +1,6 @@
 package io.github.mcoriax.mcidentity.common.db;
 
+import io.github.mcengine.mclibs.common.MCLibsProvider;
 import io.github.mcoriax.mcidentity.api.db.IMCIdentityDB;
 
 /**
@@ -16,10 +17,12 @@ public class PostgreSQLDB extends AbstractSqlDB {
      * @param database The database name.
      * @param username The database user.
      * @param password The database password.
+     * @param verifyTls Whether to refuse a server without a valid certificate for the host.
      */
-    public PostgreSQLDB(String host, int port, String database, String username, String password) {
+    public PostgreSQLDB(String host, int port, String database, String username, String password,
+                        boolean verifyTls) {
         super(4, "MCIdentity-PostgreSQL", "org.postgresql.Driver",
-            String.format("jdbc:postgresql://%s:%d/%s", host, port, database));
+            MCLibsProvider.postgresqlUrl(host, port, database, verifyTls));
         connections.setUsername(username);
         connections.setPassword(password);
     }

@@ -3,11 +3,14 @@ package io.github.mcoriax.mcidentity.bukkit.listeners;
 import io.github.mcoriax.mcidentity.api.model.ActiveProfessionSession;
 import io.github.mcoriax.mcidentity.bukkit.util.ExpAction;
 import io.github.mcoriax.mcidentity.bukkit.util.ExperienceManager;
+import io.github.mcoriax.mcidentity.bukkit.util.FairFight;
+import io.github.mcoriax.mcidentity.bukkit.util.LiveValues;
 import io.github.mcoriax.mcidentity.common.MCIdentityProvider;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
+import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.EntityRegainHealthEvent;
 import org.bukkit.event.entity.FoodLevelChangeEvent;
@@ -34,8 +37,8 @@ public class StatsListener implements Listener {
     }
 
     /**
-     * Applies the worn profession's defense and resilience to incoming damage,
-     * and keeps the cached health in step with the result.
+     * Takes incoming damage from the cached health, which is the only health that
+     * counts. The vanilla bar gets damage only when nothing is left, and then all of it.
      * @param event The damage event being handled.
      */
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
@@ -50,25 +53,38 @@ public class StatsListener implements Listener {
         }
 
         ActiveProfessionSession session = optSession.get();
+        // What is left after armor, effects and absorption hearts, which the server takes off itself.
         double damage = event.getFinalDamage();
-        double currentHealth = session.currentHealth();
+        double left = LiveValues.healthOf(player, session) - damage;
+        boolean survived = left > 0;
+        provider.updateHealth(player.getUniqueId(), Math.max(0, left));
 
-        // 1. Absorption (Must execute FIRST logic-wise)
-        if (currentHealth >= damage) {
-            provider.updateHealth(player.getUniqueId(), currentHealth - damage);
-            event.setDamage(0);
-        } else {
-            double remainder = damage - currentHealth;
-            provider.updateHealth(player.getUniqueId(), 0);
-            event.setDamage(remainder);
+        // The session took the damage. Only the base changes, so the server still uses up absorption
+        // hearts, and armor does not count twice.
+        double vanillaDamage = survived ? 0 : player.getHealth() + 1;
+        event.setDamage(EntityDamageEvent.DamageModifier.BASE,
+            event.getDamage(EntityDamageEvent.DamageModifier.BASE) + vanillaDamage - damage);
+
+        awardDamage(player, event, damage, survived);
+    }
+
+    /** Awards the actions about damage here, where the damage is still known. */
+    private void awardDamage(Player player, EntityDamageEvent event, double damage, boolean survived) {
+        if (event instanceof EntityDamageByEntityEvent attack && FairFight.pays(FairFight.attacker(attack.getDamager()))) {
+            exp.awardExp(player, ExpAction.RECEIVE_DAMAGE, damage);
         }
-
-        // 2. EXP Gain (Customizable via config)
-        exp.awardExp(player, ExpAction.RECEIVE_DAMAGE, damage);
+        if (survived) {
+            switch (event.getCause()) {
+                case FALL -> exp.awardExp(player, ExpAction.SURVIVE_FALL, damage);
+                case BLOCK_EXPLOSION, ENTITY_EXPLOSION -> exp.awardExp(player, ExpAction.SURVIVE_EXPLOSION, damage);
+                default -> { }
+            }
+        }
     }
 
     /**
-     * Caps healing at the worn profession's maximum health and caches the new value.
+     * Puts healing into the cached health instead of the vanilla bar, which only shows it. A full
+     * bar of healing is all of the player's health. Food does not heal.
      * @param event The regain-health event being handled.
      */
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
@@ -77,14 +93,16 @@ public class StatsListener implements Listener {
             return;
         }
 
-        // Cancel vanilla regeneration if player has an active profession
-        if (provider.getSession(player.getUniqueId()).isPresent()) {
+        provider.getSession(player.getUniqueId()).ifPresent(session -> {
+            event.setCancelled(true);
             EntityRegainHealthEvent.RegainReason reason = event.getRegainReason();
-            if (reason == EntityRegainHealthEvent.RegainReason.SATIATED || 
-                reason == EntityRegainHealthEvent.RegainReason.REGEN) {
-                event.setCancelled(true);
+            if (reason != EntityRegainHealthEvent.RegainReason.SATIATED
+                    && reason != EntityRegainHealthEvent.RegainReason.REGEN) {
+                double max = session.stats().getHealth();
+                double healed = event.getAmount() / LiveValues.maxHealthBar(player) * max;
+                provider.updateHealth(player.getUniqueId(), Math.min(max, LiveValues.healthOf(player, session) + healed));
             }
-        }
+        });
     }
 
     /**

@@ -12,9 +12,8 @@ import org.bukkit.event.player.PlayerRespawnEvent;
  * they respawn.
  *
  * <p>The fatal blow leaves the tracked current health at 0, and a starving
- * death leaves current food at 0. Those current values are runtime only and are
- * never persisted, so without this listener the zeros survive the death into
- * the respawn and the player comes back at 0% health and food.</p>
+ * death leaves current food at 0. Without this listener the zeros survive the
+ * death into the respawn and the player comes back at 0% health and food.</p>
  */
 public class PlayerRespawnListener implements Listener {
 
@@ -33,11 +32,15 @@ public class PlayerRespawnListener implements Listener {
 
     /**
      * Resets the respawning player's current health, food, and energy to the
-     * player's maximums and refreshes the visuals.
+     * player's maximums after a death, and refreshes the visuals.
      * @param event The player respawn event.
      */
     @EventHandler(priority = EventPriority.MONITOR)
     public void onPlayerRespawn(PlayerRespawnEvent event) {
+        // The way out of the End is a respawn too, and must not heal.
+        if (event.getRespawnReason() != PlayerRespawnEvent.RespawnReason.DEATH) {
+            return;
+        }
         Player player = event.getPlayer();
 
         lifecycle.provider().restoreCurrentValues(player.getUniqueId());

@@ -1,5 +1,6 @@
 package io.github.mcoriax.mcidentity.common;
 
+import java.util.function.UnaryOperator;
 import io.github.mcengine.mclibs.api.agent.AgentAccess;
 import io.github.mcengine.mclibs.api.agent.AgentsSettings;
 import io.github.mcoriax.mcidentity.api.db.IMCIdentityDB;
@@ -46,6 +47,6 @@ abstract class ProviderTestSupport {
         when(mockDatabase.getStats(playerId)).thenReturn(CompletableFuture.completedFuture(Optional.of(stats)));
         when(mockDatabase.updateStats(any(), any())).thenReturn(CompletableFuture.completedFuture(null));
         when(mockDatabase.updateProgress(any(), any(), any())).thenReturn(CompletableFuture.completedFuture(null));
-        provider.loadSession(playerId).join();
+        provider.loadSession(playerId, UnaryOperator.identity()).join();
     }
 }

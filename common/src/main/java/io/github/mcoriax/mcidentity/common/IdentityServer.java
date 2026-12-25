@@ -42,4 +42,13 @@ public interface IdentityServer {
      * @param playerUuid The player's UUID.
      */
     void professionChanged(UUID playerUuid);
+
+    /**
+     * Tells a player about new levels, and their effects when they wear the profession.
+     * @param playerUuid The player's UUID.
+     * @param professionCode The profession that gained them.
+     * @param from The level before.
+     * @param to The level now.
+     */
+    void levelChanged(UUID playerUuid, String professionCode, int from, int to);
 }

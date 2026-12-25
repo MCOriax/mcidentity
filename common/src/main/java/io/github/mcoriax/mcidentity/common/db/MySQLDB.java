@@ -1,5 +1,6 @@
 package io.github.mcoriax.mcidentity.common.db;
 
+import io.github.mcengine.mclibs.common.MCLibsProvider;
 import io.github.mcoriax.mcidentity.api.db.IMCIdentityDB;
 
 /**
@@ -18,10 +19,12 @@ public class MySQLDB extends AbstractSqlDB {
      * @param database The database name.
      * @param username The database user.
      * @param password The database password.
+     * @param verifyTls Whether to refuse a server without a valid certificate for the host.
      */
-    public MySQLDB(String host, int port, String database, String username, String password) {
+    public MySQLDB(String host, int port, String database, String username, String password,
+                   boolean verifyTls) {
         super(4, "MCIdentity-MySQL", "com.mysql.cj.jdbc.Driver",
-            String.format("jdbc:mysql://%s:%d/%s", host, port, database));
+            MCLibsProvider.mysqlUrl(host, port, database, verifyTls));
         connections.setUsername(username);
         connections.setPassword(password);
     }

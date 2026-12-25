@@ -3,7 +3,7 @@ name: mcidentity-award-exp
 description: Lets another plugin give players EXP in the MCIdentity profession they wear, for its own actions or as a fixed amount. Use it when a quest, a boss or a minigame of your plugin should level up a profession.
 metadata:
   tags: agents/skill plugin/mcidentity
-  updated: "2026-12-24"
+  updated: "2026-12-25"
 ---
 
 # Give a Player Profession EXP
@@ -110,7 +110,7 @@ Not for setting a level or taking EXP away.
 | `void awardExp(UUID player, String action, String target)` | The same for one target. One reward without targets counts for every target. |
 | `void awardExp(UUID player, int exp)` | Exactly this much, whatever the profession says |
 
-- They return at once and can be called from any thread. The EXP comes a moment later on the thread of the player.
+- They return at once and can be called from any thread. The EXP comes a moment later on the thread of the player. A storage failure does not lose it: MCIdentity stores it later.
 - Nothing happens, and nothing is logged, when the player is offline, the profession does not name the action, or the amount is 0 or less.
 - `awardExp(player, action)` gives nothing when the profession has a map of targets for the action. Pass a target then.
 - At the maximum level more EXP is lost.

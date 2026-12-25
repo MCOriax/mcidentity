@@ -8,7 +8,6 @@ import io.github.mcoriax.mcidentity.bukkit.profession.ProfessionWearing;
 import io.github.mcoriax.mcidentity.common.BaseProfession;
 import org.bukkit.ChatColor;
 import org.bukkit.entity.Player;
-import org.bukkit.event.inventory.InventoryAction;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
@@ -33,12 +32,8 @@ public final class HandleProfessionGuiClick {
         int slot = event.getRawSlot();
 
         if (slot < 0 || slot >= event.getView().getTopInventory().getSize()) {
-            if (event.getAction() == InventoryAction.MOVE_TO_OTHER_INVENTORY) {
-                event.setCancelled(true);
-            }
             return;
         }
-        event.setCancelled(true);
 
         if (slot == OpenProfessionGui.BACK_SLOT) {
             OpenIdentityGui.execute(lifecycle, player);
@@ -50,7 +45,7 @@ public final class HandleProfessionGuiClick {
             return;
         }
 
-        String worn = lifecycle.provider().getActiveProfession(player.getUniqueId()).orElse(BaseProfession.CODE);
+        String worn = lifecycle.provider().getActiveProfession(player.getUniqueId()).orElse(null);
         if (code.equalsIgnoreCase(worn)) {
             if (!BaseProfession.isBaseProfession(code) && Permissions.grants(player, Permissions.UNWEAR)) {
                 player.closeInventory();

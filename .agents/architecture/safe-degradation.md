@@ -19,9 +19,12 @@ Storage and central server failures must never corrupt player state or reach the
 
 ## Rules and Invariants
 
-- **Read failures resolve to neutral fallbacks.** A failed database read returns an
-  empty `Optional`, a zero value or a documented default, never an exception that
-  reaches the main Bukkit or Folia thread.
+- **A failure is not "no data".** Every `IMCIdentityDB` call that fails is logged and
+  completes its future with the error (`DatabaseWorker.write` and `readOrThrow`,
+  `CentralStorageClient.write` and `readOrThrow`). An empty `Optional` only means that nothing
+  is stored. The fallback `read` of both classes is for values nobody writes back.
+- **Callers handle the error.** Commands, menus and `OnPlayerJoin` tell the player. A player
+  whose data did not load has no session, and everything that needs one is refused.
 - **Never corrupt on write failure.** If a write cannot be confirmed, keep the last
   known-good in-memory state; do not overwrite RAM with partial results.
 - **Cold-boot login protection.** When the central server or backend is not reachable,

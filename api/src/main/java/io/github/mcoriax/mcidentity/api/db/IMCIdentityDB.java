@@ -6,6 +6,7 @@ import io.github.mcoriax.mcidentity.api.model.Profession;
 import io.github.mcoriax.mcidentity.api.model.ProfessionProgress;
 
 import java.util.Collection;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
@@ -18,10 +19,12 @@ import java.util.concurrent.CompletableFuture;
  * profession code, the level and experience of each profession they have worn.
  * Professions live in a shared registry keyed by system code.</p>
  *
- * <p>Reads that fail resolve to a neutral value (empty, zero or an empty
- * collection) and writes complete normally after logging, except
- * {@link #initializeSchema()} and {@link #createPlayer}, which complete
- * exceptionally so the caller can react.</p>
+ * <p>A call that failed fails its future, so an outage is never mistaken for
+ * "nothing stored". Only {@link #getProfessions()} answers an empty collection.</p>
+ *
+ * <p>Several servers may share one storage. Relative changes
+ * ({@link #changeStats}, {@link #addStat}) and {@link #replaceProgress} are atomic;
+ * {@link #updateStats} and {@link #updateProgress} overwrite whatever is stored.</p>
  */
 public interface IMCIdentityDB {
 
@@ -73,6 +76,17 @@ public interface IMCIdentityDB {
      * @return A future that completes once the write finishes.
      */
     CompletableFuture<Void> updateProgress(UUID playerUuid, String professionCode, ProfessionProgress progress);
+
+    /**
+     * Stores progress only when the stored one is still what the caller read.
+     * @param playerUuid The player's UUID.
+     * @param professionCode The profession's system code.
+     * @param expected What the caller read, or empty when nothing was stored.
+     * @param progress The new progress.
+     * @return A future with false when something else is stored by now, and nothing changed.
+     */
+    CompletableFuture<Boolean> replaceProgress(UUID playerUuid, String professionCode,
+                                               Optional<ProfessionProgress> expected, ProfessionProgress progress);
 
     /**
      * Retrieves a player's stats and unspent stat points.
@@ -129,6 +143,15 @@ public interface IMCIdentityDB {
      * @return A future that completes once the write finishes.
      */
     CompletableFuture<Void> addStat(UUID playerUuid, String statKey, int amount);
+
+    /**
+     * Adds to several stats at once, all or nothing.
+     * @param playerUuid The player's UUID.
+     * @param changes The amount to add, negative to take away, by validated stat name or {@code stat_points}.
+     * @return A future with every stat after the change, or empty when a value would fall below zero
+     *         or the player has no row, and nothing changed.
+     */
+    CompletableFuture<Optional<PlayerStats>> changeStats(UUID playerUuid, Map<String, Integer> changes);
 
     /**
      * Releases the backend's threads and connections.

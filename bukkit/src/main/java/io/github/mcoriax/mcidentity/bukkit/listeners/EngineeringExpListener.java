@@ -1,7 +1,6 @@
 package io.github.mcoriax.mcidentity.bukkit.listeners;
 
-import io.github.mcoriax.mcidentity.bukkit.MCIdentityLifecycle;
-import io.github.mcoriax.mcidentity.bukkit.util.BlockFlag;
+import io.github.mcoriax.mcidentity.bukkit.util.BlockMark;
 import io.github.mcoriax.mcidentity.bukkit.util.ExpAction;
 import io.github.mcoriax.mcidentity.bukkit.util.ExperienceManager;
 import io.github.mcoriax.mcidentity.bukkit.util.PlayerProximity;
@@ -28,10 +27,6 @@ import java.util.Set;
  */
 public class EngineeringExpListener implements Listener {
 
-    /** Metadata flag marking a redstone component that was already rewarded for placement. */
-    private static final String REDSTONE_FLAG = "mcidentity_redstone_placed";
-    /** Metadata flag marking a conduit that was already rewarded for activation. */
-    private static final String CONDUIT_FLAG = "mcidentity_conduit_placed";
     /** Maximum distance from a golem spawn to look for the building player. */
     private static final double GOLEM_ATTRIBUTION_RADIUS = 10.0D;
 
@@ -60,16 +55,14 @@ public class EngineeringExpListener implements Listener {
             Material.NOTE_BLOCK
     );
 
-    private final MCIdentityLifecycle lifecycle;
     private final ExperienceManager exp;
 
     /**
      * Creates the listener.
-     * @param lifecycle The services of the running plugin.
+     * @param exp Awards the EXP.
      */
-    public EngineeringExpListener(MCIdentityLifecycle lifecycle) {
-        this.lifecycle = lifecycle;
-        this.exp = lifecycle.experience();
+    public EngineeringExpListener(ExperienceManager exp) {
+        this.exp = exp;
     }
 
     /**
@@ -83,19 +76,9 @@ public class EngineeringExpListener implements Listener {
         Material type = block.getType();
 
         if (type == Material.CONDUIT) {
-            // Anti-exploit: only the first placement at a given location is rewarded.
-            if (BlockFlag.isSet(block, lifecycle.plugin(), CONDUIT_FLAG)) {
-                return;
-            }
-            BlockFlag.set(block, lifecycle.plugin(), CONDUIT_FLAG);
-            exp.awardExp(player, ExpAction.ACTIVATE_CONDUIT);
+            BlockMark.CONDUIT.payOnce(block, () -> exp.awardExp(player, ExpAction.ACTIVATE_CONDUIT));
         } else if (isRedstoneComponent(type)) {
-            // Anti-exploit: only the first placement at a given location is rewarded.
-            if (BlockFlag.isSet(block, lifecycle.plugin(), REDSTONE_FLAG)) {
-                return;
-            }
-            BlockFlag.set(block, lifecycle.plugin(), REDSTONE_FLAG);
-            exp.awardExp(player, ExpAction.PLACE_REDSTONE, type.name().toLowerCase());
+            BlockMark.REDSTONE.payOnce(block, () -> exp.awardExp(player, ExpAction.PLACE_REDSTONE, type.name().toLowerCase()));
         }
     }
 

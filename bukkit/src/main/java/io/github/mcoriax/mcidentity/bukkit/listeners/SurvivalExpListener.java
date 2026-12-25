@@ -9,7 +9,6 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.BlockBreakEvent;
-import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.player.PlayerBedEnterEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 
@@ -17,12 +16,10 @@ import java.util.UUID;
 
 /**
  * Handles survival and resilience related EXP actions:
- * {@code sleep_in_bed}, {@code extinguish_fire} and {@code survive_explosion}.
+ * {@code sleep_in_bed} and {@code extinguish_fire}.
  *
  * <p>Sleeping and fire extinguishing are rate-limited per player so that climbing in
- * and out of a bed or igniting and putting out fire cannot be farmed. Surviving an
- * explosion mirrors the existing {@code survive_fall} action: it only rewards when the
- * blast is non-lethal and scales with the survived damage.</p>
+ * and out of a bed or igniting and putting out fire cannot be farmed.</p>
  */
 public class SurvivalExpListener implements Listener {
 
@@ -82,31 +79,6 @@ public class SurvivalExpListener implements Listener {
         }
 
         exp.awardExp(player, ExpAction.EXTINGUISH_FIRE, type.name().toLowerCase());
-    }
-
-    /**
-     * Awards EXP when a player takes explosion damage but survives it.
-     * @param event The entity damage event.
-     */
-    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
-    public void onSurviveExplosion(EntityDamageEvent event) {
-        EntityDamageEvent.DamageCause cause = event.getCause();
-        if (cause != EntityDamageEvent.DamageCause.BLOCK_EXPLOSION
-                && cause != EntityDamageEvent.DamageCause.ENTITY_EXPLOSION) {
-            return;
-        }
-        if (!(event.getEntity() instanceof Player player)) {
-            return;
-        }
-
-        // The damage is not applied yet at MONITOR priority, so compare against current health.
-        double finalDamage = event.getFinalDamage();
-        if (player.getHealth() - finalDamage <= 0.0D) {
-            return;
-        }
-
-        // Scales with the survived explosion damage via the numerical config overload.
-        exp.awardExp(player, ExpAction.SURVIVE_EXPLOSION, finalDamage);
     }
 
     /**

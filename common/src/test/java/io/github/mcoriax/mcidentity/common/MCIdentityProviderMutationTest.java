@@ -1,5 +1,7 @@
 package io.github.mcoriax.mcidentity.common;
 
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import java.util.Map;
 import io.github.mcoriax.mcidentity.api.model.ActionType;
 import io.github.mcoriax.mcidentity.api.model.ActiveProfessionSession;
 import io.github.mcoriax.mcidentity.common.model.PlayerStatsRecord;
@@ -115,17 +117,30 @@ class MCIdentityProviderMutationTest extends ProviderTestSupport {
     }
 
     @Test
-    @DisplayName("A slow write does not put an older value back into the session")
-    void testUpdateIsInRamBeforeStorage() {
+    @DisplayName("A write that storage refuses fails the future and leaves the session as stored")
+    void testFailedUpdateKeepsRam() {
         cacheSession("miner");
-        CompletableFuture<Void> slow = new CompletableFuture<>();
-        when(mockDatabase.updateProgress(any(), anyString(), any())).thenReturn(slow);
+        when(mockDatabase.updateProgress(any(), anyString(), any()))
+            .thenReturn(CompletableFuture.failedFuture(new IllegalStateException("down")));
 
-        provider.updateProgress(playerId, "miner", new ProfessionProgressRecord(2, 0));
-        provider.updateProgress(playerId, "miner", new ProfessionProgressRecord(3, 0));
-        slow.complete(null);
+        assertTrue(provider.updateProgress(playerId, "miner", new ProfessionProgressRecord(2, 0)).isCompletedExceptionally());
 
-        assertEquals(3, provider.getSession(playerId).orElseThrow().progress().getLevel());
+        assertEquals(1, provider.getSession(playerId).orElseThrow().progress().getLevel());
+    }
+
+    @Test
+    @DisplayName("changeStats puts the stored result into the session, and a refused change changes nothing")
+    void testChangeStats() {
+        cacheSession("miner");
+        when(mockDatabase.changeStats(playerId, Map.of("stat_points", 7)))
+            .thenReturn(CompletableFuture.completedFuture(Optional.of(stats(7))));
+        when(mockDatabase.changeStats(playerId, Map.of("stat_points", -9)))
+            .thenReturn(CompletableFuture.completedFuture(Optional.empty()));
+
+        provider.changeStats(playerId, Map.of("stat_points", 7)).join();
+        assertTrue(provider.changeStats(playerId, Map.of("stat_points", -9)).join().isEmpty());
+
+        assertEquals(7, provider.getSession(playerId).orElseThrow().stats().getStatPoints());
     }
 
     @Test

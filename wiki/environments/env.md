@@ -121,12 +121,15 @@ entirely through `config.yml`. The main settings are:
     type: central
   central_server:
     url: "https://server.com"
-    token: "your_server_api_token"
+    token: "mcc_..." # an API key that the central server issued
     timeout_seconds: 10
   ```
 
-  The `token` value must match the `MCCENTRAL_SERVER_API_KEY` configured on the central
-  server ([`server-axum`](https://github.com/MCEngine/server-axum)).
+  The `token` is an API key that the central server
+  ([`server-axum`](https://github.com/MCEngine/server-axum)) issued. Make one for each
+  game server, with the scope for MCIdentity only: the plugin signs every request with it.
+  The master key (`MCCENTRAL_SERVER_API_KEY`) works too. The `url` must start with
+  `https://`; `http://` works only for a central server on the same machine.
 - **Profession swap cooldown** — `profession_swap_cooldown`, in minutes (default `0`,
   no cooldown), the wait between two profession changes.
 - **AI agent** — `agents.token` and a model per modality, all `global` by default. See

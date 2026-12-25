@@ -1,14 +1,12 @@
 package io.github.mcoriax.mcidentity.bukkit.listeners;
 
-import io.github.mcoriax.mcidentity.bukkit.MCIdentityLifecycle;
-import io.github.mcoriax.mcidentity.bukkit.util.BlockFlag;
+import io.github.mcoriax.mcidentity.bukkit.util.BlockMark;
 import io.github.mcoriax.mcidentity.bukkit.util.CooldownTracker;
 import io.github.mcoriax.mcidentity.bukkit.util.ExpAction;
 import io.github.mcoriax.mcidentity.bukkit.util.ExperienceManager;
 import org.bukkit.Material;
 import org.bukkit.Tag;
 import org.bukkit.block.Block;
-import org.bukkit.block.data.Ageable;
 import org.bukkit.block.data.type.Campfire;
 import org.bukkit.block.data.type.EndPortalFrame;
 import org.bukkit.entity.Player;
@@ -18,6 +16,7 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.block.Action;
 import org.bukkit.event.block.BlockPlaceEvent;
 import org.bukkit.event.block.CauldronLevelChangeEvent;
+import org.bukkit.event.player.PlayerHarvestBlockEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.inventory.EquipmentSlot;
@@ -35,23 +34,10 @@ import java.util.UUID;
  *
  * <p>Spam-prone actions (lighting a campfire, washing armor) are rate-limited per
  * player, while one-time-per-location actions (brushing a suspicious block, filling an
- * end portal frame, planting a flower) are guarded with a {@link BlockFlag} so the
- * place / break / replace farm cannot be exploited. Sweet berries are gated by the
- * vanilla bush growth stage and need no extra guard.</p>
+ * end portal frame, planting a flower) are guarded with a {@link BlockMark} so the
+ * place / break / replace farm cannot be exploited.</p>
  */
 public class WorldInteractionExpListener implements Listener {
-
-    /** Metadata flag marking a suspicious block that was already rewarded for brushing. */
-    private static final String BRUSHED_FLAG = "mcidentity_brushed";
-    /** Metadata flag marking an end portal frame that was already rewarded for an eye. */
-    private static final String ENDER_EYE_FLAG = "mcidentity_ender_eye";
-    /** Metadata flag marking a flower planted in the ground that was already rewarded. */
-    private static final String FLOWER_PLANTED_FLAG = "mcidentity_flower_planted";
-    /** Metadata flag marking a flower pot that was already rewarded for planting. */
-    private static final String FLOWER_POTTED_FLAG = "mcidentity_flower_potted";
-
-    /** Sweet berry bush growth stage that first bears collectable berries. */
-    private static final int SWEET_BERRY_RIPE_AGE = 2;
 
     /**
      * Two-block tall flowers. The Bukkit API does not expose a {@code TALL_FLOWERS} tag,
@@ -65,7 +51,6 @@ public class WorldInteractionExpListener implements Listener {
             Material.PITCHER_PLANT
     );
 
-    private final MCIdentityLifecycle lifecycle;
     private final ExperienceManager exp;
 
     /**
@@ -79,15 +64,14 @@ public class WorldInteractionExpListener implements Listener {
 
     /**
      * Creates the listener.
-     * @param lifecycle The services of the running plugin.
+     * @param exp Awards the EXP.
      */
-    public WorldInteractionExpListener(MCIdentityLifecycle lifecycle) {
-        this.lifecycle = lifecycle;
-        this.exp = lifecycle.experience();
+    public WorldInteractionExpListener(ExperienceManager exp) {
+        this.exp = exp;
     }
 
     /**
-     * Routes block right-clicks to the campfire, berry, brush, ender eye and flower pot handlers.
+     * Routes block right-clicks to the campfire, brush, ender eye and flower pot handlers.
      * @param event The player interact event.
      */
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
@@ -107,8 +91,6 @@ public class WorldInteractionExpListener implements Listener {
 
         if (blockType == Material.CAMPFIRE || blockType == Material.SOUL_CAMPFIRE) {
             handleIgniteCampfire(player, block, item);
-        } else if (blockType == Material.SWEET_BERRY_BUSH) {
-            handleSweetBerries(player, block);
         } else if (blockType == Material.SUSPICIOUS_SAND || blockType == Material.SUSPICIOUS_GRAVEL) {
             handleBrush(player, block, item);
         } else if (blockType == Material.END_PORTAL_FRAME) {
@@ -128,13 +110,8 @@ public class WorldInteractionExpListener implements Listener {
         if (!isFlower(block.getType())) {
             return;
         }
-        // Anti-exploit: only the first planting at a given location is rewarded.
-        if (BlockFlag.isSet(block, lifecycle.plugin(), FLOWER_PLANTED_FLAG)) {
-            return;
-        }
-        BlockFlag.set(block, lifecycle.plugin(), FLOWER_PLANTED_FLAG);
-
-        exp.awardExp(event.getPlayer(), ExpAction.PLANT_FLOWER, block.getType().name().toLowerCase());
+        BlockMark.FLOWER.payOnce(block, () ->
+            exp.awardExp(event.getPlayer(), ExpAction.PLANT_FLOWER, block.getType().name().toLowerCase()));
     }
 
     /**
@@ -190,17 +167,14 @@ public class WorldInteractionExpListener implements Listener {
     }
 
     /**
-     * Awards EXP for gathering berries from a ripe sweet berry bush.
-     * @param player The interacting player.
-     * @param block The sweet berry bush block.
+     * Awards EXP when a player really gathers berries, not for every click on the bush.
+     * @param event The player harvest block event.
      */
-    private void handleSweetBerries(Player player, Block block) {
-        // Berries are only collected once the bush has grown them; harvesting resets the age.
-        if (!(block.getBlockData() instanceof Ageable ageable) || ageable.getAge() < SWEET_BERRY_RIPE_AGE) {
-            return;
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onHarvest(PlayerHarvestBlockEvent event) {
+        if (event.getHarvestedBlock().getType() == Material.SWEET_BERRY_BUSH) {
+            exp.awardExp(event.getPlayer(), ExpAction.HARVEST_SWEET_BERRIES);
         }
-
-        exp.awardExp(player, ExpAction.HARVEST_SWEET_BERRIES);
     }
 
     /**
@@ -213,13 +187,8 @@ public class WorldInteractionExpListener implements Listener {
         if (item == null || item.getType() != Material.BRUSH) {
             return;
         }
-        // Anti-exploit: a suspicious block holds a single loot and is rewarded only once.
-        if (BlockFlag.isSet(block, lifecycle.plugin(), BRUSHED_FLAG)) {
-            return;
-        }
-        BlockFlag.set(block, lifecycle.plugin(), BRUSHED_FLAG);
-
-        exp.awardExp(player, ExpAction.BRUSH_ARCHAEOLOGY, block.getType().name().toLowerCase());
+        BlockMark.BRUSHED.payOnce(block, () ->
+            exp.awardExp(player, ExpAction.BRUSH_ARCHAEOLOGY, block.getType().name().toLowerCase()));
     }
 
     /**
@@ -236,12 +205,7 @@ public class WorldInteractionExpListener implements Listener {
         if (block.getBlockData() instanceof EndPortalFrame frame && frame.hasEye()) {
             return;
         }
-        if (BlockFlag.isSet(block, lifecycle.plugin(), ENDER_EYE_FLAG)) {
-            return;
-        }
-        BlockFlag.set(block, lifecycle.plugin(), ENDER_EYE_FLAG);
-
-        exp.awardExp(player, ExpAction.USE_ENDER_EYE_PORTAL);
+        BlockMark.ENDER_EYE.payOnce(block, () -> exp.awardExp(player, ExpAction.USE_ENDER_EYE_PORTAL));
     }
 
     /**
@@ -255,13 +219,8 @@ public class WorldInteractionExpListener implements Listener {
         if (item == null || !isPottableFlower(item.getType())) {
             return;
         }
-        // Anti-exploit: only the first planting at a given pot is rewarded.
-        if (BlockFlag.isSet(block, lifecycle.plugin(), FLOWER_POTTED_FLAG)) {
-            return;
-        }
-        BlockFlag.set(block, lifecycle.plugin(), FLOWER_POTTED_FLAG);
-
-        exp.awardExp(player, ExpAction.PLANT_FLOWER, item.getType().name().toLowerCase());
+        BlockMark.POTTED.payOnce(block, () ->
+            exp.awardExp(player, ExpAction.PLANT_FLOWER, item.getType().name().toLowerCase()));
     }
 
     /**

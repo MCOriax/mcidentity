@@ -1,5 +1,8 @@
 package io.github.mcoriax.mcidentity.common.db;
 
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import java.util.Map;
 import io.github.mcoriax.mcidentity.api.model.ActionType;
 import io.github.mcoriax.mcidentity.api.model.PlayerStats;
 import io.github.mcoriax.mcidentity.api.model.Profession;
@@ -123,6 +126,44 @@ class SQLiteDBRoundTripTest {
         assertEquals(5, miner.getLevel());
         assertEquals(1, miner.getExp());
         assertEquals(2, fighter.getLevel());
+    }
+
+    @Test
+    @DisplayName("Progress is replaced only while it is what the caller read")
+    void replaceProgress() {
+        ProfessionProgress first = new ProfessionProgressRecord(1, 5);
+        ProfessionProgress second = new ProfessionProgressRecord(2, 0);
+
+        assertTrue(db.replaceProgress(playerId, "miner", Optional.empty(), first).join());
+        assertFalse(db.replaceProgress(playerId, "miner", Optional.empty(), second).join());
+        assertFalse(db.replaceProgress(playerId, "miner", Optional.of(second), second).join());
+        assertTrue(db.replaceProgress(playerId, "miner", Optional.of(first), second).join());
+
+        assertEquals(2, db.getProgress(playerId, "miner").join().orElseThrow().getLevel());
+    }
+
+    @Test
+    @DisplayName("Several stats change together or not at all")
+    void changeStats() {
+        assertTrue(db.changeStats(playerId, Map.of("stat_points", 1)).join().isEmpty());
+        db.createPlayer(playerId, stats(10)).join();
+
+        PlayerStats spent = db.changeStats(playerId, Map.of("stat_points", -4, "strength", 4)).join().orElseThrow();
+        assertEquals(6, spent.getStatPoints());
+        assertEquals(11, spent.getStrength());
+
+        assertTrue(db.changeStats(playerId, Map.of("stat_points", -7, "strength", 7)).join().isEmpty());
+        assertEquals(11, db.getStats(playerId).join().orElseThrow().getStrength());
+        assertThrows(IllegalArgumentException.class, () -> db.changeStats(playerId, Map.of("x = 1; --", 1)));
+    }
+
+    @Test
+    @DisplayName("A read that fails does not look like an empty answer")
+    void failedReadFails() throws Exception {
+        try (Connection conn = DriverManager.getConnection("jdbc:sqlite:" + file)) {
+            conn.createStatement().execute("DROP TABLE player_profession_progress");
+        }
+        assertThrows(java.util.concurrent.CompletionException.class, () -> db.getProgress(playerId, "miner").join());
     }
 
     @Test

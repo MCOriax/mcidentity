@@ -24,7 +24,7 @@ See [System Architecture](../information/architecture.md) for how these are impl
 |---|---|
 | **Server platform** | A **SpigotMC**, **PaperMC**, or **Folia** server on the `26.3` or `26.4` API line. |
 | **Java** | **Java 25** or newer on the server. |
-| **Plugins** | **MCLibs** 0.5.0 or newer, always. **MCAgents** 7.0.0 or newer only for the AI tools. |
+| **Plugins** | **MCLibs** 0.7.0 or newer, always. **MCAgents** 7.0.0 or newer only for the AI tools. |
 | **Database** | None by default — **SQLite** is a zero configuration local file. **MySQL**/MariaDB, **PostgreSQL**, **MongoDB**, or a reachable **MCIdentity central server** ([`server-axum`](https://github.com/MCEngine/server-axum)) are required only when configured as the backend. |
 | **Drivers** | The SQLite and MySQL JDBC drivers ship with the server platforms. MCLibs brings the PostgreSQL driver and the MongoDB client; the server downloads them on the first start. |
 
@@ -76,12 +76,12 @@ The full feature list is in [Key Features](../information/features.md); commands
 - **Performance.** Every storage operation runs asynchronously off the main game
   thread and is combined with RAM caching, keeping high population servers lag
   free.
-- **Resilience.** Reads that fail resolve to safe fallbacks (empty results or
-  zero) and are logged, so a storage hiccup never crashes gameplay; central
-  server initialization retries automatically.
+- **Resilience.** A storage failure is logged and never crashes gameplay. A read or
+  write that failed never replaces stored data, and earned EXP is stored later.
+  Storage start-up retries automatically.
 - **Security.** Administrative commands are permission gated, stat identifiers
-  are validated against a fixed allow list, and central server calls carry a
-  bearer token over a pooled HTTP client.
+  are validated against a fixed allow list, and central server calls are signed
+  with an issued key and use HTTPS.
 - **Portability.** The SQLite schema matches the central server's, so a database
   file can move between a game server and a central deployment.
 

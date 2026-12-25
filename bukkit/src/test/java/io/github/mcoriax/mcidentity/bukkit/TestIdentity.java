@@ -1,5 +1,9 @@
 package io.github.mcoriax.mcidentity.bukkit;
 
+import java.util.function.UnaryOperator;
+import java.util.Map;
+import io.github.mcoriax.mcidentity.common.model.PlayerStatsRecord;
+import io.github.mcoriax.mcidentity.api.model.ProfessionProgress;
 import io.github.mcengine.mclibs.api.agent.AgentAccess;
 import io.github.mcengine.mclibs.api.agent.AgentsSettings;
 import io.github.mcoriax.mcidentity.api.db.IMCIdentityDB;
@@ -19,7 +23,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 /**
- * A real provider over a mocked database, and a way to put a player online.
+ * A real provider over a mocked database that keeps the progress and stats of one player, and a way to put a player online.
  */
 public final class TestIdentity {
 
@@ -28,16 +32,31 @@ public final class TestIdentity {
         new MCIdentityProvider(database, mock(IdentityServer.class), Logger.getAnonymousLogger(),
             new AgentAccess(new AgentsSettings(null, null), Optional::empty));
 
+    private ProfessionProgress progress;
+    private PlayerStats stats;
+
     public TestIdentity() {
-        when(database.updateProgress(any(), anyString(), any())).thenReturn(CompletableFuture.completedFuture(null));
-        when(database.updateStats(any(), any())).thenReturn(CompletableFuture.completedFuture(null));
+        when(database.getProgress(any(), anyString()))
+            .thenAnswer(call -> CompletableFuture.completedFuture(Optional.ofNullable(progress)));
+        when(database.replaceProgress(any(), anyString(), any(), any())).thenAnswer(call -> {
+            progress = call.getArgument(3);
+            return CompletableFuture.completedFuture(true);
+        });
+        when(database.changeStats(any(), any())).thenAnswer(call -> {
+            Map<String, Integer> changes = call.getArgument(1);
+            stats = new PlayerStatsRecord(stats.getStatPoints() + changes.getOrDefault("stat_points", 0),
+                stats.getEnergy(), stats.getHealth(), stats.getFood(),
+                stats.getStrength() + changes.getOrDefault("strength", 0), stats.getDefense(),
+                stats.getWisdom(), stats.getLuck(), stats.getAgility(), stats.getResilience());
+            return CompletableFuture.completedFuture(Optional.of(stats));
+        });
     }
 
     public void join(UUID playerUuid, String professionCode, int level, int exp, PlayerStats stats) {
         when(database.getActiveProfession(playerUuid)).thenReturn(CompletableFuture.completedFuture(Optional.of(professionCode)));
-        when(database.getProgress(playerUuid, professionCode))
-            .thenReturn(CompletableFuture.completedFuture(Optional.of(new ProfessionProgressRecord(level, exp))));
+        this.progress = new ProfessionProgressRecord(level, exp);
+        this.stats = stats;
         when(database.getStats(playerUuid)).thenReturn(CompletableFuture.completedFuture(Optional.of(stats)));
-        provider.loadSession(playerUuid).join();
+        provider.loadSession(playerUuid, UnaryOperator.identity()).join();
     }
 }

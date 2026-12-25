@@ -11,15 +11,12 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.TimeUnit;
+import java.util.function.Function;
 
 /**
  * Puts the calls of each player to a storage backend in order, so a read sees
  * every write made before it and the newest value is the one that stays.
- *
- * <p>Progress is written on every EXP gain. While such a write waits for its turn,
- * newer progress of the same profession replaces it instead of queueing too.</p>
  */
 final class OrderedPlayerDB implements IMCIdentityDB {
 
@@ -28,36 +25,35 @@ final class OrderedPlayerDB implements IMCIdentityDB {
     private final IMCIdentityDB database;
     private final PlayerQueue queue = new PlayerQueue();
 
-    /** The progress writes that wait for their turn. */
-    private final Map<ProgressKey, WaitingProgress> waiting = new ConcurrentHashMap<>();
-
     OrderedPlayerDB(IMCIdentityDB database) {
         this.database = database;
     }
 
-    private record ProgressKey(UUID playerUuid, String professionCode) {
-    }
-
-    private record WaitingProgress(ProfessionProgress progress, CompletableFuture<Void> written) {
+    /**
+     * Runs several calls for one player as one turn, so no other call comes between them.
+     * @param playerUuid The player's UUID.
+     * @param work Gets the storage to call. It must not use this object, which would wait for itself.
+     * @param <T> The result type.
+     * @return The outcome of the work.
+     */
+    <T> CompletableFuture<T> inOneTurn(UUID playerUuid, Function<IMCIdentityDB, CompletableFuture<T>> work) {
+        return queue.run(playerUuid, () -> work.apply(database));
     }
 
     @Override
     public CompletableFuture<Void> updateProgress(UUID playerUuid, String professionCode, ProfessionProgress progress) {
-        ProgressKey key = new ProgressKey(playerUuid, professionCode);
-        CompletableFuture<Void> own = new CompletableFuture<>();
-        CompletableFuture<Void> written = waiting.compute(key, (ignored, older) ->
-            new WaitingProgress(progress, older == null ? own : older.written())).written();
-        if (written == own) {
-            queue.run(playerUuid, () -> database.updateProgress(playerUuid, professionCode, waiting.remove(key).progress()))
-                .whenComplete((ignored, error) -> {
-                    if (error != null) {
-                        own.completeExceptionally(error);
-                    } else {
-                        own.complete(null);
-                    }
-                });
-        }
-        return written;
+        return queue.run(playerUuid, () -> database.updateProgress(playerUuid, professionCode, progress));
+    }
+
+    @Override
+    public CompletableFuture<Boolean> replaceProgress(UUID playerUuid, String professionCode,
+                                                      Optional<ProfessionProgress> expected, ProfessionProgress progress) {
+        return queue.run(playerUuid, () -> database.replaceProgress(playerUuid, professionCode, expected, progress));
+    }
+
+    @Override
+    public CompletableFuture<Optional<PlayerStats>> changeStats(UUID playerUuid, Map<String, Integer> changes) {
+        return queue.run(playerUuid, () -> database.changeStats(playerUuid, changes));
     }
 
     @Override

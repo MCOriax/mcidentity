@@ -17,12 +17,16 @@ database:
     database: "mcidentity"
     username: "root"
     password: "password"
+    # false: encrypt when the database offers it. true: always encrypt and check its certificate.
+    ssl: false
   postgresql:
     host: "localhost"
     port: 5432
     database: "mcidentity"
     username: "postgres"
     password: "password"
+    # false: encrypt when the database offers it. true: always encrypt and check its certificate.
+    ssl: false
   mongodb:
     uri: "mongodb://localhost:27017"
     database: "mcidentity"
@@ -30,9 +34,12 @@ database:
 # Central server owning all profession data, used when database.type is
 # "central". Every game server on the network points at the same deployment.
 central_server:
-  # Base URL of the central server (no trailing slash)
+  # Base URL of the central server (no trailing slash). It must start with https://,
+  # and http:// works only for a server on this machine.
   url: "https://server.com"
-  # Bearer token matching the central server MCCENTRAL_SERVER_API_KEY value
+  # An API key that the central server issued (mcc_...). It signs every request.
+  # Make one for each game server, with the scope for MCIdentity only.
+  # The master key of the central server (MCCENTRAL_SERVER_API_KEY) works too.
   token: ""
   # HTTP request timeout in seconds
   timeout_seconds: 10

@@ -10,7 +10,7 @@ related:
 source-paths:
   - build.gradle
   - bukkit/src/main/resources/config.yml
-updated: 2026-12-24
+updated: 2026-12-25
 ---
 
 # Secret Management
@@ -22,7 +22,7 @@ Secrets are read only from environment variables or `config.yml`, never from sou
 | Secret | Where it is read |
 |---|---|
 | `GITHUB_ACTOR`, `GITHUB_TOKEN` | Environment; used by the build to resolve the MCLibs libraries from GitHub Packages and to publish. |
-| `central_server.token` | `config.yml` at runtime, for `database.type: central`. It must match the central server's `MCCENTRAL_SERVER_API_KEY` value. |
+| `central_server.token` | `config.yml` at runtime, for `database.type: central`. An issued key of the central server, one for each game server, or its master key. See [[central-server-rest-specs]]. |
 | `agents.token` | `config.yml`; `global` resolves the key from MCAgents at runtime. |
 
 ## Rules and Invariants

@@ -2,6 +2,8 @@ package io.github.mcoriax.mcidentity.common.central;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import io.github.mcengine.mclibs.common.central.CentralServerException;
 import io.github.mcengine.mclibs.common.http.RestClient;
 import io.github.mcoriax.mcidentity.api.db.IMCIdentityDB;
 import io.github.mcoriax.mcidentity.api.model.ActionType;
@@ -17,6 +19,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
@@ -30,10 +33,7 @@ import java.util.concurrent.CompletableFuture;
  * so the game thread is never blocked. Every player
  * resource lives under {@code /v1/players/{playerUuid}}.</p>
  *
- * <p>Failure semantics mirror the database backends: reads resolve to their
- * neutral fallback (empty optional, empty collection, or zero) and writes
- * complete normally after logging, while {@link #createPlayer} and
- * {@link #initializeSchema} complete exceptionally so callers can react.</p>
+ * <p>A failed call fails its future.</p>
  */
 public class MCIdentityCentralServer implements IMCIdentityDB {
 
@@ -46,16 +46,18 @@ public class MCIdentityCentralServer implements IMCIdentityDB {
      * The stats resource below a player.
      */
     private static final String PATH_STATS = "/stats";
+    private static final int NOT_FOUND = 404;
+    private static final int CONFLICT = 409;
 
     /**
-     * The pooled HTTP client carrying the bearer token.
+     * The pooled HTTP client carrying the API key.
      */
     private final CentralStorageClient http;
 
     /**
      * Creates the client for a central server.
      * @param baseUrl The server's base URL.
-     * @param token The bearer token.
+     * @param token The API key: an issued key, which signs every request, or the master key.
      * @param timeoutSeconds The request timeout.
      */
     public MCIdentityCentralServer(String baseUrl, String token, int timeoutSeconds) {
@@ -106,7 +108,7 @@ public class MCIdentityCentralServer implements IMCIdentityDB {
     /** {@inheritDoc} */
     @Override
     public CompletableFuture<Optional<ProfessionProgress>> getProgress(UUID playerUuid, String professionCode) {
-        return http.read(progressPath(playerUuid, professionCode), Optional.empty(), json -> {
+        return http.readOrThrow(progressPath(playerUuid, professionCode), Optional.empty(), json -> {
             JsonObject o = json.getAsJsonObject();
             return Optional.of(new ProfessionProgressRecord(o.get("level").getAsInt(), o.get("exp").getAsInt()));
         });
@@ -115,16 +117,47 @@ public class MCIdentityCentralServer implements IMCIdentityDB {
     /** {@inheritDoc} */
     @Override
     public CompletableFuture<Void> updateProgress(UUID playerUuid, String professionCode, ProfessionProgress progress) {
-        JsonObject body = new JsonObject();
-        body.addProperty("level", progress.getLevel());
-        body.addProperty("exp", progress.getExp());
-        return http.write("PUT", progressPath(playerUuid, professionCode), body);
+        return http.write("PUT", progressPath(playerUuid, professionCode), toProgressJson(progress));
     }
 
     /** {@inheritDoc} */
     @Override
+    public CompletableFuture<Boolean> replaceProgress(UUID playerUuid, String professionCode,
+                                                      Optional<ProfessionProgress> expected, ProfessionProgress progress) {
+        JsonObject body = toProgressJson(progress);
+        // shortcut: the server has no "only when absent", so two servers that store the first progress at the
+        // same moment keep one of them; ask for such a flag when that matters.
+        expected.ifPresent(read -> body.add("expected", toProgressJson(read)));
+        return change("PUT", progressPath(playerUuid, professionCode), body).thenApply(Optional::isPresent);
+    }
+
+    @Override
+    public CompletableFuture<Optional<PlayerStats>> changeStats(UUID playerUuid, Map<String, Integer> changes) {
+        StatKeys.requireChangeable(changes.keySet());
+        JsonObject amounts = new JsonObject();
+        changes.forEach((key, amount) -> amounts.addProperty(StatKeys.STAT_POINTS.equals(key) ? "statPoints" : key, amount));
+        JsonObject body = new JsonObject();
+        body.add("changes", amounts);
+        return change("POST", PATH_PLAYERS + playerUuid + PATH_STATS + "/change", body).thenApply(answer ->
+            answer.map(text -> toStats(JsonParser.parseString(text).getAsJsonObject())));
+    }
+
+    /** Sends a conditional change: the answer, or empty when the server refused it (409) or has no such player (404). */
+    private CompletableFuture<Optional<String>> change(String method, String path, JsonObject body) {
+        return http.send(method, path, body).thenApply(response -> {
+            if (response.statusCode() == CONFLICT || response.statusCode() == NOT_FOUND) {
+                return Optional.empty();
+            }
+            if (response.statusCode() / 100 != 2) {
+                throw new CentralServerException(method, path, response.statusCode());
+            }
+            return Optional.of(response.body());
+        });
+    }
+
+    @Override
     public CompletableFuture<Optional<PlayerStats>> getStats(UUID playerUuid) {
-        return http.read(PATH_PLAYERS + playerUuid + PATH_STATS, Optional.empty(),
+        return http.readOrThrow(PATH_PLAYERS + playerUuid + PATH_STATS, Optional.empty(),
             json -> Optional.of(toStats(json.getAsJsonObject())));
     }
 
@@ -134,14 +167,14 @@ public class MCIdentityCentralServer implements IMCIdentityDB {
         if (!StatKeys.isValid(statKey)) {
             return CompletableFuture.completedFuture(0);
         }
-        return http.read(PATH_PLAYERS + playerUuid + PATH_STATS + "/" + statKey, 0,
+        return http.readOrThrow(PATH_PLAYERS + playerUuid + PATH_STATS + "/" + statKey, 0,
             json -> json.getAsJsonObject().get("value").getAsInt());
     }
 
     /** {@inheritDoc} */
     @Override
     public CompletableFuture<Optional<String>> getActiveProfession(UUID playerUuid) {
-        return http.read(PATH_PLAYERS + playerUuid + "/profession", Optional.empty(),
+        return http.readOrThrow(PATH_PLAYERS + playerUuid + "/profession", Optional.empty(),
             json -> Optional.of(json.getAsJsonObject().get("professionCode").getAsString()));
     }
 
@@ -205,6 +238,13 @@ public class MCIdentityCentralServer implements IMCIdentityDB {
     private static String progressPath(UUID playerUuid, String professionCode) {
         return PATH_PLAYERS + playerUuid + "/professions/"
             + RestClient.encode(professionCode) + "/progress";
+    }
+
+    private static JsonObject toProgressJson(ProfessionProgress progress) {
+        JsonObject body = new JsonObject();
+        body.addProperty("level", progress.getLevel());
+        body.addProperty("exp", progress.getExp());
+        return body;
     }
 
     /**

@@ -15,7 +15,7 @@ public final class ExpAction {
     }
 
     // --- Core actions (pre-existing) ---
-    /** Triggered when the player takes damage. */
+    /** Triggered when a mob damages the player. */
     public static final String RECEIVE_DAMAGE = "receive_damage";
     /** Triggered when the player deals melee damage to another entity. */
     public static final String DEAL_DAMAGE = "deal_damage";
@@ -55,7 +55,7 @@ public final class ExpAction {
     public static final String TAME_ANIMAL = "tame_animal";
     /** Triggered when the player breeds two animals. */
     public static final String BREED_ANIMAL = "breed_animal";
-    /** Triggered when the player enters a biome for the first time this session. */
+    /** Triggered when the player enters a biome for the first time. */
     public static final String EXPLORE_BIOME = "explore_biome";
     /** Triggered when the player heals another entity. */
     public static final String HEAL_TARGET = "heal_target";

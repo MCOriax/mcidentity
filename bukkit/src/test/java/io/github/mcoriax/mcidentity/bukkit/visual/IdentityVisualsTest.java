@@ -1,5 +1,6 @@
 package io.github.mcoriax.mcidentity.bukkit.visual;
 
+import org.bukkit.persistence.PersistentDataContainer;
 import io.github.mcengine.mclibs.bukkit.scheduler.PlatformScheduler;
 import io.github.mcoriax.mcidentity.bukkit.MCIdentityLifecycle;
 import io.github.mcoriax.mcidentity.bukkit.TestIdentity;
@@ -12,6 +13,8 @@ import org.junit.jupiter.api.Test;
 
 import java.util.UUID;
 
+import static org.mockito.Mockito.atLeastOnce;
+import static org.mockito.Mockito.verify;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doAnswer;
@@ -40,6 +43,9 @@ class IdentityVisualsTest {
     void healsOncePerPeriodAndQuittingForgetsTheTimer() {
         when(player.getUniqueId()).thenReturn(playerUuid);
         when(player.getName()).thenReturn("Steve");
+        when(player.getPersistentDataContainer()).thenReturn(mock(PersistentDataContainer.class));
+        // A curse can take hearts off the bar.
+        when(player.getMaxHealth()).thenReturn(16.0);
         when(player.spigot()).thenReturn(mock(Player.Spigot.class));
         PlatformScheduler scheduler = mock(PlatformScheduler.class);
         doAnswer(call -> {
@@ -57,6 +63,13 @@ class IdentityVisualsTest {
         assertEquals(52, health());
         visuals.update(player);
         assertEquals(52, health());
+
+        // A session without health while the player lives takes it from the bar, never from the regeneration.
+        when(player.getHealth()).thenReturn(12.0);
+        identity.provider.updateHealth(playerUuid, 0);
+        visuals.update(player);
+        assertEquals(150, health());
+        verify(player, atLeastOnce()).setHealth(12.0);
 
         OnPlayerQuit.execute(lifecycle, new PlayerQuitEvent(player, ""));
         join();

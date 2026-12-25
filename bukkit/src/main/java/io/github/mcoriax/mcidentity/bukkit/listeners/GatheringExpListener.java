@@ -1,5 +1,6 @@
 package io.github.mcoriax.mcidentity.bukkit.listeners;
 
+import io.github.mcoriax.mcidentity.bukkit.util.BlockMark;
 import io.github.mcoriax.mcidentity.bukkit.util.ExpAction;
 import io.github.mcoriax.mcidentity.bukkit.util.ExperienceManager;
 import org.bukkit.Material;
@@ -30,7 +31,8 @@ public class GatheringExpListener implements Listener {
     }
 
     /**
-     * Awards EXP for breaking ores, chopping logs and harvesting mature crops.
+     * Awards EXP for breaking ores, chopping logs and harvesting mature crops. Ores and logs that a
+     * player placed give none.
      * @param event The block break event.
      */
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
@@ -40,11 +42,18 @@ public class GatheringExpListener implements Listener {
         Material type = block.getType();
         String typeName = type.name().toLowerCase();
 
-        if (isOre(type)) {
-            exp.awardExp(player, ExpAction.BREAK_ORE, typeName);
+        // Every break takes the marks off, also when the player's profession pays nothing.
+        boolean placed = BlockMark.PLACED.takeOff(block);
+        if (PlacedBlockListener.isOre(type)) {
+            if (!placed) {
+                exp.awardExp(player, ExpAction.BREAK_ORE, typeName);
+            }
         } else if (Tag.LOGS.isTagged(type)) {
-            exp.awardExp(player, ExpAction.CHOP_TREE, typeName);
+            if (!placed) {
+                exp.awardExp(player, ExpAction.CHOP_TREE, typeName);
+            }
         } else if (isMatureCrop(block)) {
+            BlockMark.PLANTED.takeOff(block);
             exp.awardExp(player, ExpAction.HARVEST_CROP, typeName);
         }
     }
@@ -60,15 +69,6 @@ public class GatheringExpListener implements Listener {
         }
 
         exp.awardExp(event.getPlayer(), ExpAction.FISH_CAUGHT);
-    }
-
-    /**
-     * Determines whether a material is an ore block.
-     * @param type The material.
-     * @return true if the material is an ore (or ancient debris).
-     */
-    private boolean isOre(Material type) {
-        return type.name().endsWith("_ORE") || type == Material.ANCIENT_DEBRIS;
     }
 
     /**

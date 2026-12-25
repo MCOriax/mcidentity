@@ -69,7 +69,7 @@ skins:
   - `exp_up`: EXP required to advance one level.
 - **`stats:`**: The attributes the profession stands for. MCIdentity keeps them for other plugins; it does not add them to a player, whose stats belong to the player and not to the profession.
   - `energy`: Maximum energy.
-  - `health`: Maximum health. Health regenerates automatically by **1% of maximum health every 5 seconds**, independent of food.
+  - `health`: Maximum health. Health regenerates automatically by **1% of maximum health every 5 seconds**, independent of food. Healing potions, regeneration and golden apples heal the same share as in vanilla.
   - `food`: Maximum food capacity. Food governs the hunger bar only; it is **no longer consumed by health regeneration**.
   - `strength`, `defense`, `wisdom`, `luck`, `agility`, `resilience`: Primary attributes.
 - **`stats_random:`**: A roll for bonus points, such as `"100~120"`. MCIdentity keeps it for other plugins and does not roll it.
@@ -88,7 +88,7 @@ All 73 supported action keys are listed below.
 <details>
 <summary><code>deal_damage</code> — Deal melee damage</summary>
 
-Triggered when the player deals melee damage to another entity.
+Triggered when the player deals melee damage to a mob. Players, armor stands, tamed animals and mobs from a spawner or a spawn egg give nothing.
 
 Takes a single value, or a map of range keys written `"min-max"` or `"min~max"` and matched against the final damage dealt. An amount outside every range awards nothing.
 
@@ -112,7 +112,7 @@ deal_damage:
 <details>
 <summary><code>kill_mob</code> — Kill an entity</summary>
 
-Triggered when the player kills an entity.
+Triggered when the player kills a mob. Players, armor stands, tamed animals and mobs from a spawner or a spawn egg give nothing.
 
 Takes a single value that rewards every case equally, or a map keyed by the entity type in lowercase. Keys you leave out award nothing.
 
@@ -138,7 +138,7 @@ kill_mob:
 <details>
 <summary><code>deal_ranged_damage</code> — Deal projectile damage</summary>
 
-Triggered when the player deals damage with a projectile, for example a bow.
+Triggered when the player deals damage to a mob with a projectile, for example a bow. Players, armor stands, tamed animals and mobs from a spawner or a spawn egg give nothing.
 
 Takes a single value, or a map of range keys written `"min-max"` or `"min~max"` and matched against the final damage dealt. An amount outside every range awards nothing.
 
@@ -162,7 +162,7 @@ deal_ranged_damage:
 <details>
 <summary><code>critical_hit</code> — Land a critical melee hit</summary>
 
-Triggered when the player lands a critical melee hit.
+Triggered when the player lands a critical melee hit on a mob. Players, armor stands, tamed animals and mobs from a spawner or a spawn egg give nothing.
 
 Takes a single value, or a map of range keys written `"min-max"` or `"min~max"` and matched against the final damage dealt. An amount outside every range awards nothing.
 
@@ -188,7 +188,7 @@ critical_hit:
 <details>
 <summary><code>receive_damage</code> — Take damage</summary>
 
-Triggered when the player takes damage.
+Triggered when the player takes damage from a mob. Falls, cactus, fire and other players give nothing.
 
 Takes a single value, or a map of range keys written `"min-max"` or `"min~max"` and matched against the damage taken. An amount outside every range awards nothing.
 
@@ -213,7 +213,7 @@ receive_damage:
 <details>
 <summary><code>shield_block</code> — Block damage with a shield</summary>
 
-Triggered when the player blocks incoming damage with a shield.
+Triggered when the player stops the damage of a mob with a shield. One reward every 5 seconds.
 
 Takes a single value, or a map of range keys written `"min-max"` or `"min~max"` and matched against the blocked damage. An amount outside every range awards nothing.
 
@@ -237,7 +237,7 @@ shield_block:
 <details>
 <summary><code>dodge_action</code> — Evade incoming damage</summary>
 
-Triggered when the player evades incoming damage. The dodge chance scales with the identity's `agility` stat, and a successful dodge fully negates the damage.
+Triggered when the player evades incoming damage. The dodge chance scales with the identity's `agility` stat, and a successful dodge fully negates the damage. Only attacks of mobs give EXP, as for `deal_damage`.
 
 Takes a single value. The action reports neither a target nor an amount, so a nested map is ignored.
 
@@ -254,7 +254,7 @@ dodge_action: 20
 <details>
 <summary><code>break_ore</code> — Break an ore block</summary>
 
-Triggered when the player breaks an ore block.
+Triggered when the player breaks an ore block that no player placed.
 
 Takes a single value that rewards every case equally, or a map keyed by the ore material in lowercase. Keys you leave out award nothing.
 
@@ -281,7 +281,7 @@ break_ore:
 <details>
 <summary><code>chop_tree</code> — Break a log block</summary>
 
-Triggered when the player breaks a log block.
+Triggered when the player breaks a log block that no player placed.
 
 Takes a single value that rewards every case equally, or a map keyed by the log material in lowercase. Keys you leave out award nothing.
 
@@ -349,7 +349,7 @@ fish_caught: 4~8
 <details>
 <summary><code>craft_item</code> — Craft an item</summary>
 
-Triggered when the player crafts an item.
+Triggered when the player crafts an item and takes it. A craft that can be undone, such as a block from ingots, gives nothing.
 
 Takes a single value that rewards every case equally, or a map keyed by the result material in lowercase. Keys you leave out award nothing.
 
@@ -399,7 +399,7 @@ smelt_furnace:
 <details>
 <summary><code>brew_potion</code> — Collect a brewed potion</summary>
 
-Triggered when the player collects a brewed potion from a brewing stand.
+Triggered when the player takes a potion out of a brewing stand. Each bottle pays once for each brewing.
 
 Takes a single value. The action reports neither a target nor an amount, so a nested map is ignored.
 
@@ -467,7 +467,7 @@ breed_animal:
 <details>
 <summary><code>explore_biome</code> — Enter a new biome</summary>
 
-Triggered the first time the player enters a given biome during the current server session.
+Triggered the first time the player enters a biome. The server remembers the biomes that paid.
 
 Takes a single value that rewards every case equally, or a map keyed by the biome name in lowercase. Keys you leave out award nothing.
 
@@ -584,7 +584,7 @@ repair_item:
 <details>
 <summary><code>place_block</code> — Place a block</summary>
 
-Triggered when the player places a block. A location is rewarded only once, preventing the place / break / replace EXP farm.
+Triggered when the player places a block. A location is rewarded only once, also after a restart, preventing the place / break / replace EXP farm.
 
 Takes a single value that rewards every case equally, or a map keyed by the block material in lowercase. Keys you leave out award nothing.
 
@@ -733,7 +733,7 @@ apply_buff: 15~25
 <details>
 <summary><code>plant_crop</code> — Plant a crop seed</summary>
 
-Triggered when the player plants a crop seed.
+Triggered when the player plants a crop seed. A location pays again only after a fully grown crop was harvested there.
 
 Takes a single value that rewards every case equally, or a map keyed by the planted crop material in lowercase. Keys you leave out award nothing.
 
@@ -783,7 +783,7 @@ strip_log:
 <details>
 <summary><code>milk_entity</code> — Milk an entity with a bucket</summary>
 
-Triggered when the player milks a cow, mushroom cow or goat with a bucket.
+Triggered when the player milks a grown cow, mushroom cow or goat with a bucket. One reward every 60 seconds.
 
 Takes a single value that rewards every case equally, or a map keyed by the entity type in lowercase. Keys you leave out award nothing.
 
@@ -807,7 +807,7 @@ milk_entity:
 <details>
 <summary><code>catch_entity_bucket</code> — Capture an entity in a bucket</summary>
 
-Triggered when the player captures an entity in a bucket, such as a fish or an axolotl.
+Triggered when the player captures an entity in a bucket, such as a fish or an axolotl. One reward every 60 seconds.
 
 Takes a single value that rewards every case equally, or a map keyed by the entity type in lowercase. Keys you leave out award nothing.
 
@@ -902,7 +902,7 @@ leash_entity:
 <details>
 <summary><code>play_music_disc</code> — Play a music disc</summary>
 
-Triggered when the player inserts a music disc into an empty jukebox. Ejecting a disc is not rewarded.
+Triggered when the player puts a music disc into an empty jukebox. Taking it out is not rewarded. One reward every 60 seconds.
 
 Takes a single value. The action reports neither a target nor an amount, so a nested map is ignored.
 
@@ -1273,7 +1273,7 @@ summon_boss:
 <details>
 <summary><code>feed_pet</code> — Feed one of your own pets</summary>
 
-Triggered when the player feeds one of their own tamed pets an actual food item. Rate-limited per player.
+Triggered when the player heals one of their own tamed pets with food. A pet that is not hurt does not eat. Rate-limited per player.
 
 Takes a single value that rewards every case equally, or a map keyed by the entity type in lowercase. Keys you leave out award nothing.
 
@@ -1369,7 +1369,7 @@ shear_mushroom_cow: 20~30
 <details>
 <summary><code>spawn_axolotl_bucket</code> — Release an axolotl from a bucket</summary>
 
-Triggered when the player releases an axolotl from a bucket into the world. The companion action to `catch_entity_bucket`.
+Triggered when the player releases an axolotl from a bucket into the world. The companion action to `catch_entity_bucket`. One reward every 60 seconds.
 
 Takes a single value. The action reports neither a target nor an amount, so a nested map is ignored.
 

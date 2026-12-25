@@ -12,6 +12,7 @@ import io.github.mcoriax.mcidentity.bukkit.commands.MCIdentityCommand;
 import io.github.mcoriax.mcidentity.bukkit.config.DatabaseOptions;
 import io.github.mcoriax.mcidentity.bukkit.listeners.ExpListeners;
 import io.github.mcoriax.mcidentity.bukkit.listeners.MCIdentityListener;
+import io.github.mcoriax.mcidentity.bukkit.listeners.PlacedBlockListener;
 import io.github.mcoriax.mcidentity.bukkit.listeners.PlayerLoginListener;
 import io.github.mcoriax.mcidentity.bukkit.listeners.PlayerRespawnListener;
 import io.github.mcoriax.mcidentity.bukkit.listeners.ProfessionNameTagListener;
@@ -20,6 +21,7 @@ import io.github.mcoriax.mcidentity.bukkit.permission.Permissions;
 import io.github.mcoriax.mcidentity.bukkit.storage.StorageRetry;
 import io.github.mcoriax.mcidentity.bukkit.tabcompleter.MCIdentityTabCompleter;
 import io.github.mcoriax.mcidentity.bukkit.util.ExperienceManager;
+import io.github.mcoriax.mcidentity.bukkit.util.LiveValues;
 import io.github.mcoriax.mcidentity.bukkit.util.PassiveExpService;
 import io.github.mcoriax.mcidentity.bukkit.visual.IdentityVisuals;
 import io.github.mcoriax.mcidentity.common.MCIdentityProvider;
@@ -28,6 +30,7 @@ import io.github.mcoriax.mcidentity.tools.MyIdentityTool;
 import org.bukkit.command.PluginCommand;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.configuration.file.YamlConfiguration;
+import org.bukkit.entity.Player;
 import org.bukkit.event.Listener;
 import org.bukkit.plugin.ServicePriority;
 import org.bukkit.plugin.java.JavaPlugin;
@@ -104,6 +107,9 @@ public final class MCIdentityLifecycle {
             visuals.stop();
         }
         if (provider != null) {
+            for (Player player : plugin.getServer().getOnlinePlayers()) {
+                provider.getSession(player.getUniqueId()).ifPresent(session -> LiveValues.save(player, session));
+            }
             provider.stopAllEffects();
             provider.shutdown();
         }
@@ -123,7 +129,7 @@ public final class MCIdentityLifecycle {
                 DatabaseOptions.read(plugin.getConfig(), plugin.getDataFolder(), type, "mcidentity.db"),
                 new BukkitIdentityServer(this), plugin.getLogger(), agents);
         } catch (IllegalArgumentException e) {
-            plugin.getLogger().severe(e.getMessage() + " (supported: sqlite, mysql, postgresql, mongodb, central). Disabling...");
+            plugin.getLogger().severe(e.getMessage() + " Disabling...");
             return false;
         }
         storage = new StorageRetry(scheduler, plugin.getLogger(), type, "registered professions",
@@ -159,6 +165,7 @@ public final class MCIdentityLifecycle {
     private void registerListeners() {
         register(new MCIdentityListener(this));
         register(new StatsListener(provider, experience));
+        register(new PlacedBlockListener());
         register(new PlayerRespawnListener(this));
         register(new ProfessionNameTagListener(this));
         ExpListeners.create(this).forEach(this::register);

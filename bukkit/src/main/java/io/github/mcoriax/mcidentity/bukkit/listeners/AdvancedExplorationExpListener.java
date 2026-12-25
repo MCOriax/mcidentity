@@ -7,7 +7,6 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
-import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.EntityToggleGlideEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.world.LootGenerateEvent;
@@ -19,7 +18,7 @@ import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Handles advanced exploration and movement related EXP actions:
- * {@code open_loot_chest}, {@code glide_elytra} and {@code survive_fall}.
+ * {@code open_loot_chest} and {@code glide_elytra}.
  *
  * <p>{@code open_loot_chest} relies on {@link LootGenerateEvent}, which a vanilla
  * loot table only fires once per container, so the reward cannot be farmed. The
@@ -84,27 +83,6 @@ public class AdvancedExplorationExpListener implements Listener {
         lastGlideReward.put(player.getUniqueId(), now);
 
         exp.awardExp(player, ExpAction.GLIDE_ELYTRA);
-    }
-
-    /**
-     * Awards EXP when a player takes fall damage but survives it.
-     * @param event The entity damage event.
-     */
-    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
-    public void onFallDamage(EntityDamageEvent event) {
-        if (event.getCause() != EntityDamageEvent.DamageCause.FALL
-                || !(event.getEntity() instanceof Player player)) {
-            return;
-        }
-
-        // The damage is not applied yet at MONITOR priority, so compare against current health.
-        double finalDamage = event.getFinalDamage();
-        if (player.getHealth() - finalDamage <= 0.0D) {
-            return;
-        }
-
-        // Scales with the survived fall damage via the numerical config overload.
-        exp.awardExp(player, ExpAction.SURVIVE_FALL, finalDamage);
     }
 
     /**

@@ -13,7 +13,7 @@ source-paths:
   - common/src/main/java/io/github/mcoriax/mcidentity/common/SessionCache.java
   - common/src/main/java/io/github/mcoriax/mcidentity/common/ProfessionEffects.java
   - bukkit/src/main/java/io/github/mcoriax/mcidentity/bukkit/profession/ProfessionWearing.java
-updated: 2026-12-24
+updated: 2026-12-25
 ---
 
 # Identity Data Model
@@ -30,7 +30,7 @@ Since 5.0.0 MCIdentity is a profession manager: one character per player, keyed 
 - `player_profession_progress` holds level and EXP per (player, profession). A
   profession never worn starts at level 1 (`ProfessionProgressRecord.starting()` in
   `common/model`).
-- `/identity stats add` spends points through `commands/utils/UpdateIdentityStats`, which
+- `/identity stats add` spends points with one `changeStats` call through `commands/utils/UpdateIdentityStats`, which
   fires the cancellable `MCIdentityStatAddEvent` first. `common` is pure Java, so
   `MCIdentityProvider.addStat` cannot fire it.
 - Every level of any profession grants `BaseProfession.STAT_POINTS_PER_LEVEL` (100)
@@ -52,14 +52,14 @@ cooldown, pending flag, the cancellable `MCProfessionEquipEvent` /
 - `stats`, `stats_random` and all skins but the first are only kept for other plugins.
 - `ProfessionEffects` runs the effects a profession names. `IdentityServer#professionChanged`
   starts them on join and on every change, `OnPlayerDeath` once the player is alive again (Folia fires no respawn event),
-  `ExperienceManager` tells them about a level, and `OnPlayerQuit` and `onDisable` stop them.
+  `IdentityServer#levelChanged` tells them about a level, and `OnPlayerQuit` and `onDisable` stop them.
   A start always stops what ran before.
 
 ## Session
 
 - `ActiveProfessionSession` (a record in `api/model`) holds the online player's worn
   profession, its progress, the stats and the live health, energy and food.
-  `common/SessionCache` keeps one per online player UUID.
+  `common/SessionCache` keeps one per online player UUID. The live values: [[ram-caching-rules#Health, Food and Energy]].
 - `MCIdentityProvider#getActiveProfession(UUID)` is the synchronous RAM read the
   add-ons use.
 - Update and flush order: [[ram-caching-rules]].

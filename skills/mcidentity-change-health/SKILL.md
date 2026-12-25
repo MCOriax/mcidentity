@@ -3,12 +3,12 @@ name: mcidentity-change-health
 description: Lets another plugin heal, feed or hurt a player whose health, food and energy MCIdentity manages, and spend energy for abilities. Use it when your plugin heals players or needs energy, because MCIdentity overwrites the health that Bukkit sets.
 metadata:
   tags: agents/skill plugin/mcidentity
-  updated: "2026-12-24"
+  updated: "2026-12-25"
 ---
 
 # Change Health, Food and Energy
 
-Sets what an online player has left of health, food and energy. MCIdentity keeps its own values and writes the hearts and the food bar of the game from them, so `player.setHealth` and `player.setFoodLevel` do not last.
+Sets what an online player has left of health, food and energy. MCIdentity keeps its own values and writes the hearts and the food bar of the game from them, so `player.setHealth` and `player.setFoodLevel` do not last. Healing potions, regeneration and golden apples work, because they go through the healing event of the server.
 
 ## When to Use
 
@@ -130,8 +130,8 @@ Not for the maximum of health, food or energy: those are stats.
 - They return at once, can be called from any thread, and the bars of the player follow within a moment.
 - Keep your values from 0 to the maximum yourself.
 - Reading and writing are two steps. Do both on the thread of the player, so that two abilities cannot spend the same energy.
-- To hurt a player, call `player.damage(amount)`. It works as always, and a player can die from it. `updateHealth(player, 0)` kills nobody.
-- The values are not stored. A player who joins has them full.
+- To hurt a player, call `player.damage(amount)`. It works as always, and a player can die from it. `updateHealth(player, 0)` kills nobody: the session then takes the health back from the hearts.
+- The values stay when a player leaves and joins the same server again. On another server the player has what they had there.
 
 ## Without the Plugin
 

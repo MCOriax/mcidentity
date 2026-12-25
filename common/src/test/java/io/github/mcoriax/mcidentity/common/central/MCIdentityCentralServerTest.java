@@ -1,5 +1,7 @@
 package io.github.mcoriax.mcidentity.common.central;
 
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import java.util.Map;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.sun.net.httpserver.HttpServer;
@@ -137,10 +139,11 @@ class MCIdentityCentralServerTest {
     }
 
     @Test
-    void readsFallBackWhenServerUnreachable() throws Exception {
+    void playerReadsFailWhenServerUnreachable() throws Exception {
         MCIdentityCentralServer offline = new MCIdentityCentralServer("http://127.0.0.1:1", "secret-token", 1);
         assertTrue(offline.getProfessions().get().isEmpty());
-        assertEquals(0, offline.getStat(UUID.randomUUID(), "energy").get());
+        assertThrows(ExecutionException.class, () -> offline.getStat(UUID.randomUUID(), "energy").get());
+        assertThrows(ExecutionException.class, () -> offline.getProgress(UUID.randomUUID(), "miner").get());
         offline.shutdown();
     }
 
@@ -234,6 +237,43 @@ class MCIdentityCentralServerTest {
         CapturedRequest request = onlyRequest();
         assertEquals("PUT", request.method());
         assertEquals(6, JsonParser.parseString(request.body()).getAsJsonObject().get("level").getAsInt());
+    }
+
+    @Test
+    void replaceProgressSendsWhatWasRead() throws Exception {
+        UUID player = UUID.randomUUID();
+        Optional<ProfessionProgress> read = Optional.of(new ProfessionProgressRecord(5, 12));
+        responseStatus = 204;
+        responseBody = "";
+        assertTrue(client.replaceProgress(player, "miner", read, new ProfessionProgressRecord(6, 0)).get());
+        JsonObject body = JsonParser.parseString(onlyRequest().body()).getAsJsonObject();
+        assertEquals(6, body.get("level").getAsInt());
+        assertEquals(5, body.getAsJsonObject("expected").get("level").getAsInt());
+        assertEquals(12, body.getAsJsonObject("expected").get("exp").getAsInt());
+
+        responseStatus = 409;
+        assertFalse(client.replaceProgress(player, "miner", read, new ProfessionProgressRecord(6, 0)).get());
+        responseStatus = 500;
+        assertThrows(ExecutionException.class,
+            () -> client.replaceProgress(player, "miner", read, new ProfessionProgressRecord(6, 0)).get());
+    }
+
+    @Test
+    void changeStatsSendsAllChangesAtOnce() throws Exception {
+        UUID player = UUID.randomUUID();
+        responseBody = "{\"statPoints\":4,\"energy\":1,\"health\":2,\"food\":3,\"strength\":9,\"defense\":5,"
+            + "\"wisdom\":6,\"luck\":7,\"agility\":8,\"resilience\":9}";
+        PlayerStats after = client.changeStats(player, Map.of("stat_points", -5, "strength", 5)).get().orElseThrow();
+        assertEquals(9, after.getStrength());
+        CapturedRequest request = onlyRequest();
+        assertEquals("POST", request.method());
+        assertEquals("/v1/players/" + player + "/stats/change", request.path());
+        JsonObject changes = JsonParser.parseString(request.body()).getAsJsonObject().getAsJsonObject("changes");
+        assertEquals(-5, changes.get("statPoints").getAsInt());
+        assertEquals(5, changes.get("strength").getAsInt());
+
+        responseStatus = 409;
+        assertTrue(client.changeStats(player, Map.of("stat_points", -5)).get().isEmpty());
     }
 
     @Test

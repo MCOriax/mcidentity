@@ -1,7 +1,7 @@
 package io.github.mcoriax.mcidentity.bukkit.listeners;
 
 import io.github.mcoriax.mcidentity.bukkit.MCIdentityLifecycle;
-import io.github.mcoriax.mcidentity.bukkit.util.BlockFlag;
+import io.github.mcoriax.mcidentity.bukkit.util.BlockMark;
 import io.github.mcoriax.mcidentity.bukkit.util.CooldownTracker;
 import io.github.mcoriax.mcidentity.bukkit.util.ExpAction;
 import io.github.mcoriax.mcidentity.bukkit.util.ExperienceManager;
@@ -32,9 +32,6 @@ import java.util.UUID;
  */
 public class InteractionAndArtExpListener implements Listener {
 
-    /** Metadata flag marking a pumpkin that was already rewarded for carving. */
-    private static final String CARVED_FLAG = "mcidentity_carved";
-
     private final MCIdentityLifecycle lifecycle;
     private final ExperienceManager exp;
 
@@ -46,6 +43,10 @@ public class InteractionAndArtExpListener implements Listener {
      * Cooldown for sheep-dye rewards.
      */
     private final CooldownTracker dyeCooldown = new CooldownTracker(3_000L);
+    /**
+     * Cooldown for music disc rewards: a disc can be taken out and put in again.
+     */
+    private final CooldownTracker discCooldown = new CooldownTracker(60_000L);
 
     /**
      * Creates the listener.
@@ -117,14 +118,19 @@ public class InteractionAndArtExpListener implements Listener {
             return;
         }
         // A jukebox that already holds a disc would eject it instead of playing.
-        if (block.getState() instanceof Jukebox jukebox) {
-            ItemStack record = jukebox.getRecord();
-            if (record != null && record.getType() != Material.AIR) {
-                return;
-            }
+        if (holdsDisc(block)) {
+            return;
         }
+        // The click is not always used, for example while sneaking, so look whether the disc went in.
+        lifecycle.scheduler().runForEntityLater(player, () -> {
+            if (holdsDisc(block) && discCooldown.tryAcquire(player.getUniqueId())) {
+                exp.awardExp(player, ExpAction.PLAY_MUSIC_DISC);
+            }
+        }, 1L);
+    }
 
-        exp.awardExp(player, ExpAction.PLAY_MUSIC_DISC);
+    private static boolean holdsDisc(Block block) {
+        return block.getState() instanceof Jukebox jukebox && jukebox.hasRecord();
     }
 
     /**
@@ -137,12 +143,7 @@ public class InteractionAndArtExpListener implements Listener {
         if (item == null || item.getType() != Material.SHEARS) {
             return;
         }
-        if (BlockFlag.isSet(block, lifecycle.plugin(), CARVED_FLAG)) {
-            return;
-        }
-        BlockFlag.set(block, lifecycle.plugin(), CARVED_FLAG);
-
-        exp.awardExp(player, ExpAction.CARVE_PUMPKIN);
+        BlockMark.CARVED.payOnce(block, () -> exp.awardExp(player, ExpAction.CARVE_PUMPKIN));
     }
 
     /**
@@ -166,5 +167,6 @@ public class InteractionAndArtExpListener implements Listener {
         UUID id = event.getPlayer().getUniqueId();
         bellCooldown.clear(id);
         dyeCooldown.clear(id);
+        discCooldown.clear(id);
     }
 }

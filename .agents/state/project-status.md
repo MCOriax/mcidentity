@@ -15,7 +15,7 @@ updated: 2026-12-25
 
 - Character per player keyed by player UUID with one worn profession: complete, see [[identity-data-model]]
 - Storage backends SQLite, MySQL, PostgreSQL, MongoDB and the central REST server: complete, see [[storage-abstraction]]
-- RAM session cache with asynchronous writes: complete, see [[ram-caching-rules]]
+- RAM session cache, EXP ledger and asynchronous writes, safe with several servers on one storage: complete, see [[ram-caching-rules]]
 - Universal jar for SpigotMC, PaperMC and Folia from `build/libs/`: complete, see [[server-jar-export]]
 - Professions from the `professions/` folder and from add-ons; none ships in the jar: complete, see [[0006-professions-come-from-add-ons]]
 - One API file, with professions, effects and EXP actions from other plugins: complete, see [[0007-one-api-file]]
@@ -42,4 +42,4 @@ Where the tests are: [[repository-map#Where the Tests Are]].
 
 ## Last Change
 
-- [[2026-12-25-exp-write-order|EXP Write Order]]
+- [[2026-12-25-security-audit|Security Audit]]

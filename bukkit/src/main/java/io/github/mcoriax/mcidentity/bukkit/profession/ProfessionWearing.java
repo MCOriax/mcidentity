@@ -31,6 +31,8 @@ import java.util.UUID;
  */
 public final class ProfessionWearing {
 
+    private static final String NOT_LOADED = ChatColor.RED + "Your profession data is not loaded yet!";
+
     private ProfessionWearing() {
     }
 
@@ -54,7 +56,11 @@ public final class ProfessionWearing {
             return;
         }
 
-        String previous = lifecycle.provider().getActiveProfession(playerUuid).orElse(BaseProfession.CODE);
+        String previous = lifecycle.provider().getActiveProfession(playerUuid).orElse(null);
+        if (previous == null) {
+            player.sendMessage(NOT_LOADED);
+            return;
+        }
         if (previous.equalsIgnoreCase(code)) {
             player.sendMessage(ChatColor.YELLOW + "You are already wearing that profession.");
             return;
@@ -81,7 +87,11 @@ public final class ProfessionWearing {
      * @param reopenGui Whether to reopen the profession GUI once done.
      */
     public static void unwear(MCIdentityLifecycle lifecycle, Player player, boolean reopenGui) {
-        String current = lifecycle.provider().getActiveProfession(player.getUniqueId()).orElse(BaseProfession.CODE);
+        String current = lifecycle.provider().getActiveProfession(player.getUniqueId()).orElse(null);
+        if (current == null) {
+            player.sendMessage(NOT_LOADED);
+            return;
+        }
         if (BaseProfession.isBaseProfession(current)) {
             player.sendMessage(ChatColor.RED + "You are not wearing a profession.");
             return;
@@ -135,7 +145,8 @@ public final class ProfessionWearing {
         MCIdentityProvider provider = lifecycle.provider();
         provider.setEquipPending(playerUuid, true);
         provider.setActiveProfession(playerUuid, code)
-            .thenCompose(v -> provider.logAction(playerUuid, code, actionType))
+            // The change is stored: a log entry that fails, which storage reports itself, does not undo it.
+            .thenCompose(v -> provider.logAction(playerUuid, code, actionType).exceptionally(ex -> null))
             .whenComplete((v, ex) -> {
                 // Kept outside the player's thread, so a player who left is not locked out.
                 if (ex == null) {

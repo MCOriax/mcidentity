@@ -18,6 +18,7 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
+import java.util.function.UnaryOperator;
 import java.util.logging.Logger;
 
 /**
@@ -31,8 +32,7 @@ import java.util.logging.Logger;
  * <p>Every function may be called on any thread and none blocks, unless its text
  * says something else. A future completes on a storage thread, so go back to the
  * player's thread before you use the server API. When storage fails, MCIdentity
- * logs a warning. A read then gives the same answer as for no data, and a write
- * still completes, unless its text says that it fails. An online player's data is in RAM, which is called their
+ * logs a warning and the future fails: nothing was read or changed. An online player's data is in RAM, which is called their
  * session. Profession codes, stat names and
  * effect ids ignore letter case. A null or blank code throws
  * {@link IllegalArgumentException}.</p>
@@ -41,13 +41,15 @@ public class MCIdentityProvider {
 
     /** The backend itself, only to ask which one it is. */
     private final IMCIdentityDB backend;
-    private final IMCIdentityDB database;
+    private final OrderedPlayerDB database;
+    private final Logger logger;
     private final IdentityServer server;
     private final SessionCache sessions = new SessionCache();
     private final PlayerStateStore states = new PlayerStateStore();
     private final ProfessionRegistry professions = new ProfessionRegistry();
     private final ProfessionStorage storage;
     private final PlayerCharacters characters;
+    private final ExpLedger exp;
     private final ProfessionEffects effects;
     private final AgentAccess agents;
 
@@ -62,10 +64,12 @@ public class MCIdentityProvider {
                              AgentAccess agents) {
         this.backend = Objects.requireNonNull(database, "database");
         this.database = new OrderedPlayerDB(database);
+        this.logger = Objects.requireNonNull(logger, "logger");
         this.server = Objects.requireNonNull(server, "server");
         this.storage = new ProfessionStorage(this.database, professions);
         this.characters = new PlayerCharacters(this.database, sessions, server);
-        this.effects = new ProfessionEffects(professions, Objects.requireNonNull(logger, "logger"));
+        this.exp = new ExpLedger(this.database, sessions, professions, server);
+        this.effects = new ProfessionEffects(professions, logger);
         this.agents = Objects.requireNonNull(agents, "agents");
     }
 
@@ -209,7 +213,7 @@ public class MCIdentityProvider {
 
     /**
      * Overwrites how far a player has levelled one profession. An online player who wears it sees
-     * the new value at once. It gives no stat points and no level message; {@link #awardExp(UUID, int)} does.
+     * the new value once it is stored. It gives no stat points and no level message; {@link #awardExp(UUID, int)} does.
      * @param playerUuid The player's UUID.
      * @param professionCode The profession's code.
      * @param progress The new progress.
@@ -229,7 +233,8 @@ public class MCIdentityProvider {
     }
 
     /**
-     * Overwrites a player's stats and unspent stat points. An online player has them at once.
+     * Overwrites a player's stats and unspent stat points. An online player has them once they are stored.
+     * A change made at the same moment is lost, so prefer {@link #changeStats}.
      * @param playerUuid The player's UUID.
      * @param stats The new stats.
      * @return A future that completes once they are stored.
@@ -248,6 +253,19 @@ public class MCIdentityProvider {
      */
     public CompletableFuture<Void> addStat(UUID playerUuid, String statKey, int amount) {
         return characters.addStat(playerUuid, statKey, amount);
+    }
+
+    /**
+     * Adds to several stats at once, all or nothing, for example to spend stat points. It is safe with
+     * several servers on one storage. It fires no event.
+     * @param playerUuid The player's UUID.
+     * @param changes The amount to add, below 0 to take away, by stat name as in {@link #addStat} or
+     *                {@code stat_points}. An unknown name fails the future.
+     * @return A future with the stats after the change, or empty when a value would fall below 0 or the
+     *         player never joined, and nothing changed.
+     */
+    public CompletableFuture<Optional<PlayerStats>> changeStats(UUID playerUuid, Map<String, Integer> changes) {
+        return characters.changeStats(playerUuid, changes);
     }
 
     /**
@@ -430,10 +448,29 @@ public class MCIdentityProvider {
      * Loads a player's session into RAM when they join, and starts the effects of
      * the profession they wear. {@link #createPlayer} comes first.
      * @param playerUuid The player's UUID.
+     * @param liveValues Sets what the player has left of health, energy and food in a session where all are full.
      * @return A future with the session, or empty when the player has no stats row.
      */
-    public CompletableFuture<Optional<ActiveProfessionSession>> loadSession(UUID playerUuid) {
-        return characters.loadSession(playerUuid);
+    public CompletableFuture<Optional<ActiveProfessionSession>> loadSession(
+            UUID playerUuid, UnaryOperator<ActiveProfessionSession> liveValues) {
+        return characters.loadSession(playerUuid, liveValues);
+    }
+
+    /**
+     * Adds EXP to one profession of a player, online or not, and handles level ups. EXP that cannot be
+     * stored is kept for {@link #retryExp}.
+     * @param playerUuid The player's UUID.
+     * @param professionCode The profession's code.
+     * @param exp The EXP, above 0.
+     * @return A future that completes once it is stored.
+     */
+    public CompletableFuture<Void> addExp(UUID playerUuid, String professionCode, int exp) {
+        return this.exp.add(playerUuid, professionCode, exp);
+    }
+
+    /** Tries again to store the EXP that a storage failure left behind. */
+    public void retryExp() {
+        exp.retry();
     }
 
     /**
@@ -505,7 +542,12 @@ public class MCIdentityProvider {
      * Closes storage, when the plugin stops. It may wait for writes that still run.
      */
     public void shutdown() {
+        exp.retry();
         database.shutdown();
+        long players = exp.unstored();
+        if (players > 0) {
+            logger.warning("The latest EXP of " + players + " players could not be stored and is lost.");
+        }
     }
 
     // --- AI agent settings ---

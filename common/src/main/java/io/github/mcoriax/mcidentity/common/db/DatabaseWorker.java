@@ -47,10 +47,23 @@ public final class DatabaseWorker {
     /**
      * Runs a write, logging a driver failure.
      * @param write The write.
-     * @return A future that completes once the write has finished, even when the driver failed.
+     * @return A future that fails when the write does.
      */
     public CompletableFuture<Void> write(Task write) {
-        return submit(null, asWork(write), "Database write failed");
+        return required(() -> {
+            write.run();
+            return null;
+        }, "Database write failed");
+    }
+
+    /**
+     * Runs a read whose failure must not look like an empty answer, logging a driver failure.
+     * @param read The read.
+     * @param <T> The result type.
+     * @return A future with the result. It fails when the read does.
+     */
+    public <T> CompletableFuture<T> readOrThrow(Work<T> read) {
+        return required(read, "Database read failed");
     }
 
     /**
@@ -81,7 +94,8 @@ public final class DatabaseWorker {
      * @return A future with the result, or the fallback.
      */
     public <T> CompletableFuture<T> read(T fallback, Work<T> read) {
-        return submit(fallback, read, "Database read failed");
+        return readOrThrow(read).exceptionallyCompose(error -> error.getCause() instanceof StorageFailure
+            ? CompletableFuture.completedFuture(fallback) : CompletableFuture.failedFuture(error));
     }
 
     /**
@@ -100,7 +114,7 @@ public final class DatabaseWorker {
         }
     }
 
-    private <T> CompletableFuture<T> submit(T fallback, Work<T> work, String logMessage) {
+    private <T> CompletableFuture<T> required(Work<T> work, String failureMessage) {
         return CompletableFuture.supplyAsync(() -> {
             try {
                 return work.get();
@@ -108,21 +122,21 @@ public final class DatabaseWorker {
                 if (!handled.isInstance(e)) {
                     throw unchecked(e);
                 }
-                logger.log(Level.WARNING, logMessage, e);
-                return fallback;
+                logger.log(Level.WARNING, failureMessage, e);
+                throw new StorageFailure(failureMessage, e);
             }
         }, executor);
     }
 
-    private static Work<Void> asWork(Task task) {
-        return () -> {
-            task.run();
-            return null;
-        };
-    }
-
     private static RuntimeException unchecked(Exception e) {
         return e instanceof RuntimeException runtime ? runtime : new CompletionException(e);
+    }
+
+    /** A driver failure, which is already logged. */
+    private static final class StorageFailure extends IllegalStateException {
+        StorageFailure(String message, Exception cause) {
+            super(message, cause);
+        }
     }
 
     /** A storage operation without a result. */

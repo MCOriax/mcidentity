@@ -4,6 +4,7 @@ import io.github.mcoriax.mcidentity.bukkit.util.ExpAction;
 import io.github.mcoriax.mcidentity.bukkit.util.ExperienceManager;
 import io.github.mcoriax.mcidentity.common.MCIdentityProvider;
 import org.bukkit.Location;
+import org.bukkit.NamespacedKey;
 import org.bukkit.block.Biome;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
@@ -16,9 +17,12 @@ import org.bukkit.event.entity.EntityTameEvent;
 import org.bukkit.event.entity.PotionSplashEvent;
 import org.bukkit.event.player.PlayerMoveEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
+import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.projectiles.ProjectileSource;
 
+import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
@@ -30,11 +34,13 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 public class InteractionExpListener implements Listener {
 
+    private static final NamespacedKey BIOMES = new NamespacedKey("mcidentity", "rewarded_biomes");
+
     private final MCIdentityProvider provider;
     private final ExperienceManager exp;
 
     /**
-     * Tracks biomes already rewarded per player for the current server session.
+     * Biomes that already paid, by online player. The player's persistent data keeps them.
      */
     private final Map<UUID, Set<String>> visitedBiomes = new ConcurrentHashMap<>();
 
@@ -97,7 +103,7 @@ public class InteractionExpListener implements Listener {
     }
 
     /**
-     * Awards EXP the first time a player enters a given biome during this session.
+     * Awards EXP the first time a player enters a given biome.
      * @param event The player move event.
      */
     @EventHandler
@@ -121,10 +127,16 @@ public class InteractionExpListener implements Listener {
         }
 
         String biome = biomeName(to);
-        Set<String> visited = visitedBiomes.computeIfAbsent(player.getUniqueId(), k -> ConcurrentHashMap.<String>newKeySet());
-        if (visited.add(biome)) {
-            exp.awardExp(player, ExpAction.EXPLORE_BIOME, biome);
+        Set<String> visited = visitedBiomes.computeIfAbsent(player.getUniqueId(), k -> readBiomes(player));
+        if (!visited.contains(biome) && exp.awardExp(player, ExpAction.EXPLORE_BIOME, biome)) {
+            visited.add(biome);
+            player.getPersistentDataContainer().set(BIOMES, PersistentDataType.STRING, String.join(",", visited));
         }
+    }
+
+    private static Set<String> readBiomes(Player player) {
+        String saved = player.getPersistentDataContainer().get(BIOMES, PersistentDataType.STRING);
+        return new HashSet<>(saved == null ? List.of() : List.of(saved.split(",")));
     }
 
     /**

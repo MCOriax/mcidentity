@@ -22,6 +22,9 @@ public final class StatKeys {
         "wisdom", "luck", "agility", "resilience"
     );
 
+    /** The unspent stat points. Not a stat, but {@code changeStats} takes it beside the stats. */
+    public static final String STAT_POINTS = "stat_points";
+
     private StatKeys() {
     }
 
@@ -32,6 +35,17 @@ public final class StatKeys {
      */
     public static boolean isValid(String key) {
         return key != null && VALID.contains(key);
+    }
+
+    /**
+     * Refuses a change that names anything but a stat or {@link #STAT_POINTS}.
+     * @param keys The names.
+     * @throws IllegalArgumentException When there is no name or an unknown one.
+     */
+    public static void requireChangeable(Set<String> keys) {
+        if (keys.isEmpty() || !keys.stream().allMatch(key -> STAT_POINTS.equals(key) || isValid(key))) {
+            throw new IllegalArgumentException("Unknown stat in " + keys);
+        }
     }
 
     /**

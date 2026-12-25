@@ -1,12 +1,17 @@
 package io.github.mcoriax.mcidentity.bukkit.listeners;
 
+import io.github.mcoriax.mcidentity.bukkit.util.BlockMark;
 import io.github.mcoriax.mcidentity.bukkit.util.ExpAction;
 import io.github.mcoriax.mcidentity.bukkit.util.ExperienceManager;
+import io.github.mcoriax.mcidentity.bukkit.util.ResultClick;
+import io.github.mcoriax.mcidentity.bukkit.util.ReversibleCrafts;
+import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
+import org.bukkit.event.inventory.BrewEvent;
 import org.bukkit.event.inventory.CraftItemEvent;
 import org.bukkit.event.inventory.FurnaceExtractEvent;
 import org.bukkit.event.inventory.InventoryClickEvent;
@@ -23,6 +28,7 @@ public class CraftingExpListener implements Listener {
     private static final int BREWING_RESULT_SLOT_MAX = 2;
 
     private final ExperienceManager exp;
+    private final ReversibleCrafts reversible = new ReversibleCrafts();
 
     /**
      * Creates the listener.
@@ -33,7 +39,7 @@ public class CraftingExpListener implements Listener {
     }
 
     /**
-     * Awards EXP when a player crafts an item.
+     * Awards EXP when a player crafts an item. A craft that can be undone gives none.
      * @param event The craft item event.
      */
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
@@ -44,6 +50,10 @@ public class CraftingExpListener implements Listener {
 
         ItemStack result = event.getRecipe().getResult();
         if (result == null || result.getType() == Material.AIR) {
+            return;
+        }
+
+        if (!ResultClick.takesItem(event) || reversible.isReversible(event.getInventory().getMatrix(), result)) {
             return;
         }
 
@@ -65,7 +75,21 @@ public class CraftingExpListener implements Listener {
     }
 
     /**
-     * Awards EXP when a player collects a brewed potion from a brewing stand.
+     * Marks the bottles a brewing stand just brewed.
+     * @param event The brew event.
+     */
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onBrew(BrewEvent event) {
+        for (int slot = 0; slot <= BREWING_RESULT_SLOT_MAX; slot++) {
+            if (event.getContents().getItem(slot) != null) {
+                BlockMark.brewed(slot).putOn(event.getBlock());
+            }
+        }
+    }
+
+    /**
+     * Awards EXP when a player collects a brewed potion from a brewing stand. Every bottle
+     * pays once per brewing.
      * @param event The inventory click event.
      */
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
@@ -82,22 +106,9 @@ public class CraftingExpListener implements Listener {
             return;
         }
 
-        ItemStack current = event.getCurrentItem();
-        if (current == null || !isPotion(current.getType())) {
-            return;
+        Location stand = event.getView().getTopInventory().getLocation();
+        if (stand != null && ResultClick.takesItem(event) && BlockMark.brewed(rawSlot).takeOff(stand.getBlock())) {
+            exp.awardExp(player, ExpAction.BREW_POTION);
         }
-
-        exp.awardExp(player, ExpAction.BREW_POTION);
-    }
-
-    /**
-     * Determines whether a material is any kind of potion.
-     * @param type The material.
-     * @return true if the material is a potion variant.
-     */
-    private boolean isPotion(Material type) {
-        return type == Material.POTION
-                || type == Material.SPLASH_POTION
-                || type == Material.LINGERING_POTION;
     }
 }

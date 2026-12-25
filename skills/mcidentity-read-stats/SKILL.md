@@ -3,7 +3,7 @@ name: mcidentity-read-stats
 description: Lets another plugin read the level, EXP, stats, health and energy that MCIdentity keeps for a player. Use it when an item, a skill or a scoreboard of your plugin depends on these numbers.
 metadata:
   tags: agents/skill plugin/mcidentity
-  updated: "2026-12-24"
+  updated: "2026-12-25"
 ---
 
 # Read the Level and Stats of a Player
@@ -136,7 +136,7 @@ Not for changing the numbers.
 ## Failures and Threads
 
 - Every function can be called from any thread.
-- A storage failure is logged by MCIdentity, and the future completes as if nothing was stored.
+- A storage failure is logged by MCIdentity, and the future completes with the error. An empty result only means that nothing is stored.
 - The futures complete on a storage thread. Before you touch the player there, go back to the thread of the player: `player.getScheduler().run(plugin, task -> ..., null)` on PaperMC and Folia, or `Bukkit.getScheduler().runTask(plugin, ...)` on SpigotMC.
 
 ## Without the Plugin
@@ -146,5 +146,5 @@ Levels and stats are 0 or 1, and no error is shown.
 ## Verification
 
 1. Run `/identity check` and compare its level and strength with yours.
-2. Spend a point with `/identity stats add strength 1`. Your value is one higher at once.
+2. Spend a point with `/identity stats add strength 1`. Your value is one higher a moment later.
 3. Start the server without MCIdentity. Your plugin starts without an error.
