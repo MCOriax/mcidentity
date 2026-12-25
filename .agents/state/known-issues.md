@@ -3,7 +3,7 @@ name: Known Issues
 description: Known bugs, limitations, and technical debt currently present in the repository.
 tags:
   - agents/state
-updated: 2026-12-23
+updated: 2026-12-25
 ---
 
 # Known Issues
@@ -22,12 +22,12 @@ updated: 2026-12-23
 - **Workaround:** Run `./gradlew :common:test` and `./gradlew build`.
 - **Evidence:** [[module-isolation]]
 
-## No `deal_damage` EXP against players ^pvp-damage-exp
+## EXP can be added twice after a lost answer ^lost-exp-answer
 
-- **Where:** `bukkit/listeners/StatsListener`, `bukkit/listeners/CombatExpListener`
-- **Symptom:** A player with a session absorbs a hit into their own health, which sets the event damage to 0 before EXP is awarded. The attacker's `deal_damage`, `deal_ranged_damage` and `critical_hit` EXP then sees 0.
-- **Workaround:** None. `receive_damage` EXP of the victim is right.
-- **Evidence:** `StatsListener#onEntityDamage`
+- **Where:** `common/ExpLedger`
+- **Symptom:** When storage accepts EXP but the connection breaks before the answer, the next try adds it again. A level reached in the lost write gives no stat points.
+- **Workaround:** None. Closing it needs an operation id in the storage contract and on the central server.
+- **Evidence:** the `shortcut:` comment in `ExpLedger#addWaiting`
 
 ## Missing tag for 4.6.1 ^missing-tags
 
