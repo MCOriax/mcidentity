@@ -18,7 +18,7 @@ MCIdentity is a Minecraft profession manager for SpigotMC, PaperMC and Folia, sh
 - Java 25 toolchain, Gradle 9.9.4 with the committed wrapper (`gradle/wrapper/gradle-wrapper.properties`, `settings.gradle`)
 - Shared build logic from the `io.github.mcengine.build-logic` plugin (`build.gradle`); Shadow builds the server jar
 - Storage: SQLite (default), MySQL, PostgreSQL, MongoDB and a central REST server
-- Version 7.4.1 in `project-version` of `gradle.properties`, group `io.github.mcoriax`
+- Version 7.4.2 in `project-version` of `gradle.properties`, group `io.github.mcoriax`
 
 ## Repository Map
 
