@@ -19,11 +19,15 @@ import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Shows every online player their session: the action bar, the name tag, and the
- * health and food bars. The same half-second refresh heals them over time.
+ * health and food bars. The same half-second refresh heals them over time. The
+ * client gets a packet only for what changed.
  */
 public final class IdentityVisuals {
 
     private static final long REFRESH_MILLIS = 500L;
+
+    /** An unchanged action bar is sent again after this time, before the client fades it out. */
+    private static final long ACTION_BAR_MILLIS = 2000L;
 
     /**
      * Format rendering a ratio as a whole-number percentage.
@@ -38,7 +42,20 @@ public final class IdentityVisuals {
      */
     private final Map<UUID, Long> lastRegenTime = new ConcurrentHashMap<>();
 
+    /** The action bar each player got last. */
+    private final Map<UUID, ActionBar> actionBars = new ConcurrentHashMap<>();
+
+    /** The names each player got last. */
+    private final Map<UUID, Names> names = new ConcurrentHashMap<>();
+
     private PlatformTask refreshTask;
+
+    private record ActionBar(String text, long sentAt) {
+    }
+
+    /** The tag that was set, and how the server gives it back, which can be another string for the same name. */
+    private record Names(String tag, String displayName, String listName) {
+    }
 
     /**
      * Creates the service, without starting it.
@@ -72,6 +89,8 @@ public final class IdentityVisuals {
      */
     public void forget(UUID playerUuid) {
         lastRegenTime.remove(playerUuid);
+        actionBars.remove(playerUuid);
+        names.remove(playerUuid);
     }
 
     /**
@@ -116,7 +135,7 @@ public final class IdentityVisuals {
                 + ChatColor.GOLD + "Food: " + foodDisplay
                 + sep
                 + ChatColor.BLUE + "Energy: " + energyDisplay;
-        player.spigot().sendMessage(ChatMessageType.ACTION_BAR, TextComponent.fromLegacyText(actionBar));
+        sendActionBar(player, actionBar);
 
         // 2. Name Tag & Tab List
         // Built from the shared tag helper so the periodic refresh here and the
@@ -148,12 +167,7 @@ public final class IdentityVisuals {
             return;
         }
 
-        if (!nameTag.equals(player.getDisplayName())) {
-            player.setDisplayName(nameTag);
-        }
-        if (!nameTag.equals(player.getPlayerListName())) {
-            player.setPlayerListName(nameTag);
-        }
+        applyNameTag(player, nameTag);
 
         ActiveProfessionSession live = provider.getSession(player.getUniqueId()).orElse(null);
         if (live == null) {
@@ -171,13 +185,41 @@ public final class IdentityVisuals {
         }
         double healthBar = LiveValues.maxHealthBar(player);
         double vanillaHealth = (percent(liveCurrentHealth, liveMaxHealth) / 100.0) * healthBar;
-        player.setHealth(clamp(vanillaHealth, Math.min(0.1, healthBar), healthBar));
+        double shownHealth = clamp(vanillaHealth, Math.min(0.1, healthBar), healthBar);
+        // The server keeps health as a float.
+        if ((float) shownHealth != (float) player.getHealth()) {
+            player.setHealth(shownHealth);
+        }
 
         // Hunger Hijack Fix
         double vanillaFood = (percent(liveCurrentFood, liveMaxFood) / 100.0) * 20.0;
-        player.setFoodLevel((int) Math.max(0, Math.min(20, vanillaFood)));
+        int shownFood = (int) Math.max(0, Math.min(20, vanillaFood));
+        if (shownFood != player.getFoodLevel()) {
+            player.setFoodLevel(shownFood);
+        }
 
         regenerateHealth(player, liveCurrentHealth, liveMaxHealth);
+    }
+
+    private void sendActionBar(Player player, String text) {
+        long now = System.currentTimeMillis();
+        ActionBar last = actionBars.get(player.getUniqueId());
+        if (last != null && last.text().equals(text) && now - last.sentAt() < ACTION_BAR_MILLIS) {
+            return;
+        }
+        actionBars.put(player.getUniqueId(), new ActionBar(text, now));
+        player.spigot().sendMessage(ChatMessageType.ACTION_BAR, TextComponent.fromLegacyText(text));
+    }
+
+    /** Sets both names when the tag changed or another plugin replaced a name. A list name goes to every player. */
+    private void applyNameTag(Player player, String nameTag) {
+        Names shown = new Names(nameTag, player.getDisplayName(), player.getPlayerListName());
+        if (shown.equals(names.get(player.getUniqueId()))) {
+            return;
+        }
+        player.setDisplayName(nameTag);
+        player.setPlayerListName(nameTag);
+        names.put(player.getUniqueId(), new Names(nameTag, player.getDisplayName(), player.getPlayerListName()));
     }
 
     /**
