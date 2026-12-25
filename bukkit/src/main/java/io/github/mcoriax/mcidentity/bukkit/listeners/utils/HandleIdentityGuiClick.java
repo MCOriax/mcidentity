@@ -4,7 +4,6 @@ import io.github.mcoriax.mcidentity.bukkit.MCIdentityLifecycle;
 import io.github.mcoriax.mcidentity.bukkit.commands.utils.OpenIdentityGui;
 import io.github.mcoriax.mcidentity.bukkit.commands.utils.OpenProfessionGui;
 import org.bukkit.entity.Player;
-import org.bukkit.event.inventory.InventoryAction;
 import org.bukkit.event.inventory.InventoryClickEvent;
 
 /**
@@ -22,16 +21,8 @@ public final class HandleIdentityGuiClick {
      * @param event The inventory click event.
      */
     public static void execute(MCIdentityLifecycle lifecycle, InventoryClickEvent event) {
-        Player player = (Player) event.getWhoClicked();
-        int slot = event.getRawSlot();
-
-        if (slot >= 0 && slot < event.getView().getTopInventory().getSize()) {
-            event.setCancelled(true);
-            if (slot == OpenIdentityGui.PROFESSIONS_SLOT) {
-                OpenProfessionGui.execute(lifecycle, player);
-            }
-        } else if (event.getAction() == InventoryAction.MOVE_TO_OTHER_INVENTORY) {
-            event.setCancelled(true);
+        if (event.getRawSlot() == OpenIdentityGui.PROFESSIONS_SLOT) {
+            OpenProfessionGui.execute(lifecycle, (Player) event.getWhoClicked());
         }
     }
 }

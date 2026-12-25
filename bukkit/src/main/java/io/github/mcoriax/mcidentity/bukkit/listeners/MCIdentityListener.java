@@ -9,6 +9,7 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.inventory.InventoryClickEvent;
+import org.bukkit.event.inventory.InventoryDragEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 
@@ -55,6 +56,17 @@ public class MCIdentityListener implements Listener {
     @EventHandler
     public void onInventoryClick(InventoryClickEvent event) {
         OnInventoryClick.execute(lifecycle, event);
+    }
+
+    /**
+     * Refuses drags while one of the plugin's own GUIs is open, so no item is left in it.
+     * @param event The inventory drag event being handled.
+     */
+    @EventHandler
+    public void onInventoryDrag(InventoryDragEvent event) {
+        if (OnInventoryClick.isOwn(event.getView())) {
+            event.setCancelled(true);
+        }
     }
 
     /**
