@@ -5,6 +5,7 @@ import io.github.mcengine.mclibs.bukkit.scheduler.PlatformTask;
 import io.github.mcoriax.mcidentity.api.model.ActiveProfessionSession;
 import io.github.mcoriax.mcidentity.api.model.ProfessionDefinition;
 import io.github.mcoriax.mcidentity.bukkit.listeners.utils.BuildProfessionNameTag;
+import io.github.mcoriax.mcidentity.bukkit.util.LiveValues;
 import io.github.mcoriax.mcidentity.common.MCIdentityProvider;
 import net.md_5.bungee.api.ChatMessageType;
 import net.md_5.bungee.api.chat.TextComponent;
@@ -161,14 +162,16 @@ public final class IdentityVisuals {
 
         double liveMaxHealth = live.stats().getHealth();
         double liveMaxFood = live.stats().getFood();
-        double liveCurrentHealth = clamp(live.currentHealth(), 0.0, liveMaxHealth);
+        double liveCurrentHealth = LiveValues.healthOf(player, live);
         double liveCurrentFood = clamp(live.currentFood(), 0.0, liveMaxFood);
 
-        // Health Hijack Fix
-        if (liveCurrentHealth > 0) {
-            double vanillaHealth = (percent(liveCurrentHealth, liveMaxHealth) / 100.0) * 20.0;
-            player.setHealth(Math.max(0.1, Math.min(20.0, vanillaHealth)));
+        // Health Hijack Fix. A curse or another plugin may have changed how much the bar holds.
+        if (live.currentHealth() <= 0) {
+            provider.updateHealth(player.getUniqueId(), liveCurrentHealth);
         }
+        double healthBar = LiveValues.maxHealthBar(player);
+        double vanillaHealth = (percent(liveCurrentHealth, liveMaxHealth) / 100.0) * healthBar;
+        player.setHealth(clamp(vanillaHealth, Math.min(0.1, healthBar), healthBar));
 
         // Hunger Hijack Fix
         double vanillaFood = (percent(liveCurrentFood, liveMaxFood) / 100.0) * 20.0;
