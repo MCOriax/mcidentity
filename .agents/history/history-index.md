@@ -10,6 +10,7 @@ updated: 2026-12-25
 
 ## 2026
 
+- 2026-12-25: [[2026-12-25-mclibs-name|MCLibs Name]]
 - 2026-12-25: [[2026-12-25-visual-packets|Visual Packets]]
 - 2026-12-25: [[2026-12-25-security-audit|Security Audit]]
 - 2026-12-25: [[2026-12-25-exp-write-order|EXP Write Order]]

@@ -4,7 +4,7 @@
 
 The plugin runs on **SpigotMC**, **PaperMC**, and **Folia** servers. One jar runs on all of them.
 
-1. Place the plugin JAR and the [MCLibs](https://github.com/MCEngine/plugin-libs) JAR
+1. Place the plugin JAR and the [MCLibs](https://github.com/MCEngine/mclibs) JAR
    (0.7.0 or newer, required) in your server's `plugins/` folder.
 2. Start the server once to generate the default configuration.
 3. Pick a storage backend in `config.yml` (see [Data Storage](../reference/database.md)).

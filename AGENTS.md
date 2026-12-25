@@ -44,7 +44,7 @@ MCIdentity is a Minecraft profession manager for SpigotMC, PaperMC and Folia, sh
 ## External Integrations
 
 - MCIdentity central server: REST contract in [Central Server REST Specs](.agents/central/central-server-rest-specs.md).
-- MCLibs (`MCEngine/plugin-libs`), hard dependency: the scheduler, the AI contract, head textures and the HTTP client. Never copied or shaded; see [Repository Rules](.agents/architecture/repository-rules.md).
+- MCLibs (`MCEngine/mclibs`), hard dependency: the scheduler, the AI contract, head textures and the HTTP client. Never copied or shaded; see [Repository Rules](.agents/architecture/repository-rules.md).
 - MCAgents, optional: runs the `tools/` through the MCLibs contract; see [Repository Map](.agents/architecture/repository-map.md).
 - Add-on plugins (skills, runes, cosmetics) take `MCIdentityProvider` from the services manager and read `getActiveProfession(UUID)`; see [Identity Data Model](.agents/professions/identity-data-model.md).
 

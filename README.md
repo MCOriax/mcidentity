@@ -31,7 +31,7 @@ separate add-ons.
 ./gradlew :bukkit:shadowJar      # build the universal shaded jar
 ```
 
-Drop the resulting jar and the [MCLibs](https://github.com/MCEngine/plugin-libs) jar into
+Drop the resulting jar and the [MCLibs](https://github.com/MCEngine/mclibs) jar into
 your server's `plugins/` directory and restart. The
 default SQLite backend needs no configuration.
 

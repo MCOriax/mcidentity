@@ -24,8 +24,8 @@ updated: 2026-12-24
 - All Minecraft-specific logic is confined to the `bukkit` module.
 - If core logic seems to need a Minecraft type, invert the dependency: expose a pure
   abstraction from `api` or `common` and implement it in `bukkit`.
-- `common` may use the pure-Java MCLibs libraries (`plugin-libs-api`,
-  `plugin-libs-common`), never `plugin-libs-bukkit`.
+- `common` may use the pure-Java MCLibs libraries (`mclibs-api`,
+  `mclibs-common`), never `mclibs-bukkit`.
 - Threading belongs to the MCLibs `PlatformScheduler`, which only `bukkit` uses, not
   to `common`. See [[folia-threading-model]].
 

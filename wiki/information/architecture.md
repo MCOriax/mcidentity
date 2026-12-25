@@ -102,7 +102,7 @@ universal jar (see [The universal jar](#6-the-universal-jar)).
   type; they can be unit tested without a server.
 - Platform code lives only in `bukkit`.
 - Code that other MCEngine plugins need too comes from the
-  [MCLibs](https://github.com/MCEngine/plugin-libs) plugin, which must be installed: the
+  [MCLibs](https://github.com/MCEngine/mclibs) plugin, which must be installed: the
   scheduler, the agent contract, head textures and the HTTP client.
 - Every storage backend implements the same `IMCIdentityDB` contract from `api`,
   so gameplay code never knows which storage is active.

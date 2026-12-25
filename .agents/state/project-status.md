@@ -38,8 +38,8 @@ Where the tests are: [[repository-map#Where the Tests Are]].
 - `project-version` 7.4.1, `project-group` `io.github.mcoriax`: `gradle.properties`
 - Gradle 9.9.4: `gradle/wrapper/gradle-wrapper.properties`
 - Java 25 toolchain, provisioned by the foojay resolver: `settings.gradle`, see [[java-25-toolchain]]
-- Build logic plugin `io.github.mcengine.build-logic` 0.5.0: `build.gradle`
+- Build logic plugin `io.github.mcengine.build-logic` 0.5.1: `build.gradle`
 
 ## Last Change
 
-- [[2026-12-25-visual-packets|Visual Packets]]
+- [[2026-12-25-mclibs-name|MCLibs Name]]
