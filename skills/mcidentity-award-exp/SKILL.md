@@ -13,7 +13,7 @@ Gives EXP to the profession an online player wears. MCIdentity handles the level
 ## When to Use
 
 - A player finishes something in your plugin, such as a quest, and should earn profession EXP.
-- Server owners should decide in the profession file how much your action gives.
+- Server owners should decide in the profession how much your action gives.
 
 Not for setting a level or taking EXP away.
 
@@ -88,7 +88,7 @@ Not for setting a level or taking EXP away.
 
 2. Call it where the player earned it: `ProfessionExp.questFinished(player, "dragon");`
 
-3. Choose a name for your action that no other plugin has, such as `myplugin_quest`, in lower case. Tell server owners to add it to a profession file. One reward for every quest:
+3. Choose a name for your action that no other plugin has, such as `myplugin_quest`, in lower case. Tell server owners to add it to a profession in the settings of MCIdentity. One reward for every quest:
 
    ```yaml
    myplugin_quest: 250
@@ -121,6 +121,6 @@ Both methods do nothing.
 
 ## Verification
 
-1. Put `myplugin_quest: 250` in a profession file, restart the server and wear the profession.
+1. Save it with `/mclibs settings set MCIdentity professions.miner.myplugin_quest 250`, restart the server and wear the profession.
 2. Finish a quest, then run `/identity check`. `Exp` is 250 higher, or the level went up.
 3. Without MCIdentity, the quest still finishes without an error.

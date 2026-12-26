@@ -1,12 +1,13 @@
 package io.github.mcoriax.mcidentity.bukkit.commands;
 
 import io.github.mcoriax.mcidentity.api.model.ActiveProfessionSession;
+import io.github.mcoriax.mcidentity.api.model.IdentityStorage;
 import io.github.mcoriax.mcidentity.bukkit.MCIdentityLifecycle;
 import io.github.mcoriax.mcidentity.bukkit.commands.utils.HandleStatsCommand;
+import io.github.mcoriax.mcidentity.bukkit.commands.utils.HandleStorageCommand;
 import io.github.mcoriax.mcidentity.bukkit.commands.utils.OpenIdentityGui;
 import io.github.mcoriax.mcidentity.bukkit.commands.utils.RenderProfessionInfo;
 import io.github.mcoriax.mcidentity.bukkit.commands.utils.SendHelp;
-import io.github.mcoriax.mcidentity.bukkit.commands.utils.SendWiki;
 import io.github.mcoriax.mcidentity.bukkit.permission.Permissions;
 import io.github.mcoriax.mcidentity.bukkit.profession.ProfessionWearing;
 import org.bukkit.ChatColor;
@@ -20,8 +21,8 @@ import java.util.Locale;
 import java.util.Optional;
 
 /**
- * The {@code /identity} command: the main GUI, help, wiki, check, stats, and
- * wearing or unwearing a profession.
+ * The {@code /identity} command: the main GUI, help, check, stats, wearing
+ * or unwearing a profession, and the storage of an identity.
  */
 public class MCIdentityCommand implements CommandExecutor {
 
@@ -40,7 +41,7 @@ public class MCIdentityCommand implements CommandExecutor {
 
     /**
      * Dispatches an {@code /identity} invocation to its sub-command handler.
-     * @param sender The command sender; only players are accepted.
+     * @param sender The command sender; the console may only switch the storage of identities.
      * @param command The command being run.
      * @param label The alias the sender typed.
      * @param args The sub-command and its arguments.
@@ -48,6 +49,13 @@ public class MCIdentityCommand implements CommandExecutor {
      */
     @Override
     public boolean onCommand(@NotNull CommandSender sender, @NotNull Command command, @NotNull String label, @NotNull String[] args) {
+        if (HandleStorageCommand.isSet(args)) {
+            IdentityStorage storage = Permissions.storage(args[0]).orElseThrow();
+            if (permitted(sender, Permissions.setNode(storage))) {
+                HandleStorageCommand.set(lifecycle.provider(), sender, storage, args);
+            }
+            return true;
+        }
         if (!(sender instanceof Player player)) {
             sender.sendMessage(ChatColor.RED + "This command can only be used by players.");
             return true;
@@ -70,27 +78,28 @@ public class MCIdentityCommand implements CommandExecutor {
         }
 
         return switch (subCommand) {
-            case "help" -> handled(() -> SendHelp.execute(player));
-            case "wiki" -> handled(() -> SendWiki.execute(player));
+            case "help" -> handled(() -> SendHelp.execute(lifecycle.provider(), player));
             case "check" -> handled(() -> handleCheck(player));
             case "stats" -> handled(() -> HandleStatsCommand.execute(lifecycle, player, args));
             case "wear" -> handled(() -> handleWear(player, args));
             case "unwear" -> handled(() -> ProfessionWearing.unwear(lifecycle, player, false));
+            case "inventory", "enderchest" -> handled(() -> HandleStorageCommand.open(lifecycle.provider(), player,
+                Permissions.storage(subCommand).orElseThrow(), args));
             default -> false;
         };
     }
 
     /**
-     * Checks a node and tells the player when it is missing.
-     * @param player The player who issued the command.
+     * Checks a node and tells the sender when it is missing.
+     * @param sender Who issued the command.
      * @param node The node the command requires.
-     * @return true when the player may run the command.
+     * @return true when the sender may run the command.
      */
-    private static boolean permitted(Player player, String node) {
-        if (Permissions.grants(player, node)) {
+    private static boolean permitted(CommandSender sender, String node) {
+        if (Permissions.grants(sender, node)) {
             return true;
         }
-        player.sendMessage(ChatColor.RED + "You do not have permission to use this command!");
+        sender.sendMessage(ChatColor.RED + "You do not have permission to use this command!");
         return false;
     }
 

@@ -52,8 +52,8 @@ add-ons:
 Each add-on creates and owns its own tables, keyed by the player UUID, with no
 foreign key onto this plugin's tables, and decides its own profession
 restrictions. This repository focuses purely on **professions, stats, and session
-management**. It stores no inventory or enderchest; player storage belongs to the
-planned MCMultiverse and MCRealm plugins.
+management**. It stores no items: MCMultiverse or MCRealm keeps
+the inventory and ender chest that an identity can own.
 
 ## Performance and storage posture
 

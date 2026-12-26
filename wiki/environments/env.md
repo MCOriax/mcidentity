@@ -118,8 +118,9 @@ There are two ways to change a setting:
 * **Ask the AI:** `/identity chat` or `/identity ask <text>`, such as "let players change their profession every 10 minutes". This needs MCAgents and
   MCAgentsChat, and the node `mcoriax.mcidentity.command.settings`, which operators have. The AI never gets a password, token or key:
   you type it in the chat when you are asked, and it goes straight into the database, encrypted.
-* **By hand:** write only the keys you want to change into a new `plugins/MCIdentity/config.yml` and restart. The plugin
-  moves them into the database and renames the file to `config.yml.moved`. An old `config.yml` moves the same way.
+* **By command:** `/mclibs settings set MCIdentity <setting> <value>`, in the game or in the console, for operators. `/mclibs settings get
+  MCIdentity` shows every setting. A password, token or key is set with `/mclibs settings secret MCIdentity <setting>`: you type it
+  after the command, when you are asked.
 
 A change counts after a restart. [Settings of every plugin](https://github.com/MCEngine/mclibs/blob/master/wiki/guides/settings.md)
 explains how servers share settings, the key file, and settings of one server only.

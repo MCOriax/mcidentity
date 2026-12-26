@@ -18,7 +18,7 @@ api  ←  common  ←  bukkit
 | `api` | Pure Java contracts and models. | `mcidentity-api` |
 | `common` | Pure Java data layer: storage backends, session cache, provider. | `mcidentity-common` |
 | `tools` | Pure Java MCAgents tool definitions. | no |
-| `bukkit` | The shared platform core: lifecycle, commands, listeners, events, menus. Holds `plugin.yml`, `settings.yml` and `textures.yml`, and builds the server jar. | `mcidentity-bukkit` |
+| `bukkit` | The shared platform core: lifecycle, commands, listeners, events, menus. Holds `plugin.yml` and `settings.yml`, and builds the server jar. | `mcidentity-bukkit` |
 
 A module may use the ones to its left, never the ones to its right. `api`, `common` and
 `tools` never see a Minecraft type, so they are tested without a server. Every package sits

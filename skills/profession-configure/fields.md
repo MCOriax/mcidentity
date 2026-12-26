@@ -1,10 +1,10 @@
 # Fields
 
-Every key is optional. A file can be empty: it then is a profession with the name of the file and the defaults.
+Every key is optional. A profession can be the empty block `{}`: it then has the name of its setting and the defaults.
 
 | Key | Type | Default | Meaning |
 |---|---|---|---|
-| `system_code` | text | the file name without `.yml` | The unique code. It is stored in lower case. |
+| `system_code` | text | the name of the setting behind `professions.` | The unique code. It is stored in lower case. |
 | `display_name` | text | the code with a capital first letter | The name players see. It cannot be blank. |
 | `level.max` | whole number | `100` | The highest level, at least 1. |
 | `level.exp_up` | whole number | `10000` | The EXP one level costs, at least 0. |
@@ -14,7 +14,7 @@ Every key is optional. A file can be empty: it then is a profession with the nam
 | `effects` | list of text | none | Effects of other plugins that run while the profession is worn. |
 | any other key | an EXP reward | none | An action that gives EXP. |
 
-A file with every field:
+A profession with every field, as the setting `professions.ranger`:
 
 ```yaml
 system_code: ranger
@@ -40,8 +40,9 @@ kill_mob: 10
 
 ## Rules
 
-- The code `player` belongs to MCIdentity. A file with it is skipped.
-- Each code exists once. MCIdentity reads the files by name, and the first file with a code is kept.
+- The code `player` belongs to MCIdentity. A profession with it is skipped.
+- Each code exists once. MCIdentity reads the professions by the name of their setting, and the first one with a code is kept.
+- A name of a setting cannot have a dot.
 - A code is easiest to use without spaces: `/identity wear` takes one word, and the permission is `mcoriax.mcidentity.profession.` with the code behind it. Use letters, digits and `_`.
 - The display name is shown as it is written. Color codes such as `&a` are not translated.
 - Write the keys of this table in lower case. `Level:` is not `level:`; it is read as an action and does nothing.

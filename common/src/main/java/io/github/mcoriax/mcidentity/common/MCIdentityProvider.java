@@ -5,13 +5,13 @@ import io.github.mcengine.mclibs.api.agent.AgentsSettings;
 import io.github.mcengine.mclibs.api.agent.Modality;
 import io.github.mcoriax.mcidentity.api.db.IMCIdentityDB;
 import io.github.mcoriax.mcidentity.api.effect.ProfessionEffect;
+import io.github.mcoriax.mcidentity.api.model.IdentityStorage;
 import io.github.mcoriax.mcidentity.api.model.ActionType;
 import io.github.mcoriax.mcidentity.api.model.ActiveProfessionSession;
 import io.github.mcoriax.mcidentity.api.model.PlayerStats;
 import io.github.mcoriax.mcidentity.api.model.ProfessionDefinition;
 import io.github.mcoriax.mcidentity.api.model.ProfessionProgress;
 
-import java.io.File;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -52,6 +52,7 @@ public class MCIdentityProvider {
     private final ExpLedger exp;
     private final ProfessionEffects effects;
     private final AgentAccess agents;
+    private final IdentityItems items;
 
     /**
      * Creates the provider over a storage backend. Only MCIdentity does this.
@@ -71,6 +72,7 @@ public class MCIdentityProvider {
         this.exp = new ExpLedger(this.database, sessions, professions, server);
         this.effects = new ProfessionEffects(professions, logger);
         this.agents = Objects.requireNonNull(agents, "agents");
+        this.items = new IdentityItems(server);
     }
 
     /**
@@ -88,6 +90,42 @@ public class MCIdentityProvider {
         return new MCIdentityProvider(DatabaseFactory.create(type, options), server, logger, agents);
     }
 
+    // --- Inventory and ender chest of an identity ---
+
+    /**
+     * Reports whether every identity owns an inventory or an ender chest.
+     * @param storage Which of the two.
+     * @return true when the server switched it on. Both are off at first.
+     */
+    public boolean isStorageEnabled(IdentityStorage storage) {
+        return server.isStorageEnabled(storage);
+    }
+
+    /**
+     * Switches the inventory or the ender chest of every identity on or off. It counts at once on this
+     * server, and after a restart on others that share its settings. No item is deleted.
+     * Call it on the server thread.
+     * @param storage Which of the two.
+     * @param enabled Whether identities have it.
+     * @return Completes when it is saved.
+     */
+    public CompletableFuture<Void> setStorageEnabled(IdentityStorage storage, boolean enabled) {
+        return server.setStorageEnabled(storage, enabled);
+    }
+
+    /**
+     * Shows an online player a page of the inventory or the ender chest of their identity. MCMultiverse
+     * or MCRealm keeps the items, apart from those of the player.
+     * @param playerUuid The player's UUID.
+     * @param storage Which of the two.
+     * @param page The page, from 1.
+     * @return true when it opened; false when the player was told why not. Fails when it is switched
+     *         off, or neither MCMultiverse nor MCRealm runs.
+     */
+    public CompletableFuture<Boolean> openStorage(UUID playerUuid, IdentityStorage storage, int page) {
+        return items.open(playerUuid, storage, page);
+    }
+
     // --- Professions ---
 
     /**
@@ -95,21 +133,21 @@ public class MCIdentityProvider {
      * MCIdentity stores the registered professions on the first tick.
      * @param profession The profession.
      * @return true when it is registered; false when a profession with this code already exists. That
-     *         one is kept, so a file in MCIdentity's own {@code professions} folder wins.
+     *         one is kept, so a profession in the settings of MCIdentity wins.
      */
     public boolean registerProfession(ProfessionDefinition profession) {
         return professions.register(profession);
     }
 
     /**
-     * Registers every {@code .yml} profession file of a folder. Call it from
-     * your plugin's {@code onEnable}, on the server thread: it reads the files
-     * at once. A code that already exists is kept and logged, and so is a file
-     * that cannot be read. A folder that does not exist holds no professions.
-     * @param folder The folder with one file per profession.
+     * Registers professions as they are written in the settings of MCIdentity. Call it from
+     * your plugin's {@code onEnable}, on the server thread. A code that already exists is kept
+     * and logged, and so is a profession that cannot be read.
+     * @param professions The content of each profession by its key, such as the values of a
+     *                    {@code ConfigurationSection}. The key is the code when it names none.
      */
-    public void registerProfessions(File folder) {
-        server.registerProfessions(folder);
+    public void registerProfessions(Map<String, ?> professions) {
+        server.registerProfessions(professions);
     }
 
     /**

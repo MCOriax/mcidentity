@@ -26,8 +26,8 @@ What lives where in MCIdentity, how to build and test it, and where the entry po
 | Path | What it is |
 |---|---|
 | `api/` | Pure Java contracts and models (`IMCIdentityDB`, `api/model`, `api/effect`). No Minecraft types. Published. |
-| `common/` | `MCIdentityProvider`, the one API file, and the classes that do its work: `PlayerCharacters`, `ExpLedger`, `ProfessionRegistry`, `ProfessionEffects`, `ProfessionStorage`, `SessionCache`, `PlayerStateStore`, `DatabaseFactory`. Storage backends in `common/db`, the central server client in `common/central`. Published. |
-| `bukkit/` | The shared platform core: the plugin class, commands, listeners, events, permissions, and `config/DatabaseOptions` and `storage/StorageRetry`, which the add-ons use too. Published. Holds `plugin.yml`, `settings.yml` and `textures.yml`, and builds the server jar. |
+| `common/` | `MCIdentityProvider`, the one API file, and the classes that do its work: `PlayerCharacters`, `ExpLedger`, `ProfessionRegistry`, `ProfessionEffects`, `ProfessionStorage`, `IdentityItems` (inventory and ender chest of an identity), `SessionCache`, `PlayerStateStore`, `DatabaseFactory`. Storage backends in `common/db`, the central server client in `common/central`. Published. |
+| `bukkit/` | The shared platform core: the plugin class, commands, listeners, events, permissions, and `config/DatabaseOptions` and `storage/StorageRetry`, which the add-ons use too. Published. Holds `plugin.yml` and `settings.yml`, and builds the server jar. |
 | `tools/` | Pure Java AI tools on the MCLibs agent contract, read through `IdentityToolPort`, which `bukkit` implements. Bundled into the server jar, not published. |
 | `.github/workflows/` | `publish.yml` and `release.yml`. See [[ci-pipeline]]. |
 | `.devcontainer/` | `Dockerfile` and `devcontainer.json` for a development container. |
@@ -57,7 +57,7 @@ Publishing is covered in [Publish a Release](../skills/publish-release/SKILL.md)
 
 | Module | Test classes |
 |---|---|
-| `common` | 21, including `ArchitectureBoundaryTest`, `DatabaseFactoryTest` and `StatKeysTest` |
+| `common` | 22, including `ArchitectureBoundaryTest`, `DatabaseFactoryTest` and `StatKeysTest` |
 | `tools` | 1 |
 | `bukkit` | 14; `PluginDescriptorTest` and `PermissionsTest` also read `plugin.yml` |
 
@@ -68,7 +68,7 @@ Publishing is covered in [Publish a Release](../skills/publish-release/SKILL.md)
 `MCIdentityLifecycle` in `bukkit` is what the plugin class starts on every server. It owns the start and
 stop order and holds the services that commands and listeners use: the MCLibs scheduler,
 `ExperienceManager`, `PassiveExpService`, `IdentityVisuals` and `StorageRetry`.
-`ProfessionConfigLoader` reads the profession files, the core's own and those an add-on passes
+`ProfessionConfigLoader` reads the professions of the settings, the core's own and those an add-on passes
 to `MCIdentityProvider#registerProfessions`; `BukkitIdentityServer` does the server work of the
 provider (`IdentityServer`); and `ExpListeners` lists the listeners
 that award EXP.

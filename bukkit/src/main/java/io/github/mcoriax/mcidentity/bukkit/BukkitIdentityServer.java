@@ -1,5 +1,8 @@
 package io.github.mcoriax.mcidentity.bukkit;
 
+import io.github.mcengine.mclibs.api.account.AccountInventories;
+import io.github.mcengine.mclibs.bukkit.settings.PluginSettings;
+import io.github.mcoriax.mcidentity.api.model.IdentityStorage;
 import io.github.mcoriax.mcidentity.bukkit.commands.utils.OpenIdentityGui;
 import io.github.mcoriax.mcidentity.bukkit.profession.ProfessionWearing;
 import io.github.mcoriax.mcidentity.common.BaseProfession;
@@ -8,8 +11,10 @@ import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.entity.Player;
 
-import java.io.File;
+import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
 import java.util.function.Consumer;
 
 /**
@@ -24,8 +29,27 @@ final class BukkitIdentityServer implements IdentityServer {
     }
 
     @Override
-    public void registerProfessions(File folder) {
-        new ProfessionConfigLoader(lifecycle.provider(), lifecycle.plugin().getLogger()).load(folder);
+    public void registerProfessions(Map<String, ?> professions) {
+        new ProfessionConfigLoader(lifecycle.provider(), lifecycle.plugin().getLogger()).load(professions);
+    }
+
+    @Override
+    public Optional<AccountInventories> accountInventories() {
+        return Optional.ofNullable(lifecycle.plugin().getServer().getServicesManager().load(AccountInventories.class));
+    }
+
+    @Override
+    public boolean isStorageEnabled(IdentityStorage storage) {
+        return lifecycle.plugin().getConfig().getBoolean(setting(storage));
+    }
+
+    @Override
+    public CompletableFuture<Void> setStorageEnabled(IdentityStorage storage, boolean enabled) {
+        return PluginSettings.of(lifecycle.plugin().getName()).orElseThrow().change(setting(storage), enabled);
+    }
+
+    private static String setting(IdentityStorage storage) {
+        return "identity." + storage.key();
     }
 
     @Override

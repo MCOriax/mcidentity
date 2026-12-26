@@ -1,11 +1,14 @@
 package io.github.mcoriax.mcidentity.bukkit.permission;
 
+import io.github.mcoriax.mcidentity.api.model.IdentityStorage;
 import io.github.mcoriax.mcidentity.common.BaseProfession;
 import org.bukkit.permissions.Permissible;
 
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.Optional;
 
 /**
  * Every permission node MCIdentity declares, in one place.
@@ -15,7 +18,7 @@ import java.util.Map;
  * a group. Each subcommand has its own node, each profession has its own
  * wearing node, and {@code .*} grants everything.</p>
  *
- * <p>Every node defaults to {@code true} in {@code plugin.yml}, so a server
+ * <p>Every node a player needs defaults to {@code true} in {@code plugin.yml}, so a server
  * that never touches permissions lets every player use every command and wear
  * every profession.</p>
  *
@@ -46,9 +49,24 @@ public final class Permissions {
     public static final String HELP = ROOT + ".command.help";
 
     /**
-     * Permission for {@code command.wiki}. Granted to every player by default.
+     * Open the inventory of the own identity. Granted to every player by default.
      */
-    public static final String WIKI = ROOT + ".command.wiki";
+    public static final String INVENTORY = ROOT + ".command.inventory";
+
+    /**
+     * Open the ender chest of the own identity. Granted to every player by default.
+     */
+    public static final String ENDERCHEST = ROOT + ".command.enderchest";
+
+    /**
+     * Decide whether identities have an inventory. For operators by default.
+     */
+    public static final String INVENTORY_SET = INVENTORY + ".set";
+
+    /**
+     * Decide whether identities have an ender chest. For operators by default.
+     */
+    public static final String ENDERCHEST_SET = ENDERCHEST + ".set";
 
     /**
      * Permission for {@code command.check}. Granted to every player by default.
@@ -102,12 +120,31 @@ public final class Permissions {
     private static Map<String, String> subCommands() {
         Map<String, String> nodes = new LinkedHashMap<>();
         nodes.put("help", HELP);
-        nodes.put("wiki", WIKI);
         nodes.put("check", CHECK);
         nodes.put("stats", STATS);
         nodes.put("wear", WEAR);
         nodes.put("unwear", UNWEAR);
+        nodes.put(IdentityStorage.INVENTORY.key(), INVENTORY);
+        nodes.put(IdentityStorage.ENDERCHEST.key(), ENDERCHEST);
         return Collections.unmodifiableMap(nodes);
+    }
+
+    /**
+     * Finds the storage a sub-command is about.
+     * @param subCommand The typed sub-command.
+     * @return The storage, empty for another sub-command.
+     */
+    public static Optional<IdentityStorage> storage(String subCommand) {
+        return Arrays.stream(IdentityStorage.values()).filter(storage -> storage.key().equalsIgnoreCase(subCommand)).findFirst();
+    }
+
+    /**
+     * Names the node that switching a storage on or off requires.
+     * @param storage The storage.
+     * @return The node.
+     */
+    public static String setNode(IdentityStorage storage) {
+        return storage == IdentityStorage.INVENTORY ? INVENTORY_SET : ENDERCHEST_SET;
     }
 
     /**

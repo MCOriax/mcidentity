@@ -24,7 +24,7 @@ See [System Architecture](../information/architecture.md) for how these are impl
 |---|---|
 | **Server platform** | A **SpigotMC**, **PaperMC**, or **Folia** server on the `26.3` or `26.4` API line. |
 | **Java** | **Java 25** or newer on the server. |
-| **Plugins** | **MCLibs** 0.9.0 or newer, always. **MCAgents** 9.0.0 or newer only for the AI tools. |
+| **Plugins** | **MCLibs** 0.10.0 or newer, always. **MCAgents** 9.0.0 or newer only for the AI tools. |
 | **Database** | None by default — **SQLite** is a zero configuration local file. **MySQL**/MariaDB, **PostgreSQL**, **MongoDB**, or a reachable **MCIdentity central server** ([`server-axum`](https://github.com/MCEngine/server-axum)) are required only when configured as the backend. |
 | **Drivers** | The SQLite and MySQL JDBC drivers ship with the server platforms. MCLibs brings the PostgreSQL driver and the MongoDB client; the server downloads them on the first start. |
 
@@ -99,7 +99,7 @@ The full feature list is in [Key Features](../information/features.md); commands
   Each owns its own tables, keyed by the player UUID, and decides its own
   profession restrictions. This plugin owns professions, stats, and session
   management only.
-- Player storage (inventories and enderchests) is **out of scope**; the planned
-  MCMultiverse and MCRealm plugins own it.
+- The inventory and ender chest of an identity need MCMultiverse or MCRealm, which
+  keep the items.
 - The base `player` profession is hardcoded in memory and is intentionally not
-  configurable through YAML.
+  configurable.

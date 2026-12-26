@@ -57,7 +57,7 @@ Keep `AGENTS.md` and `.agents/**` accurate whenever the repository changes.
 2. Read the docs and skills for the area you change. Find them from `AGENTS.md` or by searching `source-paths`.
 3. While working, update each doc that your change makes inaccurate, and `source-paths` when paths move.
    - A function of `MCIdentityProvider`, a model, an event or a permission changed: change the file in `skills/` that shows it in the same commit. `grep -rl '{name}' skills` finds it.
-   - The format of a profession file changed: change `skills/profession-configure/`. `ProfessionSkillTest` loads its examples.
+   - The format of a profession changed: change `skills/profession-configure/`. `ProfessionSkillTest` loads its examples.
 4. After a finished change, write `.agents/history/{YYYY}/{MM}/{YYYY-MM-DD}-{slug}.md` and add it to the top of [[history-index]].
 5. Update [[project-status]] (snapshot, health, Last Change). Remove finished items from [[open-work]] and fixed items from [[known-issues]].
 6. Record a significant technical choice as a new decision and add it to [[decisions-index]].

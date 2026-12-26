@@ -30,14 +30,12 @@ import io.github.mcoriax.mcidentity.common.MCIdentityProvider;
 import io.github.mcoriax.mcidentity.tools.MyIdentityStatsTool;
 import io.github.mcoriax.mcidentity.tools.MyIdentityTool;
 import org.bukkit.command.PluginCommand;
-import org.bukkit.configuration.file.FileConfiguration;
-import org.bukkit.configuration.file.YamlConfiguration;
+import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.entity.Player;
 import org.bukkit.event.Listener;
 import org.bukkit.plugin.ServicePriority;
 import org.bukkit.plugin.java.JavaPlugin;
 
-import java.io.File;
 import java.util.List;
 
 /**
@@ -54,7 +52,6 @@ public final class MCIdentityLifecycle {
     private ExperienceManager experience;
     private PassiveExpService passiveExp;
     private IdentityVisuals visuals;
-    private FileConfiguration textures;
 
     /**
      * @param plugin The plugin this starts and stops.
@@ -68,7 +65,6 @@ public final class MCIdentityLifecycle {
         PluginSettings.load(plugin);
 
         scheduler = PlatformSchedulers.create(plugin);
-        textures = loadTextures();
         logLicense(plugin.getConfig().getString("license", "free"));
         AgentAccess agents = AgentsConfig.access(plugin);
         plugin.getLogger().info("AI agent model: " + (agents.settings().globalModel(Modality.TEXT)
@@ -143,7 +139,7 @@ public final class MCIdentityLifecycle {
         // The first tick runs after every plugin is enabled, so the add-ons' professions are stored too.
         scheduler.runGlobalLater(() -> {
             if (provider.getProfessions().size() == 1) {
-                plugin.getLogger().warning("No professions are configured. Add files to the professions folder, or install "
+                plugin.getLogger().warning("No professions are configured. Add them to the settings, or install "
                     + "an add-on such as MCIdentityProfessionExamples.");
             }
             storage.start();
@@ -152,9 +148,10 @@ public final class MCIdentityLifecycle {
     }
 
     private void loadOwnProfessions() {
-        File folder = new File(plugin.getDataFolder(), "professions");
-        folder.mkdirs();
-        provider.registerProfessions(folder);
+        ConfigurationSection professions = plugin.getConfig().getConfigurationSection("professions");
+        if (professions != null) {
+            provider.registerProfessions(professions.getValues(false));
+        }
     }
 
     private void registerCommand() {
@@ -188,14 +185,6 @@ public final class MCIdentityLifecycle {
         }
     }
 
-    private FileConfiguration loadTextures() {
-        File file = new File(plugin.getDataFolder(), "textures.yml");
-        if (!file.exists()) {
-            plugin.saveResource("textures.yml", false);
-        }
-        return YamlConfiguration.loadConfiguration(file);
-    }
-
     /** {@return the plugin as the server knows it, for its logger, its keys and its listeners} */
     public JavaPlugin plugin() {
         return plugin;
@@ -224,10 +213,5 @@ public final class MCIdentityLifecycle {
     /** {@return the service that draws the action bar, the name tag and the health and food bars} */
     public IdentityVisuals visuals() {
         return visuals;
-    }
-
-    /** {@return the content of textures.yml} */
-    public FileConfiguration textures() {
-        return textures;
     }
 }

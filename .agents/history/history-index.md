@@ -10,6 +10,7 @@ updated: 2026-12-26
 
 ## 2026
 
+- 2026-12-26: [[2026-12-26-database-professions|Professions in the Database, Identity Inventories]]
 - 2026-12-26: [[2026-12-26-settings-and-ask|Settings in the Database, Ask and Chat]]
 - 2026-12-25: [[2026-12-25-mclibs-name|MCLibs Name]]
 - 2026-12-25: [[2026-12-25-visual-packets|Visual Packets]]

@@ -1,6 +1,6 @@
 # EXP Actions
 
-These are all 73 actions that MCIdentity knows. Each key is a top-level key of the profession file. "Rewarded by" says what the action tells MCIdentity:
+These are all 73 actions that MCIdentity knows. Each key is a top-level key of the profession. "Rewarded by" says what the action tells MCIdentity:
 
 - **nothing**: only one value works, such as `use_totem: 50`. A map gives no EXP.
 - **amount**: one value for every amount, or a map of amount ranges, such as `"1-10": 5`.

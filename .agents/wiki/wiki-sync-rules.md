@@ -34,7 +34,7 @@ A change to a user-facing surface updates the matching `wiki/` page in the same 
 ## Skills
 
 `skills/` shows the same public surface to AI agents. A change to `MCIdentityProvider`, a
-model, an event or the profession file format updates the file in `skills/` that shows it in
+model, an event or the format of a profession updates the file in `skills/` that shows it in
 the same commit.
 
 ## Rules and Invariants

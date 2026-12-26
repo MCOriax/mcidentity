@@ -45,12 +45,6 @@ public final class OpenProfessionGui {
      */
     private static final int MAX_PROFESSIONS = 45;
 
-    /**
-     * The back button's head texture when textures.yml has none.
-     */
-    private static final String DEFAULT_BACK_TEXTURE =
-        "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvZGNlYzgwN2RjYzE0MzYzMzRmZDRkYzlhYjM0OTM0MmY2YzUyYzllN2IyYmYzNDY3MTJkYjcyYTBkNmQ3YTQifX19";
-
     private OpenProfessionGui() {
     }
 
@@ -82,18 +76,9 @@ public final class OpenProfessionGui {
                 gui.setItem(slot++, professionItem(player, key, profession, worn));
             }
 
-            gui.setItem(BACK_SLOT, CreateCustomHead.execute(backTexture(lifecycle), ChatColor.YELLOW + "Back"));
+            gui.setItem(BACK_SLOT, CreateCustomHead.execute(lifecycle.plugin().getConfig().getString("textures.back_button", ""), ChatColor.YELLOW + "Back"));
             player.openInventory(gui);
         });
-    }
-
-    private static String backTexture(MCIdentityLifecycle lifecycle) {
-        String texture = lifecycle.textures().getString("gui.buttons.back");
-        if (texture == null) {
-            lifecycle.plugin().getLogger().warning("Back button texture missing in textures.yml! Using fallback.");
-            return DEFAULT_BACK_TEXTURE;
-        }
-        return texture;
     }
 
     /**

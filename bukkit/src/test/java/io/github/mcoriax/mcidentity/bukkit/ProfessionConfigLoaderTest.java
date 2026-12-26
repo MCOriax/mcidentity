@@ -2,12 +2,10 @@ package io.github.mcoriax.mcidentity.bukkit;
 
 import io.github.mcoriax.mcidentity.api.model.ProfessionDefinition;
 import io.github.mcoriax.mcidentity.common.MCIdentityProvider;
+import org.bukkit.configuration.InvalidConfigurationException;
+import org.bukkit.configuration.file.YamlConfiguration;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
 
-import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
 import java.util.logging.Logger;
@@ -16,7 +14,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 
 /**
- * Proves a profession file is registered whole, and that a code that exists is left as it is.
+ * Proves a profession is registered whole, and that a code that exists is left as it is.
  */
 class ProfessionConfigLoaderTest {
 
@@ -24,8 +22,8 @@ class ProfessionConfigLoaderTest {
     private final ProfessionConfigLoader loader = new ProfessionConfigLoader(provider, Logger.getAnonymousLogger());
 
     @Test
-    void registersAFileWithItsExpActions(@TempDir Path folder) throws IOException {
-        Files.writeString(folder.resolve("loader_one.yml"), """
+    void registersAProfessionWithItsExpActions() throws InvalidConfigurationException {
+        load("loader_one", """
             system_code: Loader_One
             display_name: "One"
             level:
@@ -39,8 +37,6 @@ class ProfessionConfigLoaderTest {
             effects: [Glow]
             """);
 
-        loader.load(folder.toFile());
-
         ProfessionDefinition one = provider.getProfession("loader_one");
         assertEquals("One", one.displayName());
         assertEquals(7, one.maxLevel());
@@ -51,32 +47,25 @@ class ProfessionConfigLoaderTest {
     }
 
     @Test
-    void keepsAProfessionThatExists(@TempDir Path folder) throws IOException {
+    void keepsAProfessionThatExists() throws InvalidConfigurationException {
         provider.registerProfession(ProfessionDefinition.builder("loader_two").displayName("Mine").build());
-        Files.writeString(folder.resolve("loader_two.yml"), "display_name: \"Theirs\"\n");
-
-        loader.load(folder.toFile());
+        load("loader_two", "display_name: Theirs");
 
         assertEquals("Mine", provider.getProfession("loader_two").displayName());
     }
 
     @Test
-    void aFileThatCannotBeReadIsSkippedAndTheOthersLoad(@TempDir Path folder) throws IOException {
-        Files.writeString(folder.resolve("a.yml"), "display_name: \"open\n  x: [");
-        Files.writeString(folder.resolve("b.yml"), "level:\n  max: 0\n");
-        Files.writeString(folder.resolve("c.yml"), "");
-
-        loader.load(folder.toFile());
+    void aProfessionThatCannotBeReadIsSkippedAndTheOthersLoad() {
+        loader.load(Map.of("a", "text", "b", Map.of("level", Map.of("max", 0)), "c", Map.of()));
 
         assertFalse(provider.hasProfession("a"));
         assertFalse(provider.hasProfession("b"));
         assertEquals("C", provider.getProfession("c").displayName());
     }
 
-    @Test
-    void aMissingFolderHoldsNoProfessions(@TempDir Path folder) {
-        loader.load(folder.resolve("none").toFile());
-
-        assertEquals(1, provider.getProfessions().size());
+    private void load(String key, String yaml) throws InvalidConfigurationException {
+        YamlConfiguration content = new YamlConfiguration();
+        content.loadFromString(yaml);
+        loader.load(Map.of(key, content.getValues(false)));
     }
 }

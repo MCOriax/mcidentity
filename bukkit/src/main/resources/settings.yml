@@ -3,6 +3,22 @@ license: "free"
 # The cooldown between profession changes in minutes (0 to disable)
 profession_swap_cooldown: 0
 
+# What every identity owns besides its profession. Both are apart from what the player carries, and MCMultiverse or
+# MCRealm keeps them, so one of the two must be installed.
+# /identity inventory set <true|false> and /identity enderchest set <true|false> change them without a restart.
+identity:
+  inventory: false
+  enderchest: false
+
+# The professions of this server, each a block with its code as the key: level, exp actions, stats, skins and effects.
+# A profession here wins over one with the same code from an add-on. For example "professions.miner" with the value
+# {"display_name": "Miner", "level": {"max": 50, "exp_up": 500}, "break_ore": {"coal_ore": 2, "diamond_ore": "20~30"}}
+professions: {}
+
+# Head textures of the menus, in Base64.
+textures:
+  back_button: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvZGNlYzgwN2RjYzE0MzYzMzRmZDRkYzlhYjM0OTM0MmY2YzUyYzllN2IyYmYzNDY3MTJkYjcyYTBkNmQ3YTQifX19"
+
 # Profession data storage backend.
 # type: sqlite (default, zero configuration local file), mysql, postgresql,
 # mongodb, or central (the MCIdentity central REST server configured below).

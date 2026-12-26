@@ -12,6 +12,9 @@ related:
 
 # 0006 Professions Come From Add-ons
 
+> [!note]
+> The folder of files became a block of settings: [[0010-professions-and-identity-items]].
+
 ## Context
 
 The jar carried 21 example professions and wrote them into every new data folder, so the core mixed the profession system with one server's content. The owner wants the core to do its own work only, and an extension to bring the professions.

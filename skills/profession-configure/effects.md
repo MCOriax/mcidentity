@@ -1,6 +1,6 @@
 # Effects
 
-An effect is something that runs as long as a player wears the profession, such as night vision or more health. MCIdentity has none built in: a plugin registers them, and the file names them.
+An effect is something that runs as long as a player wears the profession, such as night vision or more health. MCIdentity has none built in: a plugin registers them, and the profession names them.
 
 ```yaml
 system_code: cave_dweller

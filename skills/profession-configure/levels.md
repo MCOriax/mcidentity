@@ -18,7 +18,7 @@ level:
 
 ## What a Level Gives
 
-Every level of every profession gives the player 100 stat points. The player spends them with `/identity stats add strength 10`. The points and stats belong to the player and stay when they change profession. A profession file cannot change the number of points.
+Every level of every profession gives the player 100 stat points. The player spends them with `/identity stats add strength 10`. The points and stats belong to the player and stay when they change profession. A profession cannot change the number of points.
 
 ## Choosing Numbers
 
@@ -48,4 +48,4 @@ effects:
 
 ## The Base Profession
 
-`player` is what a player wears when they wear nothing else. MCIdentity has it built in: 1 EXP for each second online, whatever is worn, and 86400 EXP per level without a maximum. A file cannot change it.
+`player` is what a player wears when they wear nothing else. MCIdentity has it built in: 1 EXP for each second online, whatever is worn, and 86400 EXP per level without a maximum. No setting changes it.

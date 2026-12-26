@@ -1,6 +1,7 @@
 package io.github.mcoriax.mcidentity.bukkit.tabcompleter;
 
 import io.github.mcoriax.mcidentity.api.model.ProfessionDefinition;
+import io.github.mcoriax.mcidentity.bukkit.commands.utils.HandleStorageCommand;
 import io.github.mcoriax.mcidentity.bukkit.permission.Permissions;
 import io.github.mcoriax.mcidentity.common.MCIdentityProvider;
 import org.bukkit.command.Command;
@@ -70,7 +71,8 @@ public class MCIdentityTabCompleter implements TabCompleter {
         return switch (args.length) {
             case 1 -> completeSubCommand(sender, args);
             case 2 -> completeSecondArgument(sender, args);
-            case 3 -> completeThirdArgument(args);
+            case 3 -> HandleStorageCommand.isSet(args) && maySwitch(sender, args[0])
+                ? startingWith(List.of("true", "false"), args[2]) : completeThirdArgument(args);
             case 4 -> completeFourthArgument(args);
             default -> new ArrayList<>();
         };
@@ -113,8 +115,12 @@ public class MCIdentityTabCompleter implements TabCompleter {
         return switch (args[0].toLowerCase(Locale.ROOT)) {
             case SUB_STATS -> startingWith(Arrays.asList("get", ADD), args[1]);
             case "wear" -> startingWith(wearableProfessions(sender), args[1]);
-            default -> new ArrayList<>();
+            default -> maySwitch(sender, args[0]) ? startingWith(List.of(HandleStorageCommand.SET), args[1]) : new ArrayList<>();
         };
+    }
+
+    private static boolean maySwitch(CommandSender sender, String subCommand) {
+        return Permissions.storage(subCommand).filter(storage -> Permissions.grants(sender, Permissions.setNode(storage))).isPresent();
     }
 
     /**
