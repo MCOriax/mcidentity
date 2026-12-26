@@ -69,7 +69,7 @@ can live in:
 
 Every backend is combined with RAM caching and fully asynchronous access, which
 keeps high-population servers lag-free and data consistent across a network.
-Backend selection is the `database.type` key in `config.yml` — see
+Backend selection is the `database.type` key in the settings — see
 [Data Storage](../reference/database.md).
 
 ## Where to go next

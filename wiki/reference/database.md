@@ -3,7 +3,7 @@
 [← Back to README](../../README.md)
 
 The plugin supports multiple storage backends, selected with `database.type`
-in `config.yml`: **SQLite** (the default), **MySQL**, **PostgreSQL**,
+in the settings: **SQLite** (the default), **MySQL**, **PostgreSQL**,
 **MongoDB**, and the **MCIdentity central server** (the `server-axum`
 repository). Standalone servers can run entirely on the zero-configuration
 SQLite file, while networks can share one MySQL, PostgreSQL, or MongoDB
@@ -19,7 +19,7 @@ deployment — or point every node at the central REST server.
 | `mongodb` | MongoDB deployment | Document-oriented storage or existing MongoDB infrastructure. |
 | `central` | MCIdentity central REST server | Whole networks sharing one authenticated API with token roles. |
 
-Each backend has its own connection section in `config.yml`:
+Each backend has its own connection section in the settings:
 
 ```yaml
 database:
@@ -62,7 +62,7 @@ for the kind of token.
   and upsert dialect. `MongoDB` keeps one collection per table, keyed by
   the player UUID.
 - `MCIdentityCentralServer` implements the same contract by sending
-  asynchronous JSON requests, signed with the issued key from `config.yml`
+  asynchronous JSON requests, signed with the issued key from the settings
   (`central_server.token`).
 - Every operation runs asynchronously on a dedicated worker pool, so the
   game thread is never blocked.

@@ -43,7 +43,7 @@ touched off its owning thread.
 MCAgents is a soft dependency (`softdepend: [MCAgents, MCMultiverse, MCRealm]` in
 `plugin.yml`), so it enables first when present. The tools use the agent contract of the
 MCLibs plugin and reach MCAgents through the service it registers there. That needs
-**MCAgents 7.0.0 or newer**. Without it nothing else changes: MCIdentity carries on
+**MCAgents 9.0.0 or newer**. Without it nothing else changes: MCIdentity carries on
 without the tools.
 
 The tool code lives in the `tools` module

@@ -2,7 +2,7 @@
 
 [← Back to README](../../README.md)
 
-The plugin itself is configured at runtime through the server's `config.yml`,
+The plugin itself is configured at runtime through its settings,
 not through environment variables — see [Installation & Setup](installation.md)
 and [Data Storage](../reference/database.md) for those settings. Environment variables come
 into play in two places: **building and publishing** the library modules to
@@ -108,8 +108,26 @@ See [Developer API Usage](../reference/api.md) for the full integration guide.
 
 ## 3. Runtime configuration
 
-The plugin has no runtime environment variables; a running server is configured
-entirely through `config.yml`. The main settings are:
+The plugin has no runtime environment variables.
+
+MCIdentity has no `config.yml`. MCLibs keeps the settings of every plugin in one database, and all servers that
+share this database have the same settings. Without any setup, MCIdentity runs on the defaults below.
+
+There are two ways to change a setting:
+
+* **Ask the AI:** `/identity chat` or `/identity ask <text>`, such as "let players change their profession every 10 minutes". This needs MCAgents and
+  MCAgentsChat, and the node `mcoriax.mcidentity.command.settings`, which operators have. The AI never gets a password, token or key:
+  you type it in the chat when you are asked, and it goes straight into the database, encrypted.
+* **By hand:** write only the keys you want to change into a new `plugins/MCIdentity/config.yml` and restart. The plugin
+  moves them into the database and renames the file to `config.yml.moved`. An old `config.yml` moves the same way.
+
+A change counts after a restart. [Settings of every plugin](https://github.com/MCEngine/mclibs/blob/master/wiki/guides/settings.md)
+explains how servers share settings, the key file, and settings of one server only.
+
+When MCLibs uses a shared database that MCIdentity supports, MCIdentity keeps its data there too. Set `database.type` only when MCIdentity should use
+another one.
+
+The main settings are:
 
 - **Storage backend** — `database.type` and its per backend connection section
   (`sqlite`, `mysql`, `postgresql`, `mongodb`). See [Data Storage](../reference/database.md).
@@ -137,7 +155,7 @@ entirely through `config.yml`. The main settings are:
 
 ### AI agent model and key
 
-The `agents` block chooses the AI model and the OpenRouter API key MCIdentity's agent
+The `agents` block chooses the AI model and the API key MCIdentity's agent
 work runs on:
 
 ```yaml
@@ -156,16 +174,13 @@ agents:
 
 The nine modality keys (`text`, `image`, `video`, `speech`, `decisions`, `embeddings`,
 `rerank`, `transcription`, `audio`) ship as `global`. Each is read on its own:
-`global` resolves the same key from MCAgents, and any other value is an OpenRouter
-model id.
+`global` resolves the same key from MCAgents, and any other value is a model of OpenRouter, or `{provider}:{model}` for another provider of MCAgents.
 
 - **`global`** (the shipped value of every key) means "whatever MCAgents is configured
-  with". The value is read at runtime from the `agents` block in
-  `plugins/MCAgents/config.yml`, so the whole server shares one key and one model per
-  modality, and a change in MCAgents applies without touching this file. It needs
-  MCAgents 7.0.0 or newer.
-- **Any other value** is used as written: an OpenRouter model id such as
-  `openrouter/free` for a modality (lower-cased on read), or an OpenRouter API key for
+  with". The value is read at runtime settings of MCAgents, so the whole server shares one key and one model per
+  modality, and a change in MCAgents applies without a change here. It needs
+  MCAgents 9.0.0 or newer.
+- **Any other value** is used as written: a model such as `openrouter/free`, or `{provider}:{model}` for another provider of MCAgents, for a modality, or an API key for
   `token`. Use this to run MCIdentity on its own model or key while the rest of the
   server shares MCAgents'.
 - **Fallback.** A missing or blank value counts as `global`. Without MCAgents a
