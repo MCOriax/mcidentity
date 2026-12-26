@@ -36,8 +36,8 @@ Not for healing a player, and not for a bonus that ends: nothing takes it back w
    }
 
    dependencies {
-       compileOnly 'io.github.mcoriax:mcidentity-api:7.4.2'
-       compileOnly 'io.github.mcoriax:mcidentity-common:7.4.2'
+       compileOnly 'io.github.mcoriax:mcidentity-api:7.5.0'
+       compileOnly 'io.github.mcoriax:mcidentity-common:7.5.0'
    }
    ```
 
