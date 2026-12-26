@@ -17,3 +17,4 @@ updated: 2026-12-26
 - 0007 accepted: [[0007-one-api-file|One API File]]
 - 0008 accepted: [[0008-server-jar-in-bukkit|Server Jar in bukkit]]
 - 0009 accepted: [[0009-settings-from-mclibs|Settings From MCLibs]]
+- 0010 accepted: [[0010-professions-and-identity-items|Professions and Identity Items]]

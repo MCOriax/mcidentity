@@ -155,6 +155,8 @@ ProfessionDefinition miner = provider.getProfession("miner");
 | `addStat(UUID, String, int)` | Adds to one stat. An unknown stat changes nothing. |
 | `updateHealth`, `updateEnergy`, `updateFood` `(UUID, double)` | Set a live value of an online player. |
 | `logAction(UUID, String, ActionType)` | Writes an `EQUIP` or `UNEQUIP` log entry. |
+| `isStorageEnabled(IdentityStorage)`, `setStorageEnabled(IdentityStorage, boolean)` | Whether every identity owns an `INVENTORY` or an `ENDERCHEST`. Both are off at first. |
+| `openStorage(UUID, IdentityStorage, int)` | Shows an online player a page of the inventory or ender chest of their identity. |
 
 ### 2.3 Swap cooldown
 
@@ -242,10 +244,10 @@ Do this in your `onEnable`. MCIdentity stores all registered professions on the 
 when every plugin is enabled. Your plugin must list MCIdentity under `depend` or
 `softdepend`.
 
-From files, in the format of [Custom Profession EXP Gain](../guides/custom-exp.md):
+From the settings of your plugin, in the format of [Custom Profession EXP Gain](../guides/custom-exp.md):
 
 ```java
-provider.registerProfessions(new File(getDataFolder(), "professions"));
+provider.registerProfessions(getConfig().getConfigurationSection("professions").getValues(false));
 ```
 
 In code, with the same content:
@@ -261,14 +263,14 @@ provider.registerProfession(ProfessionDefinition.builder("angler")
     .build());
 ```
 
-A profession that already exists is kept and yours is skipped. The files in MCIdentity's
-own `professions/` folder are read first, so a server owner can replace any profession.
+A profession that already exists is kept and yours is skipped. MCIdentity reads the
+professions of its own settings first, so a server owner can replace any profession.
 
 An action key can be your own. Call `provider.awardExp(playerUuid, "myplugin_quest")` when
 it happens.
 
 An effect runs while a player wears a profession that names it, in code or under `effects`
-in a file:
+in the settings:
 
 ```java
 provider.registerEffect(new ProfessionEffect() {

@@ -26,7 +26,7 @@ Since 5.0.0 MCIdentity is a profession manager: one character per player, keyed 
   `food`, `strength`, `defense`, `wisdom`, `luck`, `agility`, `resilience`). Stats
   belong to the player, not to a profession.
 - `player_professions` holds the worn profession. No row means the base `player`
-  profession (`BaseProfession`, hardcoded, never configurable through YAML).
+  profession (`BaseProfession`, hardcoded, never configurable).
 - `player_profession_progress` holds level and EXP per (player, profession). A
   profession never worn starts at level 1 (`ProfessionProgressRecord.starting()` in
   `common/model`).
@@ -47,7 +47,7 @@ cooldown, pending flag, the cancellable `MCProfessionEquipEvent` /
 ## Definition and Effects
 
 - A profession is one immutable `ProfessionDefinition` (`api/model`). `ProfessionConfigLoader`
-  builds it from a file and an add-on builds it in code; both go through
+  builds it from a setting and an add-on builds it in code; both go through
   `MCIdentityProvider#registerProfession`, where the first registration of a code wins.
 - `stats`, `stats_random` and all skins but the first are only kept for other plugins.
 - `ProfessionEffects` runs the effects a profession names. `IdentityServer#professionChanged`

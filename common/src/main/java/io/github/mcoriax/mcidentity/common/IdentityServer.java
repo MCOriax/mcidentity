@@ -1,7 +1,12 @@
 package io.github.mcoriax.mcidentity.common;
 
-import java.io.File;
+import io.github.mcengine.mclibs.api.account.AccountInventories;
+import io.github.mcoriax.mcidentity.api.model.IdentityStorage;
+
+import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
 
 /**
  * What {@link MCIdentityProvider} asks of the running server. The {@code bukkit}
@@ -10,10 +15,31 @@ import java.util.UUID;
 public interface IdentityServer {
 
     /**
-     * Registers every profession file of a folder.
-     * @param folder The folder.
+     * Registers professions as they are written in the settings.
+     * @param professions The content of each profession by its key.
      */
-    void registerProfessions(File folder);
+    void registerProfessions(Map<String, ?> professions);
+
+    /**
+     * Finds what keeps the items of accounts.
+     * @return MCMultiverse or MCRealm, whichever runs; empty when neither does.
+     */
+    Optional<AccountInventories> accountInventories();
+
+    /**
+     * Reports whether identities have a storage.
+     * @param storage The storage.
+     * @return true when it is switched on.
+     */
+    boolean isStorageEnabled(IdentityStorage storage);
+
+    /**
+     * Switches a storage on or off for every identity, and saves it.
+     * @param storage The storage.
+     * @param enabled Whether identities have it.
+     * @return Completes when it is saved.
+     */
+    CompletableFuture<Void> setStorageEnabled(IdentityStorage storage, boolean enabled);
 
     /**
      * Awards an online player the EXP their worn profession gives for an action.

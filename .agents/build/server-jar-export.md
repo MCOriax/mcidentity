@@ -18,6 +18,6 @@ updated: 2026-12-26
 - `./gradlew :bukkit:shadowJar`, or `./gradlew build`, writes
   `build/libs/MCIdentity-{version}.jar` with `api`, `common`, `bukkit` and
   `tools` inside.
-- `bukkit/src/main/resources/` holds the only `plugin.yml`, `settings.yml`
-  and `textures.yml`. It ships no profession: [[0006-professions-come-from-add-ons]].
+- `bukkit/src/main/resources/` holds the only `plugin.yml` and
+  `settings.yml`. It ships no profession: [[0006-professions-come-from-add-ons]].
 - One jar must run on SpigotMC, PaperMC and Folia with no code change. Boot it on all three.

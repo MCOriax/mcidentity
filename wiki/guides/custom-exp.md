@@ -2,28 +2,36 @@
 
 [← Back to README](../../README.md)
 
-A profession is one YAML file. It names the profession, sets its levels and starting stats, and lists the actions that give EXP.
+A profession is a block of settings. It names the profession, sets its levels and starting stats, and lists the actions that give EXP.
 
 MCIdentity ships with no profession but the built-in `player`. Professions come from two places:
 
-- **Your own files** in `plugins/MCIdentity/professions/`.
-- **Add-ons.** [MCIdentityProfessionExamples](https://github.com/MCOriax/mcidentity-profession-examples) brings 21 ready-made professions, such as `miner`, `farmer` and `archer`, and keeps their files in its own data folder.
+- **Your own**, under `professions` in the [settings of MCIdentity](../environments/env.md). They are in the database of MCLibs, and no file is needed.
+- **Add-ons.** [MCIdentityProfessionExamples](https://github.com/MCOriax/mcidentity-profession-examples) brings 21 ready-made professions, such as `miner`, `farmer` and `archer`, in its own settings.
 
-When both have a profession with the same `system_code`, your own file wins.
+When both have a profession with the same code, your own wins.
 
 ## Creating a Custom Profession
-1. Create a new YAML file in the `professions/` directory (e.g., `professions/warrior.yml`).
-2. Define the display name and custom EXP gain rules.
+1. Choose a code, such as `warrior`.
+2. Save the profession as the setting `professions.warrior`, in the console:
+
+   ```
+   mclibs settings set MCIdentity professions.warrior {display_name: Warrior, level: {max: 50, exp_up: 500}, kill_mob: {zombie: 20~30, skeleton: 25}}
+   ```
+
+3. Restart the server. MCIdentity registers the profession in the database on the next start.
+
+You can also save it part by part, such as `/mclibs settings set MCIdentity professions.warrior.level.max 50`, or tell the AI with `/identity chat`. `/mclibs settings get MCIdentity professions.warrior` shows it, and `/mclibs settings remove MCIdentity professions.warrior` removes it.
 
 ## Profession Configuration
-Add a `.yml` file to the `professions/` folder and restart the server. MCIdentity registers it in the database on the next start.
+The examples on this page are written as YAML, because it is easier to read. In a command, a block goes into `{ }`, a list into `[ ]`, and a comma is between two entries.
 
 **Key Requirements:**
-- `system_code`: Must be unique and provided in **lowercase**.
+- `system_code`: Must be unique and provided in **lowercase**. Without it, the name behind `professions.` is the code.
 - `display_name`: Human-readable name for the profession.
 
 <details>
-<summary>Complete Profession File (<code>professions/tanker.yml</code>)</summary>
+<summary>Complete profession (<code>professions.tanker</code>)</summary>
 
 ```yaml
 system_code: tanker
@@ -77,7 +85,7 @@ skins:
 - **`effects:`**: The ids of effects that run while the profession is worn. Other plugins register them, see [Adding professions and effects](../reference/api.md#6-adding-professions-and-effects). An id that no plugin registered gives one warning in the console.
 
 ## EXP Gain Actions
-Every key below is a top-level entry in the profession file. Each dropdown states what triggers the action, which value shapes it accepts, and a ready-to-paste example, so one action can be configured without reading the rest of the page.
+Every key below is a top-level entry of the profession. Each dropdown states what triggers the action, which value shapes it accepts, and a ready-to-paste example, so one action can be configured without reading the rest of the page.
 
 A value is either a fixed amount (`10`) or a random range (`10~20`), which rolls a fresh amount between the two bounds on every gain.
 

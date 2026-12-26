@@ -3,20 +3,16 @@ package io.github.mcoriax.mcidentity.bukkit;
 import io.github.mcoriax.mcidentity.api.model.ProfessionDefinition;
 import io.github.mcoriax.mcidentity.common.MCIdentityProvider;
 import org.bukkit.configuration.ConfigurationSection;
-import org.bukkit.configuration.InvalidConfigurationException;
-import org.bukkit.configuration.file.YamlConfiguration;
+import org.bukkit.configuration.MemoryConfiguration;
 
-import java.io.File;
-import java.io.IOException;
-import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Set;
+import java.util.TreeSet;
 import java.util.logging.Logger;
 
 /**
- * Reads the profession files of a folder and registers them, one YAML file per
- * profession.
+ * Reads professions from settings, one block for each, and registers them.
  *
  * <p><strong>Internal.</strong> Package-private; add-ons go through
  * {@link MCIdentityProvider#registerProfessions}.</p>
@@ -25,7 +21,7 @@ final class ProfessionConfigLoader {
 
     /**
      * Profession fields the plugin reads itself; every other top-level key in a
-     * profession file configures an EXP action.
+     * profession configures an EXP action.
      */
     private static final Set<String> RESERVED_PROFESSION_KEYS = Set.of(
         "system_code", "display_name", "level", "stats", "stats_random", "skins", "effects");
@@ -36,7 +32,7 @@ final class ProfessionConfigLoader {
     /**
      * Creates a loader.
      * @param provider Where the professions are registered.
-     * @param logger Where loaded and skipped files are reported.
+     * @param logger Where loaded and skipped professions are reported.
      */
     ProfessionConfigLoader(MCIdentityProvider provider, Logger logger) {
         this.provider = provider;
@@ -44,42 +40,41 @@ final class ProfessionConfigLoader {
     }
 
     /**
-     * Registers every {@code .yml} file of a folder as a profession, by file name.
-     * @param folder The folder; one that does not exist holds no professions.
+     * Registers professions in the order of their keys.
+     * @param professions The content of each profession by its key.
      */
-    void load(File folder) {
-        File[] files = folder.listFiles((dir, name) -> name.endsWith(".yml"));
-        if (files == null) return;
-
-        Arrays.sort(files);
-        for (File file : files) {
+    void load(Map<String, ?> professions) {
+        ConfigurationSection all = new MemoryConfiguration().createSection("professions", professions);
+        for (String key : new TreeSet<>(all.getKeys(false))) {
             try {
-                register(file, read(file));
-            } catch (IOException | InvalidConfigurationException | IllegalArgumentException e) {
-                logger.warning("Skipped " + file + ": " + e.getMessage());
+                ConfigurationSection profession = all.getConfigurationSection(key);
+                if (profession == null) {
+                    throw new IllegalArgumentException("it is no block of settings");
+                }
+                register(key, read(key, profession));
+            } catch (IllegalArgumentException e) {
+                logger.warning("Skipped the profession '" + key + "': " + e.getMessage());
             }
         }
     }
 
-    private void register(File file, ProfessionDefinition profession) {
+    private void register(String key, ProfessionDefinition profession) {
         if (provider.registerProfession(profession)) {
             logger.info("Loaded profession config for: " + profession.displayName() + " (" + profession.code() + ")");
         } else {
-            logger.info("Skipped " + file + ": the profession " + profession.code() + " already exists.");
+            logger.info("Skipped the profession '" + key + "': the profession " + profession.code() + " already exists.");
         }
     }
 
     /**
-     * Reads one profession file. What it leaves out keeps the default of the builder.
-     * @param file The file.
+     * Reads one profession. What it leaves out keeps the default of the builder.
+     * @param key Its key, which is its code when it names none.
+     * @param config Its content.
      * @return The profession.
      */
-    static ProfessionDefinition read(File file) throws IOException, InvalidConfigurationException {
-        YamlConfiguration config = new YamlConfiguration();
-        config.load(file);
-
+    static ProfessionDefinition read(String key, ConfigurationSection config) {
         ProfessionDefinition defaults = ProfessionDefinition
-            .builder(config.getString("system_code", file.getName().replace(".yml", ""))).build();
+            .builder(config.getString("system_code", key)).build();
         return new ProfessionDefinition(
             defaults.code(),
             config.getString("display_name", defaults.displayName()),
@@ -105,7 +100,7 @@ final class ProfessionConfigLoader {
 
     /**
      * Reads every key that is not a profession field as an EXP action.
-     * @param config The profession file.
+     * @param config The profession.
      * @return The rewards by action.
      */
     private static Map<String, Object> readExpActions(ConfigurationSection config) {

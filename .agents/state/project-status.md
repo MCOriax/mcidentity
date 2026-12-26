@@ -9,7 +9,7 @@ updated: 2026-12-26
 # Project Status
 
 > [!abstract] Snapshot
-> MCIdentity is at `project-version` 7.5.0. It needs the MCLibs plugin at runtime. The build and tests pass. 7.3.0 has not been run on a live server.
+> MCIdentity is at `project-version` 7.5.0. It needs the MCLibs plugin at runtime. The build and tests pass. 8.0.0 has not been run on a live server.
 
 ## Implemented Capabilities
 
@@ -17,7 +17,8 @@ updated: 2026-12-26
 - Storage backends SQLite, MySQL, PostgreSQL, MongoDB and the central REST server: complete, see [[storage-abstraction]]
 - RAM session cache, EXP ledger and asynchronous writes, safe with several servers on one storage: complete, see [[ram-caching-rules]]
 - Universal jar for SpigotMC, PaperMC and Folia from `build/libs/`: complete, see [[server-jar-export]]
-- Professions from the `professions/` folder and from add-ons; none ships in the jar: complete, see [[0006-professions-come-from-add-ons]]
+- Professions from the settings and from add-ons; none ships in the jar: complete, see [[0010-professions-and-identity-items]]
+- Inventory and ender chest of an identity, off by default: complete, see [[0010-professions-and-identity-items]]
 - One API file, with professions, effects and EXP actions from other plugins: complete, see [[0007-one-api-file]]
 - Published skills for users of the plugin in `skills/`: complete, see [[wiki-sync-rules]]
 - Storage helpers shared with the add-ons: complete, see [[0005-shared-code-from-mclibs]]
@@ -39,8 +40,8 @@ Where the tests are: [[repository-map#Where the Tests Are]].
 - `project-version` 7.5.0, `project-group` `io.github.mcoriax`: `gradle.properties`
 - Gradle 9.9.4: `gradle/wrapper/gradle-wrapper.properties`
 - Java 25 toolchain, provisioned by the foojay resolver: `settings.gradle`, see [[java-25-toolchain]]
-- Build logic plugin `io.github.mcengine.build-logic` 0.5.1: `build.gradle`
+- Build logic plugin `io.github.mcengine.build-logic` 0.6.0: `build.gradle`
 
 ## Last Change
 
-- [[2026-12-26-settings-and-ask|Settings in the Database, Ask and Chat]]
+- [[2026-12-26-database-professions|Professions in the Database, Identity Inventories]]

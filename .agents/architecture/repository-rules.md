@@ -28,7 +28,8 @@ file that owns its detail. Layout and commands are in [[repository-map]].
   auras in the `mcidentity-cosmetic` add-on. Each add-on reads the worn profession
   through `MCIdentityProvider#getActiveProfession(UUID)`. Never reintroduce a rune or
   cosmetic table, model, event, GUI or command here.
-- This repository owns professions, stats and session management only.
+- This repository owns professions, stats and session management only. The items of an identity
+  are kept by MCMultiverse or MCRealm: [[0010-professions-and-identity-items]].
 
 ^scope-rules
 

@@ -1,6 +1,6 @@
 ---
 name: add-exp-action
-description: Steps for adding a new profession EXP action key that profession YAML files can reward. Use when a new gameplay event should grant profession EXP.
+description: Steps for adding a new profession EXP action key that professions can reward. Use when a new gameplay event should grant profession EXP.
 metadata:
   tags: agents/skill area/professions
   related: "folia-compatibility-check"
@@ -9,7 +9,7 @@ metadata:
 
 # Add an EXP Action
 
-Outcome: a new EXP action key in lower case, such as `break_ore`, that profession files can map to a reward.
+Outcome: a new EXP action key in lower case, such as `break_ore`, that professions can map to a reward.
 
 ## When to Use
 
@@ -19,7 +19,7 @@ An action that belongs to another plugin needs no change here: that plugin calls
 
 ## Prerequisites
 
-- Every top-level key of a profession file is an action, except `system_code`, `display_name`, `level`, `stats`, `stats_random`, `skins` and `effects` (`ProfessionConfigLoader`). The new key must not be one of them.
+- Every top-level key of a profession is an action, except `system_code`, `display_name`, `level`, `stats`, `stats_random`, `skins` and `effects` (`ProfessionConfigLoader`). The new key must not be one of them.
 - An action is rewarded by nothing, by a target such as `zombie`, or by an amount such as damage.
 
 Paths below are in `bukkit/src/main/java/io/github/mcoriax/mcidentity/bukkit/`.

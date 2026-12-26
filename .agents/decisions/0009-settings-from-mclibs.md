@@ -22,5 +22,5 @@ The owner wants servers that share a database to share settings, an AI that chan
 
 ## Consequences
 
-- MCLibs 0.9.0 is needed. MCAgents and MCAgentsChat stay as optional as before.
+- MCLibs 0.10.0 is needed. MCAgents and MCAgentsChat stay as optional as before.
 - A new setting needs only `settings.yml` and the code that reads it.

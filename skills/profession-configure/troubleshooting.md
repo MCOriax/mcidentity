@@ -4,23 +4,23 @@
 
 | Line | Reason | What to do |
 |---|---|---|
-| `Loaded profession config for: Miner (miner)` | The file works. | Nothing |
-| `Skipped ...: the profession miner already exists.` | Another file or plugin has the same `system_code`, or the code is `player`. | Use another code, or remove one of the two. |
-| `Skipped ...: while parsing a block mapping ...`, or a similar text with a line number | The file is not valid YAML. The most common reasons are a tab, a missing quote and a wrong number of spaces. | Fix the line that the text names. Use spaces, never tabs. |
-| `Skipped ...: the code is blank` | `system_code` or an entry of `effects` is empty. | Fill it in or remove it. |
-| `Skipped ...: the display name of miner is blank` | `display_name` is `""`. | Fill it in or remove it. |
-| `Skipped ...: the maximum level of miner is below 1: 0` | `level.max` is too low. | Use 1 or more. |
-| `Skipped ...: the EXP per level of miner is below 0: -1` | `level.exp_up` is negative. | Use 0 or more. |
+| `Loaded profession config for: Miner (miner)` | The profession works. | Nothing |
+| `Skipped the profession 'x': the profession miner already exists.` | Another profession has the same `system_code`, or the code is `player`. | Use another code, or remove one of the two. |
+| `Skipped the profession 'x': it is no block of settings` | The value is a text or a number, often because the `{ }` around it are missing. | Save it again, as `{display_name: Miner}`. |
+| `Skipped the profession 'x': the code is blank` | `system_code` or an entry of `effects` is empty. | Fill it in or remove it. |
+| `Skipped the profession 'x': the display name of miner is blank` | `display_name` is `""`. | Fill it in or remove it. |
+| `Skipped the profession 'x': the maximum level of miner is below 1: 0` | `level.max` is too low. | Use 1 or more. |
+| `Skipped the profession 'x': the EXP per level of miner is below 0: -1` | `level.exp_up` is negative. | Use 0 or more. |
 | `Invalid EXP configuration value: 10-15` | A player did the action, and its reward is not a whole number or a range with `~`. | Write `10~15`. |
 | `A profession names the effect x, but no plugin registered it.` | The plugin with the effect is missing or disabled, or the id has a typing error. | Install the plugin, or remove the id from `effects`. |
 | `The profession effect x failed` | The code of the effect has a bug. The text below it shows where. | Tell the author of that plugin. |
-| `No professions are configured. ...` | The folder `professions` is empty, and no plugin brings professions. | Add a file. |
+| `No professions are configured. ...` | The setting `professions` is empty, and no plugin brings professions. | Add a profession. |
 
-## No Line for the File
+## No Line for the Profession
 
-- The file is not in `plugins/MCIdentity/professions/`, or it is in a folder inside it.
-- The name does not end with `.yml`. `.yaml` and `.YML` are not read.
+- The setting is not under `professions.`. Look at it with `/mclibs settings get MCIdentity professions.miner`.
 - The server was not restarted.
+- The server uses another database of MCLibs than the server where you saved the setting.
 
 ## The Player Cannot Wear It
 

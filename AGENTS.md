@@ -26,7 +26,7 @@ MCIdentity is a Minecraft profession manager for SpigotMC, PaperMC and Folia, sh
 |------|---------|
 | `api/` | Pure Java contracts and models. Published. |
 | `common/` | `MCIdentityProvider`, the one API file, the classes behind it, storage backends, central server client. Published. |
-| `bukkit/` | The plugin on every server: plugin class, commands, listeners, events. Published. Holds `plugin.yml`, `settings.yml` and `textures.yml`, and builds the server jar. |
+| `bukkit/` | The plugin on every server: plugin class, commands, listeners, events. Published. Holds `plugin.yml` and `settings.yml`, and builds the server jar. |
 | `tools/` | AI tools on the MCLibs agent contract. Bundled, not published. |
 | `.github/workflows/` | `publish.yml` and `release.yml`. |
 | `skills/` | Skills for server owners and developers of other plugins, published on the website. Public contract only. |
@@ -46,6 +46,7 @@ MCIdentity is a Minecraft profession manager for SpigotMC, PaperMC and Folia, sh
 - MCIdentity central server: REST contract in [Central Server REST Specs](.agents/central/central-server-rest-specs.md).
 - MCLibs (`MCEngine/mclibs`), hard dependency: the scheduler, the AI contract, head textures and the HTTP client. Never copied or shaded; see [Repository Rules](.agents/architecture/repository-rules.md).
 - MCAgents, optional: runs the `tools/` through the MCLibs contract; see [Repository Map](.agents/architecture/repository-map.md).
+- MCMultiverse or MCRealm, optional: keeps the items of an identity. See [Decision 0010](.agents/decisions/0010-professions-and-identity-items.md).
 - Add-on plugins (skills, runes, cosmetics) take `MCIdentityProvider` from the services manager and read `getActiveProfession(UUID)`; see [Identity Data Model](.agents/professions/identity-data-model.md).
 
 ## Documentation
@@ -94,7 +95,7 @@ Each skill stands alone in its `SKILL.md`.
 
 ### For Using MCIdentity
 
-- [Configure a Profession](skills/profession-configure/SKILL.md): everything a profession `.yml` file can do
+- [Configure a Profession](skills/profession-configure/SKILL.md): everything a profession can do
 - [Read a Profession](skills/mcidentity-read-profession/SKILL.md): what a player wears
 - [Register a Profession](skills/mcidentity-register-profession/SKILL.md): professions from code or a jar
 - [Change a Profession](skills/mcidentity-change-profession/SKILL.md): put one on or take it off
@@ -104,6 +105,7 @@ Each skill stands alone in its `SKILL.md`.
 - [Read Stats](skills/mcidentity-read-stats/SKILL.md): level, stats and live values
 - [Change Stats](skills/mcidentity-change-stats/SKILL.md): stats and stat points
 - [Change Health](skills/mcidentity-change-health/SKILL.md): health, food and energy now
+- [Use Identity Storage](skills/mcidentity-use-identity-storage/SKILL.md): inventory and ender chest of an identity
 - [Listen to Events](skills/mcidentity-listen-events/SKILL.md): react to or stop a change
 
 ## State and History

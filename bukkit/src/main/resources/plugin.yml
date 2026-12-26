@@ -37,11 +37,14 @@ permissions:
       mcoriax.mcidentity.tool.*: true
       mcoriax.mcidentity.command.use: true
       mcoriax.mcidentity.command.help: true
-      mcoriax.mcidentity.command.wiki: true
       mcoriax.mcidentity.command.check: true
       mcoriax.mcidentity.command.stats: true
       mcoriax.mcidentity.command.wear: true
       mcoriax.mcidentity.command.unwear: true
+      mcoriax.mcidentity.command.inventory: true
+      mcoriax.mcidentity.command.enderchest: true
+      mcoriax.mcidentity.command.inventory.set: true
+      mcoriax.mcidentity.command.enderchest.set: true
       mcoriax.mcidentity.profession.*: true
       mcoriax.mcidentity.command.version: true
       mcoriax.mcidentity.command.ask: true
@@ -60,10 +63,6 @@ permissions:
     description: Show the /identity help listing
     default: true
 
-  mcoriax.mcidentity.command.wiki:
-    description: Get clickable links to the documentation
-    default: true
-
   mcoriax.mcidentity.command.check:
     description: Show the worn profession, its level, and your stats
     default: true
@@ -79,6 +78,22 @@ permissions:
   mcoriax.mcidentity.command.unwear:
     description: Take off the worn profession with /identity unwear
     default: true
+
+  mcoriax.mcidentity.command.inventory:
+    description: Open the inventory of your identity with /identity inventory. Needs MCMultiverse or MCRealm.
+    default: true
+
+  mcoriax.mcidentity.command.enderchest:
+    description: Open the ender chest of your identity with /identity enderchest. Needs MCMultiverse or MCRealm.
+    default: true
+
+  mcoriax.mcidentity.command.inventory.set:
+    description: Decide whether identities have an inventory with /identity inventory set <true|false>
+    default: op
+
+  mcoriax.mcidentity.command.enderchest.set:
+    description: Decide whether identities have an ender chest with /identity enderchest set <true|false>
+    default: op
 
   mcoriax.mcidentity.command.version:
     description: Check for a newer version with /identity version check

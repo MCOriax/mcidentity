@@ -131,14 +131,10 @@ Not for EXP or levels.
    }
    ```
 
-3. Name the id in a profession file of the server, such as `plugins/MCIdentity/professions/runner.yml`, and restart:
+3. Name the id in a profession of the server, such as the setting `professions.runner` of MCIdentity, and restart:
 
-   ```yaml
-   system_code: runner
-   display_name: "Runner"
-
-   effects:
-     - myplugin_swift_feet
+   ```text
+   mclibs settings set MCIdentity professions.runner {display_name: Runner, effects: [myplugin_swift_feet]}
    ```
 
    A profession that a plugin builds in Java names it with `.effect("myplugin_swift_feet")`.

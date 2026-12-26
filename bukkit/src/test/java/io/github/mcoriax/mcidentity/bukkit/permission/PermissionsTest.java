@@ -1,5 +1,6 @@
 package io.github.mcoriax.mcidentity.bukkit.permission;
 
+import io.github.mcoriax.mcidentity.api.model.IdentityStorage;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.file.YamlConfiguration;
@@ -31,7 +32,8 @@ class PermissionsTest {
     /**
      * The nodes that must default to operators only.
      */
-    private static final Set<String> OPERATOR_NODES = Set.of(Permissions.ALL, Permissions.VERSION);
+    private static final Set<String> OPERATOR_NODES = Set.of(Permissions.ALL, Permissions.VERSION,
+        Permissions.INVENTORY_SET, Permissions.ENDERCHEST_SET);
 
     /**
      * Reads the {@code permissions} section of {@code plugin.yml}.
@@ -102,6 +104,9 @@ class PermissionsTest {
         }
         assertTrue(all.getBoolean(Permissions.USE), "wildcard misses " + Permissions.USE);
         assertTrue(all.getBoolean(Permissions.VERSION), "wildcard misses " + Permissions.VERSION);
+        for (IdentityStorage storage : IdentityStorage.values()) {
+            assertTrue(all.getBoolean(Permissions.setNode(storage)), "wildcard misses " + Permissions.setNode(storage));
+        }
         assertTrue(all.getBoolean(Permissions.PROFESSION_ALL), "wildcard misses " + Permissions.PROFESSION_ALL);
     }
 

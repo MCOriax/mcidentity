@@ -1,6 +1,12 @@
 # Examples
 
-Each block is a complete file. Copy one, change the code and the name, and change the numbers.
+Each block is a complete profession. Copy one, change the code and the name, and change the numbers. Save it as the setting `professions.{code}`, in one line. The gatherer below is:
+
+```text
+mclibs settings set MCIdentity professions.lumberjack {display_name: Lumberjack, level: {max: 50, exp_up: 500}, chop_tree: {oak_log: 2, birch_log: 2}}
+```
+
+A block goes into `{ }`, a list into `[ ]`. `system_code` can be left out when it is the name of the setting.
 
 ## Gatherer
 

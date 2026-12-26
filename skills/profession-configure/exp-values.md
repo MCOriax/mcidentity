@@ -60,13 +60,13 @@ deal_damage:
 
 - `"1-5"` and `"1~5"` mean the same. Both ends belong to the range.
 - Amounts can lie between whole numbers, such as 10.5 damage. Let the next range start where the last one ends, as above. With `"0-10"` and `"11-50"`, 10.5 damage gives nothing.
-- When two ranges hold the amount, the first in the file counts: 10 damage gives 5 EXP above.
-- Use whole numbers in the keys. The dot in a key such as `"1.5~3"` means something else in this file format, and the range does not work.
+- When two ranges hold the amount, the first one counts: 10 damage gives 5 EXP above.
+- Use whole numbers in the keys. The dot in a key such as `"1.5~3"` means something else in a setting, and the range does not work.
 - One number, such as `"7"`, holds only exactly 7.
 
 ## Together
 
-Every action has its own form, and a file can mix them.
+Every action has its own form, and a profession can mix them.
 
 ```yaml
 system_code: values_mixed
@@ -92,4 +92,4 @@ survive_explosion:
 | A map for an action that is rewarded by nothing, such as `use_totem` | No EXP |
 | Targets for an action with an amount, or ranges for one with a target | No EXP |
 | A map inside a map, such as levels inside targets | A warning, and no EXP. A map has one level. |
-| A different reward at a higher profession level | Not possible in a file |
+| A different reward at a higher profession level | Not possible in a setting |

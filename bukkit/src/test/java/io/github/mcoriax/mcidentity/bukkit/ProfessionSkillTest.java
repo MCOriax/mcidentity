@@ -2,8 +2,8 @@ package io.github.mcoriax.mcidentity.bukkit;
 
 import io.github.mcoriax.mcidentity.api.model.ProfessionDefinition;
 import io.github.mcoriax.mcidentity.bukkit.util.ExpAction;
+import org.bukkit.configuration.file.YamlConfiguration;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
 
 import java.io.IOException;
 import java.lang.reflect.Modifier;
@@ -36,9 +36,6 @@ class ProfessionSkillTest {
     /** How the skill names what comes from another plugin. */
     private static final String OTHER_PLUGIN = "myplugin_";
 
-    @TempDir
-    private Path folder;
-
     private static List<Path> pages() throws IOException {
         try (Stream<Path> files = Files.list(SKILL)) {
             return files.filter(file -> file.toString().endsWith(".md")).sorted().toList();
@@ -60,9 +57,10 @@ class ProfessionSkillTest {
             Matcher block = YAML_BLOCK.matcher(Files.readString(page));
             while (block.find()) {
                 String yaml = block.group(2);
-                Path file = Files.writeString(folder.resolve("part.yml"), yaml.indent(-block.group(1).length()));
+                YamlConfiguration content = new YamlConfiguration();
+                assertDoesNotThrow(() -> content.loadFromString(yaml.indent(-block.group(1).length())), () -> page + ":\n" + yaml);
                 ProfessionDefinition profession = assertDoesNotThrow(
-                    () -> ProfessionConfigLoader.read(file.toFile()), () -> page + ":\n" + yaml);
+                    () -> ProfessionConfigLoader.read("part", content), () -> page + ":\n" + yaml);
 
                 if (yaml.contains("system_code:")) {
                     assertTrue(codes.add(profession.code()), "used twice: " + profession.code());

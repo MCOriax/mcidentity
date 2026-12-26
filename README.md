@@ -16,9 +16,11 @@ separate add-ons.
 - Selectable storage: SQLite (default), MySQL, PostgreSQL, MongoDB, or the
   MCIdentity central REST server.
 - RAM-cached and fully asynchronous — no blocking work on the game thread.
-- Professions are YAML files: write your own, or install
+- Professions are settings in the database: write your own, or install
   [MCIdentityProfessionExamples](https://github.com/MCOriax/mcidentity-profession-examples)
   for 21 ready-made ones.
+- An inventory and an ender chest for every identity, kept by MCMultiverse or MCRealm. Both are
+  off until you switch them on.
 - Custom `MCProfessionEquipEvent`, `MCProfessionUnequipEvent` and `MCIdentityStatAddEvent` types and one API class,
   `MCIdentityProvider`. Another plugin can bring professions, effects and EXP actions of its own.
 - Optional read-only AI tools for [MCAgents](wiki/reference/agent-tools.md),
@@ -62,10 +64,10 @@ The folder [`skills/`](skills) teaches AI agents to work with MCIdentity. Each s
 job and needs nothing but its own folder.
 
 - [Configure a Profession](skills/profession-configure/SKILL.md) shows everything a
-  profession file can do, with examples to copy.
+  profession can do, with examples to copy.
 - The skills `mcidentity-*` are for developers of other plugins: read, register and change a
-  profession, award EXP, add an effect, read and change levels, stats and health, and listen
-  to events.
+  profession, award EXP, add an effect, read and change levels, stats and health, open the
+  inventory of an identity, and listen to events.
 
 ## License
 
