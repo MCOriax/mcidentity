@@ -4,7 +4,7 @@ description: Steps for implementing a new storage backend behind the IMCIdentity
 metadata:
   tags: agents/skill area/storage
   related: "storage-abstraction sql-injection-prevention schema-migrations"
-  updated: "2026-12-24"
+  updated: "2026-12-26"
 ---
 
 # Create a Database Backend
@@ -27,7 +27,7 @@ Outcome: a new `database.type` value with a full `IMCIdentityDB` implementation.
 3. Bind every value with a `PreparedStatement`. A column or field name that comes from a stat cannot be bound: check it with `StatKeys` first.
 4. Create tables in `initializeSchema`. It runs at every start, so each table and index is created only when it is missing. Never drop or rebuild a table, and keep the same tables and columns as the other backends.
 5. Let a failure complete the future with the exception. The classes above the backend log it and answer with an empty result.
-6. Handle the new `database.type` in `DatabaseFactory.create`. Read its settings in `bukkit/.../bukkit/config/DatabaseOptions.java` and add them to `bukkit/src/main/resources/config.yml`.
+6. Handle the new `database.type` in `DatabaseFactory.create`. Read its settings in `bukkit/.../bukkit/config/DatabaseOptions.java` and add them to `bukkit/src/main/resources/settings.yml`.
 7. A driver that MCLibs does not list yet goes into the `plugin.yml` of MCLibs (`MCEngine/mclibs`) first, and MCLibs is released. Then declare it `compileOnly` in `common/build.gradle`, at the version MCLibs lists. Never add a `libraries` block here and never shade a driver.
 8. Test it in `common/src/test/java/io/github/mcoriax/mcidentity/common/db/`: a real file for an embedded database, a mocked driver for the rest. Extend `DatabaseFactoryTest`.
 9. Update `wiki/reference/database.md` and `wiki/environments/env.md`. Passwords in examples are placeholders.

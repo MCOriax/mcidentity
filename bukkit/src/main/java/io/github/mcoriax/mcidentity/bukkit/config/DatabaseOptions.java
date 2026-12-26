@@ -9,7 +9,7 @@ import java.util.Map;
 
 /**
  * Reads the connection settings of a plugin's {@code database.type} from its
- * {@code config.yml}. MCIdentity and its add-ons share the layout of that file.
+ * the settings. MCIdentity and its add-ons share their layout.
  */
 public final class DatabaseOptions {
 
@@ -21,7 +21,7 @@ public final class DatabaseOptions {
      *
      * <p>The SQLite file name is relative to the data folder, which is created
      * here, only when SQLite is selected.</p>
-     * @param config The root of {@code config.yml}.
+     * @param config The settings.
      * @param dataFolder The plugin's data folder.
      * @param type The configured type or one of its aliases; empty means SQLite.
      * @param defaultSqliteFile The file name used when {@code database.sqlite.file} is not set.

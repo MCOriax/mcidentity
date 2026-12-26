@@ -2,10 +2,12 @@ package io.github.mcoriax.mcidentity.bukkit;
 
 import io.github.mcengine.mclibs.api.agent.AgentAccess;
 import io.github.mcengine.mclibs.api.agent.Modality;
+import io.github.mcengine.mclibs.bukkit.agent.AgentCommands;
 import io.github.mcengine.mclibs.bukkit.agent.AgentServices;
 import io.github.mcengine.mclibs.bukkit.agent.AgentsConfig;
 import io.github.mcengine.mclibs.bukkit.scheduler.PlatformScheduler;
 import io.github.mcengine.mclibs.bukkit.scheduler.PlatformSchedulers;
+import io.github.mcengine.mclibs.bukkit.settings.PluginSettings;
 import io.github.mcengine.mclibs.bukkit.version.PluginVersions;
 import io.github.mcoriax.mcidentity.bukkit.bridge.mcagents.BukkitIdentityToolPort;
 import io.github.mcoriax.mcidentity.bukkit.commands.MCIdentityCommand;
@@ -63,7 +65,7 @@ public final class MCIdentityLifecycle {
 
     /** Starts the plugin. */
     void start() {
-        plugin.saveDefaultConfig();
+        PluginSettings.load(plugin);
 
         scheduler = PlatformSchedulers.create(plugin);
         textures = loadTextures();
@@ -160,6 +162,7 @@ public final class MCIdentityLifecycle {
         command.setExecutor(new MCIdentityCommand(this));
         command.setTabCompleter(new MCIdentityTabCompleter(provider));
         PluginVersions.enable(plugin, "identity", Permissions.VERSION);
+        AgentCommands.enable(plugin, "identity", "mcoriax.mcidentity.command");
     }
 
     private void registerListeners() {
@@ -181,7 +184,7 @@ public final class MCIdentityLifecycle {
         } else if (license.equalsIgnoreCase("premium")) {
             plugin.getLogger().info("Running with premium license. All features enabled!");
         } else {
-            plugin.getLogger().warning("Unknown license type in config.yml. Defaulting to free license.");
+            plugin.getLogger().warning("Unknown license type in the settings. Defaulting to free license.");
         }
     }
 

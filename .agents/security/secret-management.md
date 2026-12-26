@@ -9,25 +9,25 @@ related:
   - "[[central-server-rest-specs]]"
 source-paths:
   - build.gradle
-  - bukkit/src/main/resources/config.yml
-updated: 2026-12-25
+  - bukkit/src/main/resources/settings.yml
+updated: 2026-12-26
 ---
 
 # Secret Management
 
-Secrets are read only from environment variables or `config.yml`, never from source.
+Secrets are read only from environment variables or the settings of MCLibs, never from source.
 
 ## Sources
 
 | Secret | Where it is read |
 |---|---|
 | `GITHUB_ACTOR`, `GITHUB_TOKEN` | Environment; used by the build to resolve the MCLibs libraries from GitHub Packages and to publish. |
-| `central_server.token` | `config.yml` at runtime, for `database.type: central`. An issued key of the central server, one for each game server, or its master key. See [[central-server-rest-specs]]. |
-| `agents.token` | `config.yml`; `global` resolves the key from MCAgents at runtime. |
+| `central_server.token` | The settings at runtime, for `database.type: central`. An issued key of the central server, one for each game server, or its master key. See [[central-server-rest-specs]]. |
+| `agents.token` | The settings; `global` resolves the key from MCAgents at runtime. |
 
 ## Rules and Invariants
 
-- Never hardcode a token in source, tests, fixtures or docs. Shipped `config.yml`
+- Never hardcode a token in source, tests, fixtures or docs. Shipped `settings.yml`
   files keep `central_server.token` empty and `agents.token` as `global`.
 - Never log secret values. `MCIdentityLifecycle` logs the agents model on enable,
   never the key.

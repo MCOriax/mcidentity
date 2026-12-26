@@ -3,7 +3,7 @@ name: Decisions Index
 description: Numbered index of the significant technical decisions recorded for this repository.
 tags:
   - agents/decision
-updated: 2026-12-24
+updated: 2026-12-26
 ---
 
 # Decisions Index
@@ -16,3 +16,4 @@ updated: 2026-12-24
 - 0006 accepted: [[0006-professions-come-from-add-ons|Professions Come From Add-ons]]
 - 0007 accepted: [[0007-one-api-file|One API File]]
 - 0008 accepted: [[0008-server-jar-in-bukkit|Server Jar in bukkit]]
+- 0009 accepted: [[0009-settings-from-mclibs|Settings From MCLibs]]

@@ -14,7 +14,7 @@ source-paths:
   - common/
   - bukkit/
   - tools/
-updated: 2026-12-25
+updated: 2026-12-26
 ---
 
 # Repository Map
@@ -27,7 +27,7 @@ What lives where in MCIdentity, how to build and test it, and where the entry po
 |---|---|
 | `api/` | Pure Java contracts and models (`IMCIdentityDB`, `api/model`, `api/effect`). No Minecraft types. Published. |
 | `common/` | `MCIdentityProvider`, the one API file, and the classes that do its work: `PlayerCharacters`, `ExpLedger`, `ProfessionRegistry`, `ProfessionEffects`, `ProfessionStorage`, `SessionCache`, `PlayerStateStore`, `DatabaseFactory`. Storage backends in `common/db`, the central server client in `common/central`. Published. |
-| `bukkit/` | The shared platform core: the plugin class, commands, listeners, events, permissions, and `config/DatabaseOptions` and `storage/StorageRetry`, which the add-ons use too. Published. Holds `plugin.yml`, `config.yml` and `textures.yml`, and builds the server jar. |
+| `bukkit/` | The shared platform core: the plugin class, commands, listeners, events, permissions, and `config/DatabaseOptions` and `storage/StorageRetry`, which the add-ons use too. Published. Holds `plugin.yml`, `settings.yml` and `textures.yml`, and builds the server jar. |
 | `tools/` | Pure Java AI tools on the MCLibs agent contract, read through `IdentityToolPort`, which `bukkit` implements. Bundled into the server jar, not published. |
 | `.github/workflows/` | `publish.yml` and `release.yml`. See [[ci-pipeline]]. |
 | `.devcontainer/` | `Dockerfile` and `devcontainer.json` for a development container. |
