@@ -10,7 +10,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 /**
- * Proves the {@code plugin.yml} and {@code config.yml} of the distributed jar fit the plugin class.
+ * Proves the {@code plugin.yml} and the settings of the distributed jar fit the plugin class.
  */
 class PluginDescriptorTest {
 

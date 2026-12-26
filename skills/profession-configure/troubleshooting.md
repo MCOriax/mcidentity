@@ -28,7 +28,7 @@
 |---|---|
 | `Error: Profession 'x' does not exist!` | Use the `system_code`, not the display name. |
 | `You do not have permission to wear that profession!` | Give the player `mcoriax.mcidentity.profession.x`. |
-| `You must wait ... before changing profession!` | Wait, or lower `profession_swap_cooldown` in `config.yml`. |
+| `You must wait ... before changing profession!` | Wait, or lower `profession_swap_cooldown` in the settings. |
 
 ## An Action Gives No EXP
 

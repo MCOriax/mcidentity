@@ -24,6 +24,12 @@ separate add-ons.
 - Optional read-only AI tools for [MCAgents](wiki/reference/agent-tools.md),
   so players can ask about their worn profession and stats.
 
+## Ask the AI
+
+`/identity ask <text>` asks the AI one question, and `/identity chat` starts a conversation. The AI gets only the tools of MCIdentity that you
+may use, so an answer costs few tokens. Operators can change settings this way too. It needs MCAgents and MCAgentsChat. See
+[Ask the AI](wiki/reference/commands.md#ask-the-ai) and [the settings](wiki/environments/env.md).
+
 ## Quick start
 
 ```bash

@@ -26,7 +26,7 @@ MCIdentity is a Minecraft profession manager for SpigotMC, PaperMC and Folia, sh
 |------|---------|
 | `api/` | Pure Java contracts and models. Published. |
 | `common/` | `MCIdentityProvider`, the one API file, the classes behind it, storage backends, central server client. Published. |
-| `bukkit/` | The plugin on every server: plugin class, commands, listeners, events. Published. Holds `plugin.yml`, `config.yml` and `textures.yml`, and builds the server jar. |
+| `bukkit/` | The plugin on every server: plugin class, commands, listeners, events. Published. Holds `plugin.yml`, `settings.yml` and `textures.yml`, and builds the server jar. |
 | `tools/` | AI tools on the MCLibs agent contract. Bundled, not published. |
 | `.github/workflows/` | `publish.yml` and `release.yml`. |
 | `skills/` | Skills for server owners and developers of other plugins, published on the website. Public contract only. |

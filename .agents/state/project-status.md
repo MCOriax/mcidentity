@@ -3,7 +3,7 @@ name: Project Status
 description: Current state of the MCIdentity repository, including implemented capabilities, build and test health, and versions, as last verified.
 tags:
   - agents/state
-updated: 2026-12-25
+updated: 2026-12-26
 ---
 
 # Project Status
@@ -24,6 +24,7 @@ updated: 2026-12-25
 - MCAgents tool definitions with permission nodes in `tools/`: complete, see [[repository-map]]
 - Publish and Release workflows: complete, see [[ci-pipeline]]
 - `/identity version check` and one check after every server start, through `PluginVersions` of MCLibs.
+- `/identity ask` and `/identity chat`, and settings in the database of MCLibs: complete, see [[0009-settings-from-mclibs]]
 
 ## Build and Test Health
 
@@ -42,4 +43,4 @@ Where the tests are: [[repository-map#Where the Tests Are]].
 
 ## Last Change
 
-- [[2026-12-25-mclibs-name|MCLibs Name]]
+- [[2026-12-26-settings-and-ask|Settings in the Database, Ask and Chat]]

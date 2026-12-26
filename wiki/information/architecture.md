@@ -130,7 +130,7 @@ Three rules keep that boundary intact:
 
 ## 4. Storage layer
 
-Storage is selected with `database.type` in `config.yml` and hidden behind the
+Storage is selected with `database.type` in the settings and hidden behind the
 `IMCIdentityDB` contract:
 
 - `SQLiteDB`, `MySQLDB`, and `PostgreSQLDB` share their query logic through
@@ -174,7 +174,7 @@ The `bukkit` module holds everything that touches the server API:
 ## 6. The universal jar
 
 [`bukkit/src/main/resources/`](../../bukkit/src/main/resources/) holds `plugin.yml`,
-`config.yml`, and `textures.yml`, and `bukkit` builds the jar. At
+`settings.yml`, and `textures.yml`, and `bukkit` builds the jar. At
 start-up the plugin asks MCLibs for the scheduler of the server it runs on, so the same
 code runs unchanged on SpigotMC, PaperMC and Folia.
 

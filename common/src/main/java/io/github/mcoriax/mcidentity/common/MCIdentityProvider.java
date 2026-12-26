@@ -58,7 +58,7 @@ public class MCIdentityProvider {
      * @param database The storage backend.
      * @param server The running server.
      * @param logger Where a failing or unknown effect is reported.
-     * @param agents The {@code agents} block of config.yml.
+     * @param agents The {@code agents} block of the settings.
      */
     public MCIdentityProvider(IMCIdentityDB database, IdentityServer server, Logger logger,
                              AgentAccess agents) {
@@ -79,7 +79,7 @@ public class MCIdentityProvider {
      * @param options The backend's connection options.
      * @param server The running server.
      * @param logger Where a failing or unknown effect is reported.
-     * @param agents The {@code agents} block of config.yml.
+     * @param agents The {@code agents} block of the settings.
      * @return The provider.
      * @throws IllegalArgumentException When the type is unknown.
      */
@@ -553,7 +553,7 @@ public class MCIdentityProvider {
     // --- AI agent settings ---
 
     /**
-     * Gets the {@code agents} block of config.yml as it is written.
+     * Gets the {@code agents} block of the settings as it is written.
      *
      * @return The settings; {@code global} values are not resolved.
      */
@@ -572,7 +572,7 @@ public class MCIdentityProvider {
     }
 
     /**
-     * Gets the OpenRouter API key the agent work of this plugin spends: {@code agents.token}, or the
+     * Gets the API key the agent work of this plugin spends: {@code agents.token}, or the
      * one of MCAgents when it is {@code global}. Never log or show it.
      *
      * @return The key, blank when it is global and MCAgents has none.

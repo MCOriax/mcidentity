@@ -14,6 +14,18 @@
 - `/identity stats add <stat_type> <amount>`: Spend stat points on `energy`, `health`, `food`, `strength`, `defense`, `wisdom`, `luck`, `agility`, or `resilience` (for example `/identity stats add food 5`).
 - `/identity version check`: Check for a newer version, see [Version check](#version-check).
 
+## Ask the AI
+
+| Command | Permission | What it does |
+| --- | --- | --- |
+| `/identity ask <text>` | `mcoriax.mcidentity.command.ask` | Asks the AI one question or gives it one task. |
+| `/identity chat [text]` | `mcoriax.mcidentity.command.chat` | Starts a conversation. Write in the chat, and type `exit` to end it. |
+
+These need MCAgents and MCAgentsChat. The AI gets only the tools of this plugin that you may use yourself, so an answer
+costs few tokens. It asks before it changes something, as your `/agents mode` says. Wait for an answer before you send
+the next message. Everyone has both permissions.
+Changing settings also needs `mcoriax.mcidentity.command.settings`, which operators have.
+
 ## Permissions
 
 Every sub-command checks its own node. Every node defaults to `true`, except the one of the

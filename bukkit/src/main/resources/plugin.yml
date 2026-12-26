@@ -44,6 +44,9 @@ permissions:
       mcoriax.mcidentity.command.unwear: true
       mcoriax.mcidentity.profession.*: true
       mcoriax.mcidentity.command.version: true
+      mcoriax.mcidentity.command.ask: true
+      mcoriax.mcidentity.command.chat: true
+      mcoriax.mcidentity.command.settings: true
 
   mcoriax.mcidentity.profession.*:
     description: Wear every profession. Revoke it and grant mcoriax.mcidentity.profession.<code> to limit which professions a player may wear
@@ -79,4 +82,16 @@ permissions:
 
   mcoriax.mcidentity.command.version:
     description: Check for a newer version with /identity version check
+    default: op
+
+  mcoriax.mcidentity.command.ask:
+    description: Ask the AI about MCIdentity with /identity ask. Needs MCAgentsChat.
+    default: true
+
+  mcoriax.mcidentity.command.chat:
+    description: Talk to the AI about MCIdentity with /identity chat. Needs MCAgentsChat.
+    default: true
+
+  mcoriax.mcidentity.command.settings:
+    description: Let the AI read and change the settings of MCIdentity for you.
     default: op
