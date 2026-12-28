@@ -3,7 +3,7 @@ name: Project Status
 description: Current state of the MCIdentity repository, including implemented capabilities, build and test health, and versions, as last verified.
 tags:
   - agents/state
-updated: 2026-12-26
+updated: 2026-12-28
 ---
 
 # Project Status
@@ -31,7 +31,7 @@ updated: 2026-12-26
 
 | Check | Command | Last Result | Verified |
 |-------|---------|-------------|----------|
-| Full build and tests | `./gradlew build` | passed | 2026-12-25 |
+| Full build and tests | `./gradlew build` | passed | 2026-12-28 |
 
 Where the tests are: [[repository-map#Where the Tests Are]].
 
@@ -44,4 +44,4 @@ Where the tests are: [[repository-map#Where the Tests Are]].
 
 ## Last Change
 
-- [[2026-12-26-database-professions|Professions in the Database, Identity Inventories]]
+- [[2026-12-28-command-visibility|Command Visibility]]

@@ -4,7 +4,10 @@ main: io.github.mcoriax.mcidentity.bukkit.MCIdentityPlugin
 commands:
   identity:
     description: Wear a profession and view your stats
-    usage: /identity <subcommand>
+    # The server sends this line to everyone, so it names no subcommand. The help lists what the reader may use.
+    usage: /identity help
+    # Any one of them is enough. The server hides the command from a player who has none.
+    permission: mcoriax.mcidentity.command.use;mcoriax.mcidentity.command.help;mcoriax.mcidentity.command.check;mcoriax.mcidentity.command.stats;mcoriax.mcidentity.command.wear;mcoriax.mcidentity.command.unwear;mcoriax.mcidentity.command.inventory;mcoriax.mcidentity.command.enderchest;mcoriax.mcidentity.command.inventory.set;mcoriax.mcidentity.command.enderchest.set;mcoriax.mcidentity.command.version;mcoriax.mcidentity.command.ask;mcoriax.mcidentity.command.chat
 api-version: '1.20'
 folia-supported: true
 depend:
