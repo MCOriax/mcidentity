@@ -38,8 +38,8 @@ Not for a server that only wants its own profession: the setting `professions` o
    }
 
    dependencies {
-       compileOnly 'io.github.mcoriax:mcidentity-api:8.0.1'
-       compileOnly 'io.github.mcoriax:mcidentity-common:8.0.1'
+       compileOnly 'io.github.mcoriax:mcidentity-api:8.1.0'
+       compileOnly 'io.github.mcoriax:mcidentity-common:8.1.0'
        compileOnly 'io.github.mcengine:mclibs-bukkit:0.10.0'
    }
    ```
