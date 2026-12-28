@@ -36,8 +36,8 @@ Not for EXP or levels.
    }
 
    dependencies {
-       compileOnly 'io.github.mcoriax:mcidentity-api:8.0.0'
-       compileOnly 'io.github.mcoriax:mcidentity-common:8.0.0'
+       compileOnly 'io.github.mcoriax:mcidentity-api:8.0.1'
+       compileOnly 'io.github.mcoriax:mcidentity-common:8.0.1'
    }
    ```
 
