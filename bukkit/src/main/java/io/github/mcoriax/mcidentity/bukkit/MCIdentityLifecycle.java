@@ -5,6 +5,7 @@ import io.github.mcengine.mclibs.api.agent.Modality;
 import io.github.mcengine.mclibs.bukkit.agent.AgentCommands;
 import io.github.mcengine.mclibs.bukkit.agent.AgentServices;
 import io.github.mcengine.mclibs.bukkit.agent.AgentsConfig;
+import io.github.mcengine.mclibs.bukkit.log.PluginLogs;
 import io.github.mcengine.mclibs.bukkit.scheduler.PlatformScheduler;
 import io.github.mcengine.mclibs.bukkit.scheduler.PlatformSchedulers;
 import io.github.mcengine.mclibs.bukkit.settings.PluginSettings;
@@ -125,7 +126,7 @@ public final class MCIdentityLifecycle {
         try {
             provider = MCIdentityProvider.create(type,
                 DatabaseOptions.read(plugin.getConfig(), plugin.getDataFolder(), type, "mcidentity.db"),
-                new BukkitIdentityServer(this), plugin.getLogger(), agents);
+                new BukkitIdentityServer(this), plugin.getLogger(), agents, PluginLogs.of(plugin));
         } catch (IllegalArgumentException e) {
             plugin.getLogger().severe(e.getMessage() + " Disabling...");
             return false;
@@ -160,6 +161,7 @@ public final class MCIdentityLifecycle {
         command.setTabCompleter(new MCIdentityTabCompleter(provider));
         PluginVersions.enable(plugin, "identity", Permissions.VERSION);
         AgentCommands.enable(plugin, "identity", "mcoriax.mcidentity.command");
+        PluginLogs.enable(plugin, "identity", "mcoriax.mcidentity.command");
     }
 
     private void registerListeners() {

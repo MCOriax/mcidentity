@@ -1,5 +1,7 @@
 package io.github.mcoriax.mcidentity.common;
 
+import io.github.mcengine.mclibs.common.log.LogContext;
+
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
@@ -28,11 +30,13 @@ final class PlayerQueue {
      */
     <T> CompletableFuture<T> run(UUID playerUuid, Supplier<CompletableFuture<T>> call) {
         CompletableFuture<T> result = new CompletableFuture<>();
+        // The call may start in the thread of the one before it, and still belongs to who asked for it.
+        LogContext now = LogContext.current();
         CompletableFuture<?> previous = tails.put(playerUuid, result);
         if (previous == null) {
             start(playerUuid, call, result);
         } else {
-            previous.whenComplete((ignored, error) -> start(playerUuid, call, result));
+            previous.whenComplete((ignored, error) -> now.run(() -> start(playerUuid, call, result)));
         }
         return result;
     }

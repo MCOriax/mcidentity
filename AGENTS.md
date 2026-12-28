@@ -40,6 +40,7 @@ MCIdentity is a Minecraft profession manager for SpigotMC, PaperMC and Folia, sh
 - All persistence goes through `IMCIdentityDB`. See [Storage Abstraction](.agents/storage/storage-abstraction.md).
 - Nothing blocks the game thread; world and player work runs through `PlatformScheduler`. See [Async First Policy](.agents/threading/async-first-policy.md) and [Folia Threading Model](.agents/threading/folia-threading-model.md).
 - Never change `project-version` in `gradle.properties` without the owner's approval. See [Repository Rules](.agents/architecture/repository-rules.md).
+- Every change is written to the log of MCLibs: `IdentityLogEntries` says what a call of `IMCIdentityDB` changed. Give a new storage function that changes something a case there, with a test, and never log a secret, chat text, a place or an item.
 
 ## External Integrations
 

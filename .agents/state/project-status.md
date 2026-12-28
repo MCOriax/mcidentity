@@ -26,6 +26,7 @@ updated: 2026-12-28
 - Publish and Release workflows: complete, see [[ci-pipeline]]
 - `/identity version check` and one check after every server start, through `PluginVersions` of MCLibs.
 - `/identity ask` and `/identity chat`, and settings in the database of MCLibs: complete, see [[0009-settings-from-mclibs]]
+- `/identity log`, and every change in the event and audit log of MCLibs: complete, see [[2026-12-28-event-and-audit-log]]
 
 ## Build and Test Health
 
@@ -44,4 +45,4 @@ Where the tests are: [[repository-map#Where the Tests Are]].
 
 ## Last Change
 
-- [[2026-12-28-command-visibility|Command Visibility]]
+- [[2026-12-28-event-and-audit-log|Event and Audit Log]]
