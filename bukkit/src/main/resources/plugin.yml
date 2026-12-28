@@ -7,7 +7,7 @@ commands:
     # The server sends this line to everyone, so it names no subcommand. The help lists what the reader may use.
     usage: /identity help
     # Any one of them is enough. The server hides the command from a player who has none.
-    permission: mcoriax.mcidentity.command.use;mcoriax.mcidentity.command.help;mcoriax.mcidentity.command.check;mcoriax.mcidentity.command.stats;mcoriax.mcidentity.command.wear;mcoriax.mcidentity.command.unwear;mcoriax.mcidentity.command.inventory;mcoriax.mcidentity.command.enderchest;mcoriax.mcidentity.command.inventory.set;mcoriax.mcidentity.command.enderchest.set;mcoriax.mcidentity.command.version;mcoriax.mcidentity.command.ask;mcoriax.mcidentity.command.chat
+    permission: mcoriax.mcidentity.command.use;mcoriax.mcidentity.command.help;mcoriax.mcidentity.command.check;mcoriax.mcidentity.command.stats;mcoriax.mcidentity.command.wear;mcoriax.mcidentity.command.unwear;mcoriax.mcidentity.command.inventory;mcoriax.mcidentity.command.enderchest;mcoriax.mcidentity.command.inventory.set;mcoriax.mcidentity.command.enderchest.set;mcoriax.mcidentity.command.version;mcoriax.mcidentity.command.ask;mcoriax.mcidentity.command.chat;mcoriax.mcidentity.command.log
 api-version: '1.20'
 folia-supported: true
 depend:
@@ -53,6 +53,7 @@ permissions:
       mcoriax.mcidentity.command.ask: true
       mcoriax.mcidentity.command.chat: true
       mcoriax.mcidentity.command.settings: true
+      mcoriax.mcidentity.command.log: true
 
   mcoriax.mcidentity.profession.*:
     description: Wear every profession. Revoke it and grant mcoriax.mcidentity.profession.<code> to limit which professions a player may wear
@@ -112,4 +113,7 @@ permissions:
 
   mcoriax.mcidentity.command.settings:
     description: Let the AI read and change the settings of MCIdentity for you.
+    default: op
+  mcoriax.mcidentity.command.log:
+    description: Read the event log and the audit log of MCIdentity with /identity log, also through the AI.
     default: op

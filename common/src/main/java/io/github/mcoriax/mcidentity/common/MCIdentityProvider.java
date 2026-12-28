@@ -3,6 +3,7 @@ package io.github.mcoriax.mcidentity.common;
 import io.github.mcengine.mclibs.api.agent.AgentAccess;
 import io.github.mcengine.mclibs.api.agent.AgentsSettings;
 import io.github.mcengine.mclibs.api.agent.Modality;
+import io.github.mcengine.mclibs.common.log.PluginLog;
 import io.github.mcoriax.mcidentity.api.db.IMCIdentityDB;
 import io.github.mcoriax.mcidentity.api.effect.ProfessionEffect;
 import io.github.mcoriax.mcidentity.api.model.IdentityStorage;
@@ -63,7 +64,13 @@ public class MCIdentityProvider {
      */
     public MCIdentityProvider(IMCIdentityDB database, IdentityServer server, Logger logger,
                              AgentAccess agents) {
-        this.backend = Objects.requireNonNull(database, "database");
+        this(database, database, server, logger, agents);
+    }
+
+    /** The backend itself answers what kind of storage it is; every call goes to {@code database}, which may record it. */
+    private MCIdentityProvider(IMCIdentityDB backend, IMCIdentityDB database, IdentityServer server, Logger logger,
+                               AgentAccess agents) {
+        this.backend = Objects.requireNonNull(backend, "database");
         this.database = new OrderedPlayerDB(database);
         this.logger = Objects.requireNonNull(logger, "logger");
         this.server = Objects.requireNonNull(server, "server");
@@ -82,12 +89,14 @@ public class MCIdentityProvider {
      * @param server The running server.
      * @param logger Where a failing or unknown effect is reported.
      * @param agents The {@code agents} block of the settings.
+     * @param log Where every change is written.
      * @return The provider.
      * @throws IllegalArgumentException When the type is unknown.
      */
     public static MCIdentityProvider create(String type, Map<String, Object> options, IdentityServer server, Logger logger,
-                                            AgentAccess agents) {
-        return new MCIdentityProvider(DatabaseFactory.create(type, options), server, logger, agents);
+                                            AgentAccess agents, PluginLog log) {
+        IMCIdentityDB backend = DatabaseFactory.create(type, options);
+        return new MCIdentityProvider(backend, IdentityLogEntries.record(backend, log), server, logger, agents);
     }
 
     // --- Inventory and ender chest of an identity ---

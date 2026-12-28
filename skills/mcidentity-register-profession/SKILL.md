@@ -19,7 +19,7 @@ Not for a server that only wants its own profession: the setting `professions` o
 
 ## Prerequisites
 
-- MCIdentity 8.0.0 or newer and its required plugin MCLibs, 0.10.0 or newer, on the server.
+- MCIdentity 8.0.0 or newer and its required plugin MCLibs, 0.14.0 or newer, on the server.
 - Java 25.
 - The `plugin.yml` of your plugin has `depend: [MCLibs, MCIdentity]`.
 - Your `build.gradle` has the libraries. The credentials are a GitHub user name and a token with `read:packages`, in the environment variables `GITHUB_ACTOR` and `GITHUB_TOKEN`:

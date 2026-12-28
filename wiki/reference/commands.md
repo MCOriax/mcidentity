@@ -41,6 +41,25 @@ costs few tokens. It asks before it changes something, as your `/agents mode` sa
 the next message. Everyone has both permissions.
 Changing settings also needs `mcoriax.mcidentity.command.settings`, which operators have.
 
+## Event and audit log
+
+MCIdentity writes what happens to the log of MCLibs. `/identity log events` shows it, and `/identity log audit` shows who changed what.
+Both need `mcoriax.mcidentity.command.log`, which operators have. Whoever has it can also ask the AI, with `/identity ask`.
+
+| Entry | Log | What it says |
+| --- | --- | --- |
+| `profession.changed` | event | A player put a profession on or took it off. |
+| `level.changed` | event | A profession reached another level: the level before and after. |
+| `exp.changed` | event | A profession gained EXP. At most one entry a minute for each player and profession. It says where the EXP started, so nothing is lost. |
+| `stats.changed` | event | Stat points were spent, or single stats changed. |
+| `progress.set` | audit | A level or EXP was set. |
+| `stats.set` | audit | All stats were set. |
+
+Every use of a command, every menu a player opens, every use of an AI tool, each changed setting, failed and slow
+database calls, warnings, the start and the stop are written too. The log never holds chat, passwords, tokens, keys,
+addresses, coordinates or items. [The log of every plugin](https://github.com/MCEngine/mclibs/blob/master/wiki/guides/logs.md)
+explains the filters and how long entries are kept.
+
 ## Permissions
 
 Every sub-command checks its own node. Every node defaults to `true`, except the ones of the

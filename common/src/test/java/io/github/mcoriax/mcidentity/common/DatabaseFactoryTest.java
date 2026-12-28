@@ -2,6 +2,7 @@ package io.github.mcoriax.mcidentity.common;
 
 import io.github.mcengine.mclibs.api.agent.AgentAccess;
 import io.github.mcengine.mclibs.api.agent.AgentsSettings;
+import io.github.mcengine.mclibs.common.log.PluginLog;
 import io.github.mcoriax.mcidentity.api.db.IMCIdentityDB;
 import io.github.mcoriax.mcidentity.common.db.MySQLDB;
 import io.github.mcoriax.mcidentity.common.db.PostgreSQLDB;
@@ -102,7 +103,7 @@ class DatabaseFactoryTest {
     void providerCreateUsesTheBackend() {
         MCIdentityProvider provider = MCIdentityProvider.create("sqlite", Map.of("file", "test.db"),
             mock(IdentityServer.class), Logger.getAnonymousLogger(),
-            new AgentAccess(new AgentsSettings(null, null), Optional::empty));
+            new AgentAccess(new AgentsSettings(null, null), Optional::empty), PluginLog.to(entry -> { }));
         try {
             assertFalse(provider.isRemoteStorage());
             assertTrue(provider.pingStorage().join());
