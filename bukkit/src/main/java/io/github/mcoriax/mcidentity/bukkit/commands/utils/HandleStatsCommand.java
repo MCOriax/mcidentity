@@ -1,6 +1,6 @@
 package io.github.mcoriax.mcidentity.bukkit.commands.utils;
 
-import io.github.mcoriax.mcidentity.api.model.ActiveProfessionSession;
+import io.github.mcoriax.mcidentity.api.model.IdentitySession;
 import io.github.mcoriax.mcidentity.bukkit.MCIdentityLifecycle;
 import org.bukkit.ChatColor;
 import org.bukkit.entity.Player;
@@ -15,13 +15,13 @@ public class HandleStatsCommand {
      * @param args The command arguments.
      */
     public static void execute(MCIdentityLifecycle lifecycle, Player player, String[] args) {
-        Optional<ActiveProfessionSession> optSession = lifecycle.provider().getSession(player.getUniqueId());
+        Optional<IdentitySession> optSession = lifecycle.provider().getSession(player.getUniqueId());
         if (optSession.isEmpty()) {
-            player.sendMessage(ChatColor.RED + "Your profession data is not loaded yet!");
+            player.sendMessage(ChatColor.RED + "Your identity is not loaded yet!");
             return;
         }
 
-        ActiveProfessionSession session = optSession.get();
+        IdentitySession session = optSession.get();
 
         if (args.length == 1 || (args.length >= 2 && args[1].equalsIgnoreCase("get"))) {
             int points = session.stats().getStatPoints();

@@ -1,7 +1,6 @@
 package io.github.mcoriax.mcidentity.bukkit.permission;
 
 import io.github.mcoriax.mcidentity.api.model.IdentityStorage;
-import io.github.mcoriax.mcidentity.common.BaseProfession;
 import org.bukkit.permissions.Permissible;
 
 import java.util.Arrays;
@@ -15,12 +14,10 @@ import java.util.Optional;
  *
  * <p>The nodes are namespaced under {@code mcoriax.mcidentity} so all of the
  * MCIdentity plugins sit under one prefix a server owner can grant or revoke as
- * a group. Each subcommand has its own node, each profession has its own
- * wearing node, and {@code .*} grants everything.</p>
+ * a group. Each subcommand has its own node, and {@code .*} grants everything.</p>
  *
  * <p>Every node a player needs defaults to {@code true} in {@code plugin.yml}, so a server
- * that never touches permissions lets every player use every command and wear
- * every profession.</p>
+ * that never touches permissions lets every player use every command.</p>
  *
  * <p>Declared here rather than as string literals at each call site: a typo in a
  * literal fails open or closed silently, whereas a typo in a constant does not
@@ -34,7 +31,7 @@ public final class Permissions {
     public static final String ROOT = "mcoriax.mcidentity";
 
     /**
-     * Grants every command and every profession in this plugin.
+     * Grants every command in this plugin.
      */
     public static final String ALL = ROOT + ".*";
 
@@ -79,30 +76,9 @@ public final class Permissions {
     public static final String STATS = ROOT + ".command.stats";
 
     /**
-     * Permission for {@code command.wear}. Granted to every player by default.
-     */
-    public static final String WEAR = ROOT + ".command.wear";
-
-    /**
-     * Permission for {@code command.unwear}. Granted to every player by default.
-     */
-    public static final String UNWEAR = ROOT + ".command.unwear";
-
-    /**
      * Check for a newer version.
      */
     public static final String VERSION = ROOT + ".command.version";
-
-    /**
-     * Prefix of the per profession wearing nodes,
-     * {@code mcoriax.mcidentity.profession.<code>}.
-     */
-    private static final String PROFESSION_PREFIX = ROOT + ".profession.";
-
-    /**
-     * Grants wearing every profession. Granted to every player by default.
-     */
-    public static final String PROFESSION_ALL = PROFESSION_PREFIX + "*";
 
     /**
      * Every {@code /identity} sub-command, in help order, mapped to the node it
@@ -122,8 +98,6 @@ public final class Permissions {
         nodes.put("help", HELP);
         nodes.put("check", CHECK);
         nodes.put("stats", STATS);
-        nodes.put("wear", WEAR);
-        nodes.put("unwear", UNWEAR);
         nodes.put(IdentityStorage.INVENTORY.key(), INVENTORY);
         nodes.put(IdentityStorage.ENDERCHEST.key(), ENDERCHEST);
         return Collections.unmodifiableMap(nodes);
@@ -155,24 +129,5 @@ public final class Permissions {
      */
     public static boolean grants(Permissible subject, String node) {
         return subject.hasPermission(node);
-    }
-
-    /**
-     * Reports whether a player may wear a profession.
-     *
-     * <p>The base profession is always allowed, since it is what a player wears
-     * when they wear nothing. Any other profession needs
-     * {@link #PROFESSION_ALL} or its own node,
-     * {@code mcoriax.mcidentity.profession.<code>}.</p>
-     * @param subject The player being checked.
-     * @param professionCode The normalized profession code.
-     * @return true when the player may wear it.
-     */
-    public static boolean canWear(Permissible subject, String professionCode) {
-        if (BaseProfession.isBaseProfession(professionCode)) {
-            return true;
-        }
-        return subject.hasPermission(PROFESSION_ALL)
-                || subject.hasPermission(PROFESSION_PREFIX + professionCode);
     }
 }

@@ -1,16 +1,12 @@
 package io.github.mcoriax.mcidentity.bukkit.listeners;
 
-import io.github.mcoriax.mcidentity.api.model.ActiveProfessionSession;
-import io.github.mcoriax.mcidentity.bukkit.util.ExpAction;
-import io.github.mcoriax.mcidentity.bukkit.util.ExperienceManager;
-import io.github.mcoriax.mcidentity.bukkit.util.FairFight;
+import io.github.mcoriax.mcidentity.api.model.IdentitySession;
 import io.github.mcoriax.mcidentity.bukkit.util.LiveValues;
 import io.github.mcoriax.mcidentity.common.MCIdentityProvider;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
-import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.EntityRegainHealthEvent;
 import org.bukkit.event.entity.FoodLevelChangeEvent;
@@ -18,22 +14,19 @@ import org.bukkit.event.entity.FoodLevelChangeEvent;
 import java.util.Optional;
 
 /**
- * Keeps a player's health and food in the profession session, in place of the
+ * Keeps a player's health and food in the identity session, in place of the
  * vanilla health and hunger bars, which only show them.
  */
 public class StatsListener implements Listener {
 
     private final MCIdentityProvider provider;
-    private final ExperienceManager exp;
 
     /**
      * Creates the listener.
      * @param provider The provider.
-     * @param exp Awards the EXP for damage taken.
      */
-    public StatsListener(MCIdentityProvider provider, ExperienceManager exp) {
+    public StatsListener(MCIdentityProvider provider) {
         this.provider = provider;
-        this.exp = exp;
     }
 
     /**
@@ -47,12 +40,12 @@ public class StatsListener implements Listener {
             return;
         }
 
-        Optional<ActiveProfessionSession> optSession = provider.getSession(player.getUniqueId());
+        Optional<IdentitySession> optSession = provider.getSession(player.getUniqueId());
         if (optSession.isEmpty()) {
             return;
         }
 
-        ActiveProfessionSession session = optSession.get();
+        IdentitySession session = optSession.get();
         // What is left after armor, effects and absorption hearts, which the server takes off itself.
         double damage = event.getFinalDamage();
         double left = LiveValues.healthOf(player, session) - damage;
@@ -64,22 +57,6 @@ public class StatsListener implements Listener {
         double vanillaDamage = survived ? 0 : player.getHealth() + 1;
         event.setDamage(EntityDamageEvent.DamageModifier.BASE,
             event.getDamage(EntityDamageEvent.DamageModifier.BASE) + vanillaDamage - damage);
-
-        awardDamage(player, event, damage, survived);
-    }
-
-    /** Awards the actions about damage here, where the damage is still known. */
-    private void awardDamage(Player player, EntityDamageEvent event, double damage, boolean survived) {
-        if (event instanceof EntityDamageByEntityEvent attack && FairFight.pays(FairFight.attacker(attack.getDamager()))) {
-            exp.awardExp(player, ExpAction.RECEIVE_DAMAGE, damage);
-        }
-        if (survived) {
-            switch (event.getCause()) {
-                case FALL -> exp.awardExp(player, ExpAction.SURVIVE_FALL, damage);
-                case BLOCK_EXPLOSION, ENTITY_EXPLOSION -> exp.awardExp(player, ExpAction.SURVIVE_EXPLOSION, damage);
-                default -> { }
-            }
-        }
     }
 
     /**
@@ -106,7 +83,7 @@ public class StatsListener implements Listener {
     }
 
     /**
-     * Mirrors a food level change onto the worn profession's cached food stat.
+     * Mirrors a food level change onto the session's current food.
      * @param event The food level change event being handled.
      */
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)

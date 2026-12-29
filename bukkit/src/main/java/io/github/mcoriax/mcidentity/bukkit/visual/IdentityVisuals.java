@@ -2,9 +2,7 @@ package io.github.mcoriax.mcidentity.bukkit.visual;
 
 import io.github.mcengine.mclibs.bukkit.scheduler.PlatformScheduler;
 import io.github.mcengine.mclibs.bukkit.scheduler.PlatformTask;
-import io.github.mcoriax.mcidentity.api.model.ActiveProfessionSession;
-import io.github.mcoriax.mcidentity.api.model.ProfessionDefinition;
-import io.github.mcoriax.mcidentity.bukkit.listeners.utils.BuildProfessionNameTag;
+import io.github.mcoriax.mcidentity.api.model.IdentitySession;
 import io.github.mcoriax.mcidentity.bukkit.util.LiveValues;
 import io.github.mcoriax.mcidentity.common.MCIdentityProvider;
 import net.md_5.bungee.api.ChatMessageType;
@@ -14,6 +12,7 @@ import org.bukkit.ChatColor;
 import org.bukkit.entity.Player;
 
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -28,11 +27,6 @@ public final class IdentityVisuals {
 
     /** An unchanged action bar is sent again after this time, before the client fades it out. */
     private static final long ACTION_BAR_MILLIS = 2000L;
-
-    /**
-     * Format rendering a ratio as a whole-number percentage.
-     */
-    private static final String PERCENT_FORMAT = "%.0f%%";
 
     private final MCIdentityProvider provider;
     private final PlatformScheduler scheduler;
@@ -101,49 +95,11 @@ public final class IdentityVisuals {
         provider.getSession(player.getUniqueId()).ifPresent(session -> update(player, session));
     }
 
-    /**
-     * Updates the player's profession visuals (Action Bar, Name Tag, Health/Hunger Bars).
-     * @param player The player.
-     * @param session The active profession session.
-     */
-    private void update(Player player, ActiveProfessionSession session) {
-        // 1. Action Bar
-        // Percentages are clamped to [0, 100] and guard against a zero max, so
-        // the action bar never renders NaN, a negative value, or above 100%.
-        double hpPercent = percent(session.currentHealth(), session.stats().getHealth());
-        double energyPercent = percent(session.currentEnergy(), session.stats().getEnergy());
-        double foodPercent = percent(session.currentFood(), session.stats().getFood());
-
-        String professionCode = session.professionCode();
-        ProfessionDefinition profession = provider.getProfession(professionCode);
-        String professionName = profession.displayName();
-
-        int currentLevel = session.progress().getLevel();
-        int maxLevel = profession.maxLevel();
-        String levelDisplayString = (currentLevel >= maxLevel) ? "MAX" : String.valueOf(currentLevel);
-
-        String healthDisplay = String.format(PERCENT_FORMAT, hpPercent);
-        String foodDisplay = String.format(PERCENT_FORMAT, foodPercent);
-        String energyDisplay = String.format(PERCENT_FORMAT, energyPercent);
-        String sep = ChatColor.GRAY + " | ";
-        String actionBar = ChatColor.GREEN + levelDisplayString
-                + sep
-                + ChatColor.WHITE + "[" + professionName + "]"
-                + sep
-                + ChatColor.RED + "HP: " + healthDisplay
-                + sep
-                + ChatColor.GOLD + "Food: " + foodDisplay
-                + sep
-                + ChatColor.BLUE + "Energy: " + energyDisplay;
-        sendActionBar(player, actionBar);
-
-        // 2. Name Tag & Tab List
-        // Built from the shared tag helper so the periodic refresh here and the
-        // instant refresh on wear/unwear always agree on the string.
-        String nameTag = BuildProfessionNameTag.execute(provider, player, professionCode);
-
-        // 3. Scale Health Bar and Hunger Bar
-        // Must run on main thread
+    /** Sends the action bar, then writes the name and the bars on the thread that owns the player. */
+    private void update(Player player, IdentitySession session) {
+        var displays = provider.getDisplays();
+        sendActionBar(player, DisplayTexts.actionBar(session, displays));
+        Optional<String> nameTag = DisplayTexts.nameTag(player.getUniqueId(), player.getName(), displays);
         scheduler.runForEntity(player, () -> applyLiveVisuals(player, nameTag));
     }
 
@@ -160,16 +116,16 @@ public final class IdentityVisuals {
      * to its current maximums.</p>
      *
      * @param player The player to update.
-     * @param nameTag The name tag the player should be showing.
+     * @param nameTag The name tag the player should be showing, empty for the plain name.
      */
-    private void applyLiveVisuals(Player player, String nameTag) {
+    private void applyLiveVisuals(Player player, Optional<String> nameTag) {
         if (player.isDead()) {
             return;
         }
 
         applyNameTag(player, nameTag);
 
-        ActiveProfessionSession live = provider.getSession(player.getUniqueId()).orElse(null);
+        IdentitySession live = provider.getSession(player.getUniqueId()).orElse(null);
         if (live == null) {
             return;
         }
@@ -211,15 +167,26 @@ public final class IdentityVisuals {
         player.spigot().sendMessage(ChatMessageType.ACTION_BAR, TextComponent.fromLegacyText(text));
     }
 
-    /** Sets both names when the tag changed or another plugin replaced a name. A list name goes to every player. */
-    private void applyNameTag(Player player, String nameTag) {
-        Names shown = new Names(nameTag, player.getDisplayName(), player.getPlayerListName());
+    /**
+     * Sets both names when the tag changed or another plugin replaced a name. A list name goes to every player.
+     * Without a tag the names are left alone, unless this plugin set one before.
+     */
+    private void applyNameTag(Player player, Optional<String> nameTag) {
+        if (nameTag.isEmpty()) {
+            if (names.remove(player.getUniqueId()) != null) {
+                player.setDisplayName(player.getName());
+                player.setPlayerListName(player.getName());
+            }
+            return;
+        }
+        String tag = nameTag.get();
+        Names shown = new Names(tag, player.getDisplayName(), player.getPlayerListName());
         if (shown.equals(names.get(player.getUniqueId()))) {
             return;
         }
-        player.setDisplayName(nameTag);
-        player.setPlayerListName(nameTag);
-        names.put(player.getUniqueId(), new Names(nameTag, player.getDisplayName(), player.getPlayerListName()));
+        player.setDisplayName(tag);
+        player.setPlayerListName(tag);
+        names.put(player.getUniqueId(), new Names(tag, player.getDisplayName(), player.getPlayerListName()));
     }
 
     /**
@@ -243,19 +210,8 @@ public final class IdentityVisuals {
         lastRegenTime.put(player.getUniqueId(), currentTime);
     }
 
-    /**
-     * Computes {@code current / max} as a percentage clamped to [0, 100].
-     * Returns 0 when the maximum is not positive so the result is never NaN,
-     * infinite, negative, or above 100%.
-     * @param current The current value.
-     * @param max The maximum value.
-     * @return The clamped percentage.
-     */
     private static double percent(double current, double max) {
-        if (max <= 0) {
-            return 0.0;
-        }
-        return clamp((current / max) * 100.0, 0.0, 100.0);
+        return max <= 0 ? 0.0 : clamp((current / max) * 100.0, 0.0, 100.0);
     }
 
     /**

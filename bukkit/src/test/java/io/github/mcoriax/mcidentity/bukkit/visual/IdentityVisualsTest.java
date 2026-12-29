@@ -2,10 +2,10 @@ package io.github.mcoriax.mcidentity.bukkit.visual;
 
 import org.bukkit.persistence.PersistentDataContainer;
 import io.github.mcengine.mclibs.bukkit.scheduler.PlatformScheduler;
+import io.github.mcoriax.mcidentity.api.display.IdentityDisplay;
 import io.github.mcoriax.mcidentity.bukkit.MCIdentityLifecycle;
 import io.github.mcoriax.mcidentity.bukkit.TestIdentity;
 import io.github.mcoriax.mcidentity.bukkit.listeners.utils.OnPlayerQuit;
-import io.github.mcoriax.mcidentity.bukkit.util.PassiveExpService;
 import io.github.mcoriax.mcidentity.common.model.PlayerStatsRecord;
 import net.md_5.bungee.api.ChatMessageType;
 import net.md_5.bungee.api.chat.BaseComponent;
@@ -13,6 +13,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.junit.jupiter.api.Test;
 
+import java.util.Optional;
 import java.util.UUID;
 
 import static org.mockito.Mockito.never;
@@ -34,7 +35,7 @@ class IdentityVisualsTest {
     private final Player player = mock(Player.class);
 
     private void join() {
-        identity.join(playerUuid, "miner", 1, 0, new PlayerStatsRecord(0, 100, 200, 20, 0, 0, 0, 0, 0, 0));
+        identity.join(playerUuid, new PlayerStatsRecord(0, 100, 200, 20, 0, 0, 0, 0, 0, 0));
         identity.provider.updateHealth(playerUuid, 50);
     }
 
@@ -52,8 +53,14 @@ class IdentityVisualsTest {
         when(player.getPlayerListName()).thenReturn("Steve");
         Player.Spigot spigot = mock(Player.Spigot.class);
         when(player.spigot()).thenReturn(spigot);
+        identity.provider.registerDisplay(new IdentityDisplay() {
+            @Override
+            public Optional<String> namePrefix(UUID player) {
+                return Optional.of("[Tag]");
+            }
+        });
         IdentityVisuals visuals = new IdentityVisuals(identity.provider, directScheduler());
-        identity.join(playerUuid, "miner", 1, 0, new PlayerStatsRecord(0, 100, 200, 20, 0, 0, 0, 0, 0, 0));
+        identity.join(playerUuid, new PlayerStatsRecord(0, 100, 200, 20, 0, 0, 0, 0, 0, 0));
 
         for (int i = 0; i < 5; i++) {
             visuals.update(player);
@@ -88,7 +95,6 @@ class IdentityVisualsTest {
         MCIdentityLifecycle lifecycle = mock(MCIdentityLifecycle.class);
         when(lifecycle.provider()).thenReturn(identity.provider);
         when(lifecycle.visuals()).thenReturn(visuals);
-        when(lifecycle.passiveExp()).thenReturn(new PassiveExpService(lifecycle));
 
         join();
         visuals.update(player);

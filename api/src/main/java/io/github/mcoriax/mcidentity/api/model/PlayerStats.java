@@ -4,8 +4,7 @@ package io.github.mcoriax.mcidentity.api.model;
  * The nine numerical attributes of a player's one character.
  *
  * <p>Keyed by the player's own UUID. The stats and the unspent stat points
- * belong to the player, whatever profession they wear; levelling any
- * profession adds stat points here.</p>
+ * belong to the player. An add-on may add stat points.</p>
  */
 public interface PlayerStats {
 

@@ -16,12 +16,10 @@ public class SendHelp {
      */
     public static void execute(MCIdentityProvider provider, Player player) {
         player.sendMessage("" + ChatColor.GOLD + ChatColor.BOLD + "--- MCIdentity Help ---");
-        sendIfPermitted(player, Permissions.USE, helpLine("/identity", "Open the main Identity GUI."));
+        sendIfPermitted(player, Permissions.USE, helpLine("/identity", "Show this help."));
         sendIfPermitted(player, Permissions.HELP, helpLine("/identity help", "Show this help message."));
-        sendIfPermitted(player, Permissions.CHECK, helpLine("/identity check", "Show your worn profession, its level, and your stats."));
+        sendIfPermitted(player, Permissions.CHECK, helpLine("/identity check", "Show your stats."));
         sendIfPermitted(player, Permissions.STATS, helpLine("/identity stats <get|add>", "View or upgrade your stats."));
-        sendIfPermitted(player, Permissions.WEAR, helpLine("/identity wear <profession>", "Wear a profession."));
-        sendIfPermitted(player, Permissions.UNWEAR, helpLine("/identity unwear", "Take off your profession and return to the base Player profession."));
         for (IdentityStorage storage : IdentityStorage.values()) {
             String command = "/identity " + storage.key();
             if (provider.isStorageEnabled(storage)) {

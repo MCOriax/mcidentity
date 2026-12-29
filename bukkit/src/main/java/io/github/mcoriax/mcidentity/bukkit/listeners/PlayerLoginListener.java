@@ -24,7 +24,7 @@ import java.util.function.BooleanSupplier;
  * fires on an async login thread — waiting here delays only the joining
  * player's login handshake and never blocks the main game thread. Players are
  * refused while the plugin's storage initialization (schema check plus
- * profession registration) has not completed yet — a failed initialization's
+ * schema check) has not completed yet — a failed initialization's
  * own health request may already have woken the cold server, so a passing
  * ping alone does not prove the plugin is ready — and whenever the central
  * server is unreachable or the request times out.</p>

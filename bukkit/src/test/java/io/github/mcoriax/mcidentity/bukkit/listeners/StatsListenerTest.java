@@ -1,8 +1,6 @@
 package io.github.mcoriax.mcidentity.bukkit.listeners;
 
 import io.github.mcoriax.mcidentity.bukkit.TestIdentity;
-import io.github.mcoriax.mcidentity.bukkit.util.ExpAction;
-import io.github.mcoriax.mcidentity.bukkit.util.ExperienceManager;
 import io.github.mcoriax.mcidentity.bukkit.util.LiveValues;
 import io.github.mcoriax.mcidentity.common.model.PlayerStatsRecord;
 import org.bukkit.entity.Player;
@@ -23,11 +21,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyDouble;
-import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /** The one health pool of a player: damage, armor, absorption, healing and what stays over a reconnect. */
@@ -37,15 +32,14 @@ class StatsListenerTest {
     private final UUID playerUuid = UUID.randomUUID();
     private final TestIdentity identity = new TestIdentity();
     private final Player player = mock(Player.class);
-    private final ExperienceManager exp = mock(ExperienceManager.class);
-    private final StatsListener listener = new StatsListener(identity.provider, exp);
+    private final StatsListener listener = new StatsListener(identity.provider);
 
     @BeforeEach
     void join() {
         when(player.getUniqueId()).thenReturn(playerUuid);
         when(player.getHealth()).thenReturn(20.0);
         when(player.getMaxHealth()).thenReturn(20.0);
-        identity.join(playerUuid, "miner", 1, 0, new PlayerStatsRecord(0, 100, 200, 20, 0, 0, 0, 0, 0, 0));
+        identity.join(playerUuid, new PlayerStatsRecord(0, 100, 200, 20, 0, 0, 0, 0, 0, 0));
     }
 
     private double health() {
@@ -78,8 +72,6 @@ class StatsListenerTest {
         assertEquals(170, health());
         assertEquals(0, taken(parts));
         assertEquals(-16.0, parts.get(DamageModifier.ABSORPTION));
-        verify(exp).awardExp(player, ExpAction.SURVIVE_FALL, 30.0);
-        verify(exp, never()).awardExp(any(), org.mockito.ArgumentMatchers.eq(ExpAction.RECEIVE_DAMAGE), anyDouble());
     }
 
     @Test
@@ -90,7 +82,6 @@ class StatsListenerTest {
 
         assertEquals(0, health());
         assertTrue(taken(parts) > player.getHealth());
-        verify(exp, never()).awardExp(any(), anyString(), anyDouble());
     }
 
     @Test

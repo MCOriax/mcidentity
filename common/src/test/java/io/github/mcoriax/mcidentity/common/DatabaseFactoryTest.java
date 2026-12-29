@@ -13,7 +13,6 @@ import org.junit.jupiter.api.Test;
 
 import java.util.Map;
 import java.util.Optional;
-import java.util.logging.Logger;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
@@ -102,7 +101,7 @@ class DatabaseFactoryTest {
     @DisplayName("The provider is created over the named backend")
     void providerCreateUsesTheBackend() {
         MCIdentityProvider provider = MCIdentityProvider.create("sqlite", Map.of("file", "test.db"),
-            mock(IdentityServer.class), Logger.getAnonymousLogger(),
+            mock(IdentityServer.class),
             new AgentAccess(new AgentsSettings(null, null), Optional::empty), PluginLog.to(entry -> { }));
         try {
             assertFalse(provider.isRemoteStorage());

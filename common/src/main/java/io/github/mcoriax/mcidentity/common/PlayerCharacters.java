@@ -1,12 +1,7 @@
 package io.github.mcoriax.mcidentity.common;
 
-import io.github.mcoriax.mcidentity.api.db.IMCIdentityDB;
-import io.github.mcoriax.mcidentity.api.model.ActionType;
-import io.github.mcoriax.mcidentity.api.model.ActiveProfessionSession;
+import io.github.mcoriax.mcidentity.api.model.IdentitySession;
 import io.github.mcoriax.mcidentity.api.model.PlayerStats;
-import io.github.mcoriax.mcidentity.api.model.ProfessionDefinition;
-import io.github.mcoriax.mcidentity.api.model.ProfessionProgress;
-import io.github.mcoriax.mcidentity.common.model.ProfessionProgressRecord;
 
 import java.util.Locale;
 import java.util.Map;
@@ -24,32 +19,10 @@ final class PlayerCharacters {
 
     private final OrderedPlayerDB database;
     private final SessionCache sessions;
-    private final IdentityServer server;
 
-    PlayerCharacters(OrderedPlayerDB database, SessionCache sessions, IdentityServer server) {
+    PlayerCharacters(OrderedPlayerDB database, SessionCache sessions) {
         this.database = database;
         this.sessions = sessions;
-        this.server = server;
-    }
-
-    CompletableFuture<Void> setActiveProfession(UUID playerUuid, String professionCode) {
-        String code = ProfessionDefinition.normalize(professionCode);
-        return database.inOneTurn(playerUuid, db -> db.setActiveProfession(playerUuid, code)
-                .thenCompose(v -> progressOrStarting(db, playerUuid, code))
-                .thenAccept(progress -> sessions.update(playerUuid, session -> session.withProfession(code, progress))))
-            .thenRun(() -> server.professionChanged(playerUuid));
-    }
-
-    CompletableFuture<Optional<ProfessionProgress>> getProgress(UUID playerUuid, String professionCode) {
-        return database.getProgress(playerUuid, ProfessionDefinition.normalize(professionCode));
-    }
-
-    /** Every change reaches RAM only after storage accepted it, in the same turn, so RAM never holds an older value. */
-    CompletableFuture<Void> updateProgress(UUID playerUuid, String professionCode, ProfessionProgress progress) {
-        String code = ProfessionDefinition.normalize(professionCode);
-        return database.inOneTurn(playerUuid, db -> db.updateProgress(playerUuid, code, progress)
-            .thenRun(() -> sessions.update(playerUuid, session -> session.professionCode().equals(code)
-                ? session.withProgress(progress) : session)));
     }
 
     CompletableFuture<Void> updateStats(UUID playerUuid, PlayerStats stats) {
@@ -82,30 +55,19 @@ final class PlayerCharacters {
         return database.getStat(playerUuid, statKey.toLowerCase(Locale.ROOT));
     }
 
-    CompletableFuture<Void> logAction(UUID playerUuid, String professionCode, ActionType actionType) {
-        return database.logAction(playerUuid, ProfessionDefinition.normalize(professionCode), actionType);
-    }
-
     /**
      * Puts a player online.
      * @param playerUuid The player's UUID.
      * @param liveValues Sets what the player has left of health, energy and food in a session where all are full.
      */
-    CompletableFuture<Optional<ActiveProfessionSession>> loadSession(UUID playerUuid,
-                                                                    UnaryOperator<ActiveProfessionSession> liveValues) {
-        return database.inOneTurn(playerUuid, db -> db.getActiveProfession(playerUuid).thenCompose(stored -> {
-            String code = ProfessionDefinition.normalize(stored.orElse(BaseProfession.CODE));
-            return progressOrStarting(db, playerUuid, code).thenCompose(progress -> db.getStats(playerUuid)
-                .thenApply(found -> found.map(stats -> {
-                    ActiveProfessionSession session = liveValues.apply(new ActiveProfessionSession(playerUuid, code,
-                        progress, stats, stats.getHealth(), stats.getEnergy(), stats.getFood()));
-                    sessions.put(session);
-                    return session;
-                })));
-        })).thenApply(session -> {
-            session.ifPresent(loaded -> server.professionChanged(playerUuid));
+    CompletableFuture<Optional<IdentitySession>> loadSession(UUID playerUuid,
+                                                          UnaryOperator<IdentitySession> liveValues) {
+        return database.getStats(playerUuid).thenApply(found -> found.map(stats -> {
+            IdentitySession session = liveValues.apply(new IdentitySession(playerUuid, stats,
+                stats.getHealth(), stats.getEnergy(), stats.getFood()));
+            sessions.put(session);
             return session;
-        });
+        }));
     }
 
     /** Fills the live health, energy and food up to the player's stats. */
@@ -114,12 +76,5 @@ final class PlayerCharacters {
             .withCurrentHealth(session.stats().getHealth())
             .withCurrentEnergy(session.stats().getEnergy())
             .withCurrentFood(session.stats().getFood()));
-    }
-
-    /** A profession the player never wore has no stored progress. */
-    private static CompletableFuture<ProfessionProgress> progressOrStarting(IMCIdentityDB db, UUID playerUuid,
-                                                                            String professionCode) {
-        return db.getProgress(playerUuid, professionCode)
-            .thenApply(opt -> opt.orElseGet(ProfessionProgressRecord::starting));
     }
 }

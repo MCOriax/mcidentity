@@ -19,14 +19,14 @@ final class PlayerToolSupport {
     static final String NOT_A_PLAYER = "Error: This tool is only available to an in-game player.";
 
     /**
-     * The answer given when the player's profession data is not loaded.
+     * The answer given when the player's identity is not loaded.
      */
-    static final String NO_IDENTITY = "Your profession data is not loaded yet.";
+    static final String NO_IDENTITY = "Your identity is not loaded yet.";
 
     /**
-     * The answer given when the profession data could not be read.
+     * The answer given when the identity could not be read.
      */
-    static final String READ_FAILED = "Error: Your profession data could not be read right now. Please try again shortly.";
+    static final String READ_FAILED = "Error: Your identity could not be read right now. Please try again shortly.";
 
     /**
      * Prevents instantiation: this class holds static helpers only.
@@ -36,7 +36,7 @@ final class PlayerToolSupport {
 
     /**
      * Resolves the caller to an online player and formats that player's own
-     * worn profession and stats. The caller's UUID is the only one ever read, so a tool
+     * stats. The caller's UUID is the only one ever read, so a tool
      * built on this can never report another player's data.
      *
      * @param port The server port.
@@ -56,15 +56,6 @@ final class PlayerToolSupport {
                 ? port.activeIdentity(uuid).thenApply(identity -> identity.map(format).orElse(NO_IDENTITY))
                 : CompletableFuture.completedFuture(NOT_A_PLAYER))
             .exceptionally(ex -> READ_FAILED);
-    }
-
-    /**
-     * Formats a level cap for the AI.
-     * @param maxLevel The level cap.
-     * @return The cap, or {@code no cap} when the profession has none.
-     */
-    static String formatCap(int maxLevel) {
-        return maxLevel <= 0 || maxLevel == Integer.MAX_VALUE ? "no cap" : String.valueOf(maxLevel);
     }
 
     /**
