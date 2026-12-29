@@ -23,7 +23,6 @@ A change to a user-facing surface updates the matching `wiki/` page in the same 
 | `MCIdentityProvider` or other public API | `wiki/reference/api.md` |
 | Custom events | `wiki/reference/bukkit-events.md` |
 | MCAgents tools | `wiki/reference/agent-tools.md` |
-| GUI | `wiki/guides/gui.md` |
 | Tests | `wiki/guides/testing.md` |
 | Config keys or environment variables | `wiki/environments/env.md` |
 | Install steps or platforms | `wiki/environments/installation.md` |
