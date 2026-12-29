@@ -11,7 +11,7 @@ related:
 source-paths:
   - common/src/main/java/io/github/mcoriax/mcidentity/common/central/
   - bukkit/src/main/resources/settings.yml
-updated: 2026-12-26
+updated: 2026-12-30
 ---
 
 # Central Server REST Specs
@@ -46,20 +46,18 @@ With `database.type: central`, game servers persist through the MCIdentity centr
 
 ## Endpoints
 
+The server also has profession routes; MCIdentityProfessions calls them.
+
 All player routes key by the player UUID (since 5.0.0).
 
 | Method and path | Body / answer |
 |---|---|
 | `GET /health` | `200` when ready. |
-| `POST /v1/professions` / `GET /v1/professions` | `{systemCode, displayName}` |
 | `POST /v1/players` | `{playerUuid, stats{statPoints, energy, health, food, strength, defense, wisdom, luck, agility, resilience}}`, creates only when absent, any `2xx` |
 | `GET` / `PUT /v1/players/:uuid/stats` | the stats object above |
 | `GET /v1/players/:uuid/stats/:key` | `{value}` |
 | `POST /v1/players/:uuid/stats/:key/add` | `{amount}` |
 | `POST /v1/players/:uuid/stats/change` | `{changes{statPoints, strength, ...}}`, amounts, all or nothing; answers all stats; `409 not_enough` when a value would fall below 0 |
-| `GET` / `PUT /v1/players/:uuid/profession` | `{professionCode}`; `404` when none is stored |
-| `GET` / `PUT /v1/players/:uuid/professions/:code/progress` | `{level, exp}`; `404` when never worn. `PUT` takes an optional `expected{level, exp}` and answers `409 progress_changed` when the row differs or is missing |
-| `POST /v1/profession-logs` | `{playerUuid, professionCode, actionType}` |
 
 ## Rules and Invariants
 

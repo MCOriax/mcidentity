@@ -4,13 +4,11 @@
 
 ## Commands
 
-- `/identity`: Open the main Identity GUI. Slot 0 opens the profession list; slot 4 shows the worn profession, its level and EXP, and your unspent stat points.
+- `/identity`: Show the help.
 - `/identity help`: Show the commands you may use.
 - `/identity inventory [page]`: Open the inventory of your identity. `/identity enderchest [page]` opens its ender chest. Both are off until an operator switches them on, see [Inventory and ender chest](#inventory-and-ender-chest).
 - `/identity inventory set <true|false>` and `/identity enderchest set <true|false>`: Switch them on or off for every identity. Works in the console too.
-- `/identity check`: Show the worn profession, its level and EXP, your stat points, and all nine stats.
-- `/identity wear <profession>`: Wear a profession. Tab completion lists only the professions you may wear. Refused while the swap cooldown runs, while another change is in progress, or when a listener cancels `MCProfessionEquipEvent`.
-- `/identity unwear`: Take off the worn profession and return to the base `player` profession. Fires the cancellable `MCProfessionUnequipEvent`.
+- `/identity check`: Show your stat points, and all nine stats.
 - `/identity stats` or `/identity stats get`: View your unspent stat points.
 - `/identity stats add <stat_type> <amount>`: Spend stat points on `energy`, `health`, `food`, `strength`, `defense`, `wisdom`, `luck`, `agility`, or `resilience` (for example `/identity stats add food 5`).
 - `/identity version check`: Check for a newer version, see [Version check](#version-check).
@@ -48,11 +46,7 @@ Both need `mcoriax.mcidentity.command.log`, which operators have. Whoever has it
 
 | Entry | Log | What it says |
 | --- | --- | --- |
-| `profession.changed` | event | A player put a profession on or took it off. |
-| `level.changed` | event | A profession reached another level: the level before and after. |
-| `exp.changed` | event | A profession gained EXP. At most one entry a minute for each player and profession. It says where the EXP started, so nothing is lost. |
 | `stats.changed` | event | Stat points were spent, or single stats changed. |
-| `progress.set` | audit | A level or EXP was set. |
 | `stats.set` | audit | All stats were set. |
 
 Every use of a command, every menu a player opens, every use of an AI tool, each changed setting, failed and slow
@@ -77,24 +71,11 @@ allowed a sub-command they lack.
 | `/identity enderchest set` | `mcoriax.mcidentity.command.enderchest.set` | `op` |
 | `/identity check` | `mcoriax.mcidentity.command.check` | `true` |
 | `/identity stats [get\|add]` | `mcoriax.mcidentity.command.stats` | `true` |
-| `/identity wear` | `mcoriax.mcidentity.command.wear` | `true` |
-| `/identity unwear` | `mcoriax.mcidentity.command.unwear` | `true` |
 | `/identity version check` | `mcoriax.mcidentity.command.version` | `op` |
-
-### Wearing a profession
-
-| Node | Grants | Default |
-|---|---|---|
-| `mcoriax.mcidentity.profession.*` | Wearing every profession | `true` |
-| `mcoriax.mcidentity.profession.<code>` | Wearing one profession, such as `mcoriax.mcidentity.profession.miner` | not declared |
-
-The base `player` profession needs no node. To limit a group to some professions, set
-`mcoriax.mcidentity.profession.*: false` for that group and grant the single nodes.
 
 ### Parent node
 
-- `mcoriax.mcidentity.*` (`op`): every command node, every AI tool node, and
-  `mcoriax.mcidentity.profession.*`.
+- `mcoriax.mcidentity.*` (`op`): every command node and every AI tool node.
 
 ## Version check
 

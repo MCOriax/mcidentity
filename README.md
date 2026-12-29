@@ -1,30 +1,20 @@
 # MCOriax Identity Plugin
 
-A robust, high-performance profession manager for Minecraft servers,
-supporting **SpigotMC**, **PaperMC**, and **Folia** — including native
-compatibility with Folia's regionalized multi-threading architecture.
+The identity system for Minecraft servers on **SpigotMC**, **PaperMC** and **Folia**.
 
-Each player has one character with nine **Stats** and wears one **Profession** at
-a time, each with its own level and EXP. Skills, runes, and cosmetics ship as
-separate add-ons.
+Each player has one character with nine **Stats**, stat points and live health, food and energy.
+Everything else is an add-on, so a server installs only what it uses:
+[professions](https://github.com/MCOriax/mcidentity-professions),
+[sigils](https://github.com/MCOriax/mcidentity-sigils), skills, runes and cosmetics.
 
 ## Key features
 
-- Multi-platform: SpigotMC, PaperMC, and Folia from a single shaded server jar.
-- One character per player, keyed by the player UUID; wear a profession with
-  `/identity wear` or the profession GUI, gated by per profession permissions.
-- Selectable storage: SQLite (default), MySQL, PostgreSQL, MongoDB, or the
-  MCIdentity central REST server.
-- RAM-cached and fully asynchronous — no blocking work on the game thread.
-- Professions are settings in the database: write your own, or install
-  [MCIdentityProfessionExamples](https://github.com/MCOriax/mcidentity-profession-examples)
-  for 21 ready-made ones.
-- An inventory and an ender chest for every identity, kept by MCMultiverse or MCRealm. Both are
-  off until you switch them on.
-- Custom `MCProfessionEquipEvent`, `MCProfessionUnequipEvent` and `MCIdentityStatAddEvent` types and one API class,
-  `MCIdentityProvider`. Another plugin can bring professions, effects and EXP actions of its own.
-- Optional read-only AI tools for [MCAgents](wiki/reference/agent-tools.md),
-  so players can ask about their worn profession and stats.
+- One universal jar for SpigotMC, PaperMC and Folia.
+- Storage: SQLite (default), MySQL, PostgreSQL, MongoDB, or the MCIdentity central server.
+- RAM-cached and asynchronous, no blocking work on the game thread.
+- An inventory and an ender chest for every identity, kept by MCMultiverse or MCRealm, off until switched on.
+- A small shared API for add-ons: `MCIdentityProvider`, `IdentityDisplay`, `MCIdentityStatAddEvent` and `MCIdentityDodgeEvent`.
+- Optional read-only AI tools for [MCAgents](wiki/reference/agent-tools.md).
 
 ## Ask the AI
 
@@ -60,14 +50,8 @@ The project website is <https://mcoriax.github.io/>.
 
 ## Skills
 
-The folder [`skills/`](skills) teaches AI agents to work with MCIdentity. Each skill does one
-job and needs nothing but its own folder.
-
-- [Configure a Profession](skills/profession-configure/SKILL.md) shows everything a
-  profession can do, with examples to copy.
-- The skills `mcidentity-*` are for developers of other plugins: read, register and change a
-  profession, award EXP, add an effect, read and change levels, stats and health, open the
-  inventory of an identity, and listen to events.
+The folder [`skills/`](skills) teaches AI agents to work with MCIdentity from another plugin: read and change
+stats and health, open the inventory of an identity, listen to events, and show text through MCIdentity.
 
 ## License
 

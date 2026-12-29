@@ -14,7 +14,7 @@ source-paths:
   - common/
   - bukkit/
   - tools/
-updated: 2026-12-26
+updated: 2026-12-30
 ---
 
 # Repository Map
@@ -25,13 +25,13 @@ What lives where in MCIdentity, how to build and test it, and where the entry po
 
 | Path | What it is |
 |---|---|
-| `api/` | Pure Java contracts and models (`IMCIdentityDB`, `api/model`, `api/effect`). No Minecraft types. Published. |
-| `common/` | `MCIdentityProvider`, the one API file, and the classes that do its work: `PlayerCharacters`, `ExpLedger`, `ProfessionRegistry`, `ProfessionEffects`, `ProfessionStorage`, `IdentityItems` (inventory and ender chest of an identity), `SessionCache`, `PlayerStateStore`, `DatabaseFactory`. Storage backends in `common/db`, the central server client in `common/central`. Published. |
+| `api/` | Pure Java contracts and models (`IMCIdentityDB`, `api/model`, `api/display`). No Minecraft types. Published. |
+| `common/` | `MCIdentityProvider`, the one API file, and the classes that do its work: `PlayerCharacters`, `SessionCache`, `DisplayRegistry`, `OrderedPlayerDB`, storage backends and the central client. Published. |
 | `bukkit/` | The shared platform core: the plugin class, commands, listeners, events, permissions, and `config/DatabaseOptions` and `storage/StorageRetry`, which the add-ons use too. Published. Holds `plugin.yml` and `settings.yml`, and builds the server jar. |
 | `tools/` | Pure Java AI tools on the MCLibs agent contract, read through `IdentityToolPort`, which `bukkit` implements. Bundled into the server jar, not published. |
 | `.github/workflows/` | `publish.yml` and `release.yml`. See [[ci-pipeline]]. |
 | `.devcontainer/` | `Dockerfile` and `devcontainer.json` for a development container. |
-| `skills/` | Published skills for server owners and developers of other plugins. `ProfessionSkillTest` loads the examples in `skills/profession-configure/`. |
+| `skills/` | Published skills for server owners and developers of other plugins. |
 | `wiki/` | Human documentation, indexed by `wiki/INDEX.md`. |
 
 Packages are `io.github.mcoriax.mcidentity.<module>`. The version is
@@ -57,9 +57,57 @@ Publishing is covered in [Publish a Release](../skills/publish-release/SKILL.md)
 
 | Module | Test classes |
 |---|---|
-| `common` | 22, including `ArchitectureBoundaryTest`, `DatabaseFactoryTest` and `StatKeysTest` |
-| `tools` | 1 |
-| `bukkit` | 14; `PluginDescriptorTest` and `PermissionsTest` also read `plugin.yml` |
+| `common` | including `ArchitectureBoundaryTest`, `DatabaseFactoryTest` and `StatKeysTest` |
+| `tools` | `IdentityToolsTest` |
+| `bukkit` | `PluginDescriptorTest` and `PermissionsTest` also read `plugin.yml` |
+
+`api` has no tests. A change in `api` is verified by compilation.
+
+## Entry Points
+
+`MCIdentityLifecycle` in `bukkit` is what the plugin class starts on every server. It owns the start and
+stop order and holds the services that commands and listeners use: the MCLibs scheduler, `IdentityVisuals` and
+`StorageRetry`. `BukkitIdentityServer` does the server work of the provider (`IdentityServer`).
+
+## What Lives Where
+
+| Path | What it is |
+|---|---|
+| `api/` | Pure Java contracts and models (`IMCIdentityDB`, `api/model`, `api/display`). No Minecraft types. Published. |
+| `common/` | `MCIdentityProvider`, the one API file, and the classes that do its work: `PlayerCharacters`, `SessionCache`, `DisplayRegistry`, `OrderedPlayerDB`, storage backends and the central client. Published. |
+| `bukkit/` | The shared platform core: the plugin class, commands, listeners, events, permissions, and `config/DatabaseOptions` and `storage/StorageRetry`, which the add-ons use too. Published. Holds `plugin.yml` and `settings.yml`, and builds the server jar. |
+| `tools/` | Pure Java AI tools on the MCLibs agent contract, read through `IdentityToolPort`, which `bukkit` implements. Bundled into the server jar, not published. |
+| `.github/workflows/` | `publish.yml` and `release.yml`. See [[ci-pipeline]]. |
+| `.devcontainer/` | `Dockerfile` and `devcontainer.json` for a development container. |
+| `skills/` | Published skills for server owners and developers of other plugins. |
+| `wiki/` | Human documentation, indexed by `wiki/INDEX.md`. |
+
+Packages are `io.github.mcoriax.mcidentity.<module>`. The version is
+`project-version` in `gradle.properties`.
+
+## Build, Test, Run
+
+Use the committed wrapper, never a system `gradle`. The build runs on Gradle
+9.9.4 (`gradle/wrapper/gradle-wrapper.properties`) with a Java 25 toolchain (see
+[[java-25-toolchain]]). Shared build logic comes from the
+`io.github.mcengine.build-logic` convention plugin applied in the root `build.gradle`.
+
+| Command | What it does |
+|---|---|
+| `./gradlew build` | Compiles every module and runs the whole test suite. |
+| `./gradlew :common:test` | The data-layer suite, including `ArchitectureBoundaryTest`. Fastest useful check. |
+| `./gradlew :bukkit:shadowJar` | Builds the universal shaded jar. See [[server-jar-export]]. |
+| `./gradlew clean` | Deletes the root `build/` only, not each module's. |
+
+Publishing is covered in [Publish a Release](../skills/publish-release/SKILL.md).
+
+### Where the Tests Are
+
+| Module | Test classes |
+|---|---|
+| `common` | including `ArchitectureBoundaryTest`, `DatabaseFactoryTest` and `StatKeysTest` |
+| `tools` | `IdentityToolsTest` |
+| `bukkit` | `PluginDescriptorTest` and `PermissionsTest` also read `plugin.yml` |
 
 `api` has no tests. A change in `api` is verified by compilation.
 

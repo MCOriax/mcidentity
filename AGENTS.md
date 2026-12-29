@@ -3,7 +3,7 @@ name: Agent Entry File
 description: Entry point for AI agents working in the MCIdentity repository. Summarizes the repository and links to detailed docs, skills, current state, and history.
 tags:
   - agents/entry
-updated: 2026-12-24
+updated: 2026-12-30
 ---
 
 # Agent Entry File
@@ -11,14 +11,14 @@ updated: 2026-12-24
 > [!info] Audience
 > This file and everything under `.agents/` are written for AI agents working in this repository. Human-facing documentation lives in `README.md` and `wiki/`.
 
-MCIdentity is a Minecraft profession manager for SpigotMC, PaperMC and Folia, shipped as one universal jar. Each player has one character keyed by their UUID, wears one profession at a time, and keeps per-profession level, EXP and stats. Skills, runes and cosmetics are separate add-on repositories that build on the published `api`, `common` and `bukkit` modules.
+MCIdentity is the identity system for SpigotMC, PaperMC and Folia, shipped as one universal jar. Each player has one character keyed by their UUID, with stats, stat points, live health, food and energy, and on request an inventory and ender chest. Professions, sigils, skills, runes and cosmetics are separate add-on repositories that build on the published `api`, `common` and `bukkit` modules. Only API that every add-on can share lives here; an API of one feature lives in its add-on ([Decision 0011](.agents/decisions/0011-only-the-identity-system.md)).
 
 ## Tech Stack
 
 - Java 25 toolchain, Gradle 9.9.4 with the committed wrapper (`gradle/wrapper/gradle-wrapper.properties`, `settings.gradle`)
 - Shared build logic from the `io.github.mcengine.build-logic` plugin (`build.gradle`); Shadow builds the server jar
 - Storage: SQLite (default), MySQL, PostgreSQL, MongoDB and a central REST server
-- Version 8.1.0 in `project-version` of `gradle.properties`, group `io.github.mcoriax`
+- Version 9.0.0 in `project-version` of `gradle.properties`, group `io.github.mcoriax`
 
 ## Repository Map
 
@@ -48,7 +48,7 @@ MCIdentity is a Minecraft profession manager for SpigotMC, PaperMC and Folia, sh
 - MCLibs (`MCEngine/mclibs`), hard dependency: the scheduler, the AI contract, head textures and the HTTP client. Never copied or shaded; see [Repository Rules](.agents/architecture/repository-rules.md).
 - MCAgents, optional: runs the `tools/` through the MCLibs contract; see [Repository Map](.agents/architecture/repository-map.md).
 - MCMultiverse or MCRealm, optional: keeps the items of an identity. See [Decision 0010](.agents/decisions/0010-professions-and-identity-items.md).
-- Add-on plugins (skills, runes, cosmetics) take `MCIdentityProvider` from the services manager and read `getActiveProfession(UUID)`; see [Identity Data Model](.agents/professions/identity-data-model.md).
+- Add-on plugins (professions, sigils, skills, runes, cosmetics) take `MCIdentityProvider` from the services manager and add their display with `registerDisplay`; see [Identity Data Model](.agents/professions/identity-data-model.md).
 
 ## Documentation
 
@@ -68,7 +68,7 @@ MCIdentity is a Minecraft profession manager for SpigotMC, PaperMC and Folia, sh
 
 ### Data, Threading, Security
 
-- [Identity Data Model](.agents/professions/identity-data-model.md): characters, professions, stats
+- [Identity Data Model](.agents/professions/identity-data-model.md): characters and stats
 - [RAM Caching Rules](.agents/professions/ram-caching-rules.md): session cache update order
 - [Storage Abstraction](.agents/storage/storage-abstraction.md): the persistence facade
 - [Schema Migrations](.agents/storage/schema-migrations.md): table creation on boot
@@ -87,7 +87,6 @@ Each skill stands alone in its `SKILL.md`.
 
 - [Feature Implementation Steps](.agents/skills/feature-implementation-steps/SKILL.md): any feature that crosses modules
 - [Add a Provider Function](.agents/skills/add-provider-function/SKILL.md): new function of the API
-- [Add EXP Action](.agents/skills/add-exp-action/SKILL.md): add a rewardable EXP action key
 - [Create Database Backend](.agents/skills/create-database-backend/SKILL.md): add a storage backend
 - [Folia Compatibility Check](.agents/skills/folia-compatibility-check/SKILL.md): audit a listener or task
 - [Publish a Release](.agents/skills/publish-release/SKILL.md): ship an approved version
@@ -96,18 +95,12 @@ Each skill stands alone in its `SKILL.md`.
 
 ### For Using MCIdentity
 
-- [Configure a Profession](skills/profession-configure/SKILL.md): everything a profession can do
-- [Read a Profession](skills/mcidentity-read-profession/SKILL.md): what a player wears
-- [Register a Profession](skills/mcidentity-register-profession/SKILL.md): professions from code or a jar
-- [Change a Profession](skills/mcidentity-change-profession/SKILL.md): put one on or take it off
-- [Award EXP](skills/mcidentity-award-exp/SKILL.md): EXP for actions of another plugin
-- [Set a Level](skills/mcidentity-set-level/SKILL.md): write level and EXP
-- [Add an Effect](skills/mcidentity-add-effect/SKILL.md): run code while a profession is worn
-- [Read Stats](skills/mcidentity-read-stats/SKILL.md): level, stats and live values
+- [Read Stats](skills/mcidentity-read-stats/SKILL.md): stats and live values
 - [Change Stats](skills/mcidentity-change-stats/SKILL.md): stats and stat points
 - [Change Health](skills/mcidentity-change-health/SKILL.md): health, food and energy now
 - [Use Identity Storage](skills/mcidentity-use-identity-storage/SKILL.md): inventory and ender chest of an identity
-- [Listen to Events](skills/mcidentity-listen-events/SKILL.md): react to or stop a change
+- [Listen to Events](skills/mcidentity-listen-events/SKILL.md): stat points and dodges
+- [Show a Display](skills/mcidentity-show-display/SKILL.md): action bar text and name tags
 
 ## State and History
 

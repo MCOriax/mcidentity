@@ -9,7 +9,7 @@ related:
   - "[Folia Compatibility Check](../skills/folia-compatibility-check/SKILL.md)"
 source-paths:
   - bukkit/src/main/java/io/github/mcoriax/mcidentity/bukkit/MCIdentityLifecycle.java
-updated: 2026-12-22
+updated: 2026-12-30
 ---
 
 # Folia Threading Model
@@ -21,7 +21,7 @@ Folia replaces the single main thread with region threads; MCIdentity hides this
 - **RegionScheduler**: runs a task on the region owning a location or chunk. Use for
   world and block mutations.
 - **EntityScheduler**: runs a task tied to one entity, following it across regions.
-  Use for player inventory, stats and profession state.
+  Use for player inventory and stats.
 - **GlobalRegionScheduler**: runs region-independent tasks. Use sparingly.
 
 ## Structure

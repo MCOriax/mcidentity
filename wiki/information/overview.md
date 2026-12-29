@@ -11,49 +11,32 @@
 | **Repository** | [mcidentity](https://github.com/MCOriax/mcidentity) |
 | **Website** | [mcoriax.github.io](https://mcoriax.github.io/) |
 
-A robust, high-performance profession manager for Minecraft servers. The
-plugin fully supports **SpigotMC**, **PaperMC**, and **Folia**, including native
-compatibility with Folia's regionalized multi-threading architecture.
+The identity system for Minecraft servers. The plugin fully supports **SpigotMC**, **PaperMC**, and **Folia**.
 
 ## What the plugin does
 
-The MCOriax Identity Plugin is a **profession manager**. Every player has one
-character, keyed by their own player UUID, with nine **Stats** and a pool of stat
-points. On top of it they **wear one profession at a time**, such as miner or
-fighter. A player who wears nothing wears the built-in base `player` profession.
+Every player has one character, keyed by their own player UUID, with nine **Stats**, a pool of stat points,
+live health, food and energy, and on request an inventory and an ender chest of their identity.
 
-* Each profession keeps its own **level and EXP** per player, so switching back to
-  a profession resumes where the player left it.
-* Stats and stat points belong to the player and follow them whatever they wear.
-* Professions are worn with `/identity wear <profession>`, taken off with
-  `/identity unwear`, or picked in the profession GUI. Which professions a player
-  may wear is decided by permission nodes.
-* The vanilla inventory and enderchest are never touched.
-
-Every other plugin binds personal data to `account_type = "player"` and
-`account_uuid = <player UUID>`, so a profession change never moves a wallet,
-membership or anything else.
+Every other plugin binds personal data to `account_type = "player"` and `account_uuid = <player UUID>`.
 
 When the central server backend is used, a **cold-boot login protection** check
 pings the central server during pre-login and politely turns players away while a
 cold-started server is still waking up.
 
-## Scope boundary — what lives elsewhere
+## Scope boundary
 
-Skills, runes, and cosmetics are **not** part of this plugin. They are standalone
-add-ons:
+MCIdentity holds only the identity system and what its extensions share. Everything else is an add-on:
 
 | Add-on | Repository | Owns |
 |---|---|---|
-| MCIdentitySkills | [mcidentity-skills](https://github.com/MCOriax/mcidentity-skills) | Profession-restricted skill items, stored on the `ItemStack` PDC. |
-| MCIdentityRune | [mcidentity-rune](https://github.com/MCOriax/mcidentity-rune) | Equippable runes with their own GUI and `/rune` command. |
-| MCIdentityCosmetic | [mcidentity-cosmetic](https://github.com/MCOriax/mcidentity-cosmetic) | Per-player skins and auras with their own GUI and `/cosmetic` command. |
+| MCIdentityProfessions | [mcidentity-professions](https://github.com/MCOriax/mcidentity-professions) | Professions, levels, EXP, effects and `/profession`. |
+| MCIdentitySigils | [mcidentity-sigils](https://github.com/MCOriax/mcidentity-sigils) | Sigils shown before the name, `/sigil`. |
+| MCIdentitySkills | [mcidentity-skills](https://github.com/MCOriax/mcidentity-skills) | Profession-restricted skill items. |
+| MCIdentityRune | [mcidentity-rune](https://github.com/MCOriax/mcidentity-rune) | Runes, `/rune`. |
+| MCIdentityCosmetic | [mcidentity-cosmetic](https://github.com/MCOriax/mcidentity-cosmetic) | Skins and auras, `/cosmetic`. |
 
-Each add-on creates and owns its own tables, keyed by the player UUID, with no
-foreign key onto this plugin's tables, and decides its own profession
-restrictions. This repository focuses purely on **professions, stats, and session
-management**. It stores no items: MCMultiverse or MCRealm keeps
-the inventory and ender chest that an identity can own.
+MCIdentity stores no items: MCMultiverse or MCRealm keeps the inventory and ender chest of an identity.
 
 ## Performance and storage posture
 

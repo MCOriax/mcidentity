@@ -2,20 +2,11 @@
 
 [← Back to README](../../README.md)
 
-- **Multi-Platform Support**: Fully supports **SpigotMC**, **PaperMC**, and **Folia**.
-- **One character per player**: All data is keyed by the player's own UUID. A player has nine stats (energy, health, food, strength, defense, wisdom, luck, agility, resilience) and a pool of unspent stat points. There are no identity UUIDs, identity items, aliases or alternative identities.
-- **Profession wearing**: A player wears one profession at a time, with `/identity wear <profession>`, `/identity unwear`, or by clicking it in the profession GUI. A player who wears nothing wears the built-in base `player` profession. Wearing fires the cancellable `MCProfessionEquipEvent`; unwearing fires the cancellable `MCProfessionUnequipEvent`.
-- **Per profession progress**: Each profession keeps its own level and EXP for each player, so wearing a profession again resumes where the player left it. Every level gained in any profession grants 100 stat points to the player.
-- **Wearing permissions**: A player may wear a profession when they hold `mcoriax.mcidentity.profession.*` (granted to everyone by default) or `mcoriax.mcidentity.profession.<code>`. Revoke the wildcard and grant single nodes to limit which professions a group may wear. The base `player` profession is always allowed.
-- **Swap cooldown**: `profession_swap_cooldown` in the settings sets the minutes a player waits between two profession changes (0 disables it).
-- **Inventory and ender chest per identity**: Every identity can own an inventory and an ender chest, apart from what the player carries. MCMultiverse or MCRealm keeps the items. Both are off until an operator switches them on, each on its own, see [Commands](../reference/commands.md#inventory-and-ender-chest). The normal inventory and ender chest stay untouched. Death keeps the worn profession and restores current health, food and energy for the respawn.
-- **Base "Player" Profession**: The built-in `player` profession is hardcoded in memory. It is in no setting and cannot be changed.
-- **Professions from settings and add-ons**: MCIdentity ships no other profession. Add your own to the settings, or install [MCIdentityProfessionExamples](https://github.com/MCOriax/mcidentity-profession-examples) for 21 ready-made ones. See [Custom Profession EXP Gain](../guides/custom-exp.md).
-- **Passive Base Leveling**: Every online player gains 1 EXP per second on the base `player` profession, whatever they wear, at 86,400 EXP per level (one level per day of play time) with no cap. Gains are buffered in memory and flushed in bulk every five minutes and on quit.
-- **Profession name tags**: The worn profession is shown before the player's name in chat and in the tab list, read from the RAM session so nothing waits on the database.
-- **Skills, runes, and cosmetics as separate add-ons**: [MCIdentitySkills](https://github.com/MCOriax/mcidentity-skills), [MCIdentityRune](https://github.com/MCOriax/mcidentity-rune) and [MCIdentityCosmetic](https://github.com/MCOriax/mcidentity-cosmetic) each own their storage, keyed by the player UUID, and read the worn profession through `getActiveProfession`.
-- **Regionalized Threading**: Fully compatible with Folia's `RegionScheduler` and `GlobalRegionScheduler`.
-- **Multi-Database Storage**: SQLite (the zero-configuration default), MySQL, PostgreSQL, or MongoDB, selected with `database.type` in the settings. All backends run asynchronously behind the same `IMCIdentityDB` contract.
-- **Central Server Storage**: Alternatively, all profession data can live on the MCIdentity central server, accessed through an authenticated REST API over a pooled HTTP client, so every game server on the network shares one data set.
-- **Cold-Boot Login Protection**: With the `central` backend, the plugin pings the central server's `/health` endpoint during the asynchronous pre-login phase and refuses players with *"The database is starting up. Please come back in 1 minute."* while storage is not ready. Initialization retries every 10 seconds until it succeeds.
-- **Extensible API**: `MCIdentityProvider` lets other plugins read the worn profession, progress and stats, wear a profession for a player, register professions and effects, and award EXP for actions of their own.
+- **Multi-platform**: SpigotMC, PaperMC and Folia from one server jar.
+- **One character per player**, keyed by the player UUID: nine stats (energy, health, food, strength, defense, wisdom, luck, agility, resilience) and unspent stat points.
+- **Live values**: health, food and energy of the identity, shown on the action bar and the vanilla bars, with slow health regeneration.
+- **Combat stats**: strength raises damage, agility dodges hits.
+- **Inventory and ender chest per identity**, kept by MCMultiverse or MCRealm, off until an operator switches them on. See [Commands](../reference/commands.md#inventory-and-ender-chest).
+- **Extensions**: add-ons add their own text and name tags through `IdentityDisplay`, and bring their own commands, storage and API.
+- **Storage**: SQLite (default), MySQL, PostgreSQL, MongoDB or the MCIdentity central server.
+- **Cold-boot login protection** with the central server.

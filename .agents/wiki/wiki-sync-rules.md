@@ -7,7 +7,7 @@ tags:
 source-paths:
   - wiki/
   - README.md
-updated: 2026-12-24
+updated: 2026-12-30
 ---
 
 # Wiki Sync Rules
@@ -23,7 +23,6 @@ A change to a user-facing surface updates the matching `wiki/` page in the same 
 | `MCIdentityProvider` or other public API | `wiki/reference/api.md` |
 | Custom events | `wiki/reference/bukkit-events.md` |
 | MCAgents tools | `wiki/reference/agent-tools.md` |
-| EXP actions or profession YAML | `wiki/guides/custom-exp.md` |
 | GUI | `wiki/guides/gui.md` |
 | Tests | `wiki/guides/testing.md` |
 | Config keys or environment variables | `wiki/environments/env.md` |
@@ -34,7 +33,7 @@ A change to a user-facing surface updates the matching `wiki/` page in the same 
 ## Skills
 
 `skills/` shows the same public surface to AI agents. A change to `MCIdentityProvider`, a
-model, an event or the format of a profession updates the file in `skills/` that shows it in
+model or an event updates the file in `skills/` that shows it in
 the same commit.
 
 ## Rules and Invariants

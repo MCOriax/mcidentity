@@ -13,7 +13,7 @@ source-paths:
   - gradle.properties
   - common/build.gradle
   - bukkit/build.gradle
-updated: 2026-12-24
+updated: 2026-12-30
 ---
 
 # Gradle Multi-Project Rules
@@ -55,8 +55,7 @@ configure any of these again in a module.
 
 `ArchitectureBoundaryTest` in `common` reads the sources of `bukkit`,
 which are not on its classpath. `common/build.gradle` declares them as
-`inputs.files(...)` of the `test` task, and `bukkit/build.gradle` declares
-`skills/profession-configure/` the same way for `ProfessionSkillTest`.
+`inputs.files(...)` of the `test` task.
 
 - **Never drop these inputs.** Without them Gradle treats the test as up to date, and a new
   violation is never checked.

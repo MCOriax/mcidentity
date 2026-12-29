@@ -17,12 +17,12 @@ Outcome: a feature built from the contracts up, so each layer can be reviewed be
 
 ## Prerequisites
 
-- Professions, stats and sessions belong here. Skills, runes and cosmetics are separate add-ons and never come back into this repository.
+- Stats and sessions belong here. Professions, sigils, skills, runes and cosmetics are separate add-ons and never come back into this repository.
 - `project-version` in `gradle.properties` changes only when the owner approved it.
 
 ## Steps
 
-1. **`api`.** Add or extend models in `api/model`, the storage contract `api/db/IMCIdentityDB`, or `api/effect`. No implementation and no platform type.
+1. **`api`.** Add or extend models in `api/model`, the storage contract `api/db/IMCIdentityDB`, or `api/display`. No implementation and no platform type.
 2. **`common`.** Do the storage in every backend behind `IMCIdentityDB` (`common/db` and `common/central`). Put the logic in a class of its own and add a function to `MCIdentityProvider` that only calls it. No platform type.
 3. **`bukkit`.** Wire commands, listeners, events and tasks. They reach data only through `plugin.provider()`. Change the session in RAM first and let storage follow; never wait for a future on a game thread. World, player and inventory work runs through `plugin.scheduler()`.
 4. **`bukkit/src/main/resources`.** Add a command or permission to `plugin.yml` and a setting to `settings.yml`.

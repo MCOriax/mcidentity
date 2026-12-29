@@ -10,7 +10,7 @@ related:
 source-paths:
   - common/
   - bukkit/src/main/java/io/github/mcoriax/mcidentity/bukkit/listeners/PlayerLoginListener.java
-updated: 2026-12-25
+updated: 2026-12-30
 ---
 
 # Safe Degradation
@@ -33,7 +33,7 @@ Storage and central server failures must never corrupt player state or reach the
 - **Fail closed.** Prefer refusing an action to performing a destructive or ambiguous
   one. Log enough context to diagnose without logging secrets (see [[secret-management]]).
 - **Storage start-up repeats.** `StorageRetry` tries every ten seconds until the schema
-  exists and the professions are registered. An unknown `database.type` or an invalid
+  exists. An unknown `database.type` or an invalid
   connection setting disables the plugin instead.
 - **Closing waits for the queue.** `OrderedPlayerDB.shutdown()` waits up to ten seconds for the
   waiting calls of every player. Then `DatabaseWorker.shutdown()` waits up to ten seconds for
