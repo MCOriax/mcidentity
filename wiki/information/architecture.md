@@ -161,8 +161,7 @@ The `bukkit` module holds everything that touches the server API:
 
 ## 6. The universal jar
 
-[`bukkit/src/main/resources/`](../../bukkit/src/main/resources/) holds `plugin.yml`
-and `settings.yml`, and `bukkit` builds the jar. At
+[`bukkit/src/main/resources/`](../../bukkit/src/main/resources/) holds `plugin.yml` and the setting defaults (`DefaultSettings`), and `bukkit` builds the jar. At
 start-up the plugin asks MCLibs for the scheduler of the server it runs on, so the same
 code runs unchanged on SpigotMC, PaperMC and Folia.
 

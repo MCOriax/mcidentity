@@ -10,7 +10,7 @@ related:
   - "[[secret-management]]"
 source-paths:
   - common/src/main/java/io/github/mcoriax/mcidentity/common/central/
-  - bukkit/src/main/resources/settings.yml
+  - bukkit/src/main/java/io/github/mcoriax/mcidentity/bukkit/DefaultSettings.java
 updated: 2026-12-30
 ---
 
@@ -29,14 +29,14 @@ With `database.type: central`, game servers persist through the MCIdentity centr
 - Return `CompletableFuture`; hop back to the `PlatformScheduler` only for world or
   inventory effects.
 - Content type is `application/json` for request and response bodies.
-- Connect and request timeout: `central_server.timeout_seconds` in `settings.yml`
+- Connect and request timeout: `central_server.timeout_seconds` in `DefaultSettings`
   (default `10`).
 
 ## Authentication
 
 - With an issued key (`mcc_{id}.{seed}`) the MCLibs client signs every request with ML-DSA-65
   and never sends the key. With the master key it sends `Authorization: Bearer <token>`.
-- The token comes from `settings.yml` only; see [[secret-management]].
+- The token comes from the settings only; see [[secret-management]].
 
 ## Failure
 
