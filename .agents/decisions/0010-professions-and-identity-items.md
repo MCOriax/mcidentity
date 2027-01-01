@@ -35,4 +35,4 @@ The owner wants no plugin to touch files on the disk, only memory and the databa
 
 ## Evidence
 
-- `common/.../IdentityItems.java`, `bukkit/.../ProfessionConfigLoader.java`, `bukkit/src/main/resources/settings.yml`
+- `common/.../IdentityItems.java`, `bukkit/.../ProfessionConfigLoader.java`, `DefaultSettings` in `bukkit`

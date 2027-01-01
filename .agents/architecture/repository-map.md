@@ -27,7 +27,7 @@ What lives where in MCIdentity, how to build and test it, and where the entry po
 |---|---|
 | `api/` | Pure Java contracts and models (`IMCIdentityDB`, `api/model`, `api/display`). No Minecraft types. Published. |
 | `common/` | `MCIdentityProvider`, the one API file, and the classes that do its work: `PlayerCharacters`, `SessionCache`, `DisplayRegistry`, `OrderedPlayerDB`, storage backends and the central client. Published. |
-| `bukkit/` | The shared platform core: the plugin class, commands, listeners, events, permissions, and `config/DatabaseOptions` and `storage/StorageRetry`, which the add-ons use too. Published. Holds `plugin.yml` and `settings.yml`, and builds the server jar. |
+| `bukkit/` | The shared platform core: the plugin class, commands, listeners, events, permissions, and `config/DatabaseOptions` and `storage/StorageRetry`, which the add-ons use too. Published. Holds `plugin.yml` and the setting defaults (`DefaultSettings`), and builds the server jar. |
 | `tools/` | Pure Java AI tools on the MCLibs agent contract, read through `IdentityToolPort`, which `bukkit` implements. Bundled into the server jar, not published. |
 | `.github/workflows/` | `publish.yml` and `release.yml`. See [[ci-pipeline]]. |
 | `.devcontainer/` | `Dockerfile` and `devcontainer.json` for a development container. |
@@ -75,7 +75,7 @@ stop order and holds the services that commands and listeners use: the MCLibs sc
 |---|---|
 | `api/` | Pure Java contracts and models (`IMCIdentityDB`, `api/model`, `api/display`). No Minecraft types. Published. |
 | `common/` | `MCIdentityProvider`, the one API file, and the classes that do its work: `PlayerCharacters`, `SessionCache`, `DisplayRegistry`, `OrderedPlayerDB`, storage backends and the central client. Published. |
-| `bukkit/` | The shared platform core: the plugin class, commands, listeners, events, permissions, and `config/DatabaseOptions` and `storage/StorageRetry`, which the add-ons use too. Published. Holds `plugin.yml` and `settings.yml`, and builds the server jar. |
+| `bukkit/` | The shared platform core: the plugin class, commands, listeners, events, permissions, and `config/DatabaseOptions` and `storage/StorageRetry`, which the add-ons use too. Published. Holds `plugin.yml` and the setting defaults (`DefaultSettings`), and builds the server jar. |
 | `tools/` | Pure Java AI tools on the MCLibs agent contract, read through `IdentityToolPort`, which `bukkit` implements. Bundled into the server jar, not published. |
 | `.github/workflows/` | `publish.yml` and `release.yml`. See [[ci-pipeline]]. |
 | `.devcontainer/` | `Dockerfile` and `devcontainer.json` for a development container. |

@@ -149,43 +149,23 @@ The main settings are:
   game server, with the scope for MCIdentity only: the plugin signs every request with it.
   The master key (`MCCENTRAL_SERVER_API_KEY`) works too. The `url` must start with
   `https://`; `http://` works only for a central server on the same machine.
-- **AI agent** — `agents.token` and a model per modality, all `global` by default. See
+- **AI agent** — `agents.token` and a model per modality are settings of MCLibs, shared by every plugin. See
   [AI agent model and key](#ai-agent-model-and-key) below.
 
 ### AI agent model and key
 
-The `agents` block chooses the AI model and the API key MCIdentity's agent
-work runs on:
+The AI key and the model for each kind of AI work are settings of MCLibs, set once for
+every plugin, for example `/mclibs settings set MCLibs agents.text openrouter/free`. The
+keys are `agents.token` and `agents.` followed by `text`, `image`, `video`, `speech`,
+`decisions`, `embeddings`, `rerank`, `transcription` or `audio`. A change counts after a
+restart.
 
-```yaml
-agents:
-  token: global
-  text: global
-  image: global
-  video: global
-  speech: global
-  decisions: global
-  embeddings: global
-  rerank: global
-  transcription: global
-  audio: global
-```
-
-The nine modality keys (`text`, `image`, `video`, `speech`, `decisions`, `embeddings`,
-`rerank`, `transcription`, `audio`) ship as `global`. Each is read on its own:
-`global` resolves the same key from MCAgents, and any other value is a model of OpenRouter, or `{provider}:{model}` for another provider of MCAgents.
-
-- **`global`** (the shipped value of every key) means "whatever MCAgents is configured
-  with". The value is read at runtime settings of MCAgents, so the whole server shares one key and one model per
-  modality, and a change in MCAgents applies without a change here. It needs
-  MCAgents 9.0.0 or newer.
-- **Any other value** is used as written: a model such as `openrouter/free`, or `{provider}:{model}` for another provider of MCAgents, for a modality, or an API key for
-  `token`. Use this to run MCIdentity on its own model or key while the rest of the
-  server shares MCAgents'.
-- **Fallback.** A missing or blank value counts as `global`. Without MCAgents a
-  `global` value resolves blank.
+- **`global`**, the default, means "whatever MCAgents is configured with". Without
+  MCAgents a `global` value is blank.
+- **Any other value** is used as written: a model such as `openrouter/free`,
+  `{provider}:{model}` for another provider of MCAgents, or an API key for `token`.
 
 Other plugins read the resolved text model and key from `MCIdentityProvider#getAgentsModel()`
-and `#getAgentsToken()`; `#getAgentsSettings()` returns the block as configured. On
+and `#getAgentsToken()`; `#getAgentsSettings()` returns the shared settings as configured. On
 enable the plugin logs `AI agent model: global (MCAgents)` or the explicit model. The
 key is never logged.
