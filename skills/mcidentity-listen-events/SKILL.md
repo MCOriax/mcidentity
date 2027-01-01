@@ -34,7 +34,7 @@ Handles the two events of MCIdentity. Each one is fired before the change and ca
    }
 
    dependencies {
-       compileOnly 'io.github.mcoriax:mcidentity-bukkit:9.0.0'
+       compileOnly 'io.github.mcoriax:mcidentity-bukkit:9.1.0'
    }
    ```
 

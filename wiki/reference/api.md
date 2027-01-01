@@ -67,9 +67,9 @@ artifacts. The published coordinates are group `io.github.mcoriax`, version
 // build.gradle
 dependencies {
     // MCIdentity — provided by the server at runtime, so compileOnly only.
-    compileOnly 'io.github.mcoriax:mcidentity-api:9.0.0'      // interfaces & models
-    compileOnly 'io.github.mcoriax:mcidentity-common:9.0.0'   // MCIdentityProvider + data layer
-    compileOnly 'io.github.mcoriax:mcidentity-bukkit:9.0.0'   // Bukkit events & helpers
+    compileOnly 'io.github.mcoriax:mcidentity-api:9.1.0'      // interfaces & models
+    compileOnly 'io.github.mcoriax:mcidentity-common:9.1.0'   // MCIdentityProvider + data layer
+    compileOnly 'io.github.mcoriax:mcidentity-bukkit:9.1.0'   // Bukkit events & helpers
 
     // Your own server platform API (example)
     compileOnly 'org.spigotmc:spigot-api:26.4-R0.1-SNAPSHOT'

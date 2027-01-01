@@ -19,7 +19,7 @@ Not for the items a player carries: those are the normal inventory of the server
 
 ## Prerequisites
 
-- MCIdentity 9.0.0 or newer, MCLibs 0.14.0 or newer, and MCMultiverse or MCRealm, which keep the items.
+- MCIdentity 9.0.0 or newer, MCLibs 0.15.0 or newer, and MCMultiverse or MCRealm, which keep the items.
 - The `plugin.yml` of your plugin has `softdepend: [MCIdentity]`.
 - Your `build.gradle` has the libraries. The credentials are a GitHub user name and a token with `read:packages`, in the environment variables `GITHUB_ACTOR` and `GITHUB_TOKEN`:
 
@@ -35,8 +35,8 @@ Not for the items a player carries: those are the normal inventory of the server
    }
 
    dependencies {
-       compileOnly 'io.github.mcoriax:mcidentity-api:9.0.0'
-       compileOnly 'io.github.mcoriax:mcidentity-common:9.0.0'
+       compileOnly 'io.github.mcoriax:mcidentity-api:9.1.0'
+       compileOnly 'io.github.mcoriax:mcidentity-common:9.1.0'
    }
    ```
 
