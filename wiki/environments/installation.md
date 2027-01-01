@@ -30,7 +30,7 @@ The plugin runs on **SpigotMC**, **PaperMC**, and **Folia** servers. One jar run
 
 ## Death behaviour
 
-A player keeps the profession they wear when they die. MCIdentity never drops,
+MCIdentity never drops,
 saves or swaps items: the vanilla inventory and enderchest follow the server's own
 rules. Health, food and energy are full again after the respawn.
 
@@ -39,4 +39,4 @@ that server until the player joins again.
 
 With a shared backend (MySQL, PostgreSQL, MongoDB, or the central server),
 every game server on the network uses the same connection settings, so
-professions, levels and stats follow players between servers automatically.
+stats follow players between servers automatically.

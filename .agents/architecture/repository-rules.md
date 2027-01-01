@@ -10,7 +10,7 @@ related:
 source-paths:
   - gradle.properties
   - bukkit/
-updated: 2026-12-24
+updated: 2026-12-30
 ---
 
 # Repository Rules
@@ -24,11 +24,10 @@ file that owns its detail. Layout and commands are in [[repository-map]].
   `mcidentity-skills` add-on. Never reintroduce an abilities or skills table, model,
   GUI or command to this plugin. The root folder `skills/` holds instructions for AI
   agents and has nothing to do with it.
-- **No runes or cosmetics here.** Runes live in the `mcidentity-rune` add-on, skins and
-  auras in the `mcidentity-cosmetic` add-on. Each add-on reads the worn profession
-  through `MCIdentityProvider#getActiveProfession(UUID)`. Never reintroduce a rune or
-  cosmetic table, model, event, GUI or command here.
-- This repository owns professions, stats and session management only. The items of an identity
+- **No add-on features here.** Professions live in `mcidentity-professions`, sigils in `mcidentity-sigils`, runes in
+  `mcidentity-rune`, skins and auras in `mcidentity-cosmetic`. An API that only one feature needs belongs in its add-on:
+  [[0011-only-the-identity-system]].
+- This repository owns stats and session management only. The items of an identity
   are kept by MCMultiverse or MCRealm: [[0010-professions-and-identity-items]].
 
 ^scope-rules

@@ -51,7 +51,7 @@ class UpdateIdentityStatsTest {
         when(lifecycle.scheduler()).thenReturn(mock(PlatformScheduler.class));
         when(player.getUniqueId()).thenReturn(playerUuid);
         when(lifecycle.provider()).thenReturn(identity.provider);
-        identity.join(playerUuid, "miner", 1, 0, new PlayerStatsRecord(10, 100, 20, 20, 1, 0, 0, 0, 0, 0));
+        identity.join(playerUuid, new PlayerStatsRecord(10, 100, 20, 20, 1, 0, 0, 0, 0, 0));
     }
 
     @AfterEach

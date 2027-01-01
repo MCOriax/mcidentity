@@ -32,8 +32,7 @@ public final class MyIdentityStatsTool extends OwnIdentityTool {
      * @return The answer text.
      */
     static String format(IdentitySnapshot identity) {
-        StringBuilder out = new StringBuilder("Stats (wearing ")
-            .append(identity.professionName()).append(", level ").append(identity.level()).append("):\n");
+        StringBuilder out = new StringBuilder("Stats:\n");
         identity.stats().forEach((name, value) ->
             out.append("- ").append(name).append(": ").append(value).append('\n'));
         out.append("- Current health: ").append(PlayerToolSupport.formatValue(identity.currentHealth())).append('\n');

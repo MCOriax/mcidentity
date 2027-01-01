@@ -9,7 +9,7 @@ related:
   - "[[sql-injection-prevention]]"
 source-paths:
   - common/src/main/java/io/github/mcoriax/mcidentity/common/db/
-updated: 2026-12-04
+updated: 2026-12-30
 ---
 
 # Schema Migrations
@@ -20,8 +20,7 @@ Tables and MongoDB collections are created on boot by `initializeSchema`; there 
 
 - `IMCIdentityDB.initializeSchema` runs on every boot (called from
   `MCIdentityProvider`) and must be idempotent.
-- The SQL tables are `identity_professions`, `player_stats`, `player_professions`,
-  `player_profession_progress` and `profession_logs`, created with
+- The only SQL table is `player_stats`, created with
   `CREATE TABLE IF NOT EXISTS` in each dialect class (`SQLiteDB`, `MySQLDB`, `PostgreSQLDB`).
 
 ## Rules and Invariants

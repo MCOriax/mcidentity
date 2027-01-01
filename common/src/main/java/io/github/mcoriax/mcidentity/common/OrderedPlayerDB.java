@@ -1,10 +1,7 @@
 package io.github.mcoriax.mcidentity.common;
 
 import io.github.mcoriax.mcidentity.api.db.IMCIdentityDB;
-import io.github.mcoriax.mcidentity.api.model.ActionType;
 import io.github.mcoriax.mcidentity.api.model.PlayerStats;
-import io.github.mcoriax.mcidentity.api.model.Profession;
-import io.github.mcoriax.mcidentity.api.model.ProfessionProgress;
 
 import java.util.Collection;
 import java.util.Map;
@@ -41,17 +38,6 @@ final class OrderedPlayerDB implements IMCIdentityDB {
     }
 
     @Override
-    public CompletableFuture<Void> updateProgress(UUID playerUuid, String professionCode, ProfessionProgress progress) {
-        return queue.run(playerUuid, () -> database.updateProgress(playerUuid, professionCode, progress));
-    }
-
-    @Override
-    public CompletableFuture<Boolean> replaceProgress(UUID playerUuid, String professionCode,
-                                                      Optional<ProfessionProgress> expected, ProfessionProgress progress) {
-        return queue.run(playerUuid, () -> database.replaceProgress(playerUuid, professionCode, expected, progress));
-    }
-
-    @Override
     public CompletableFuture<Optional<PlayerStats>> changeStats(UUID playerUuid, Map<String, Integer> changes) {
         return queue.run(playerUuid, () -> database.changeStats(playerUuid, changes));
     }
@@ -62,11 +48,6 @@ final class OrderedPlayerDB implements IMCIdentityDB {
     }
 
     @Override
-    public CompletableFuture<Optional<ProfessionProgress>> getProgress(UUID playerUuid, String professionCode) {
-        return queue.run(playerUuid, () -> database.getProgress(playerUuid, professionCode));
-    }
-
-    @Override
     public CompletableFuture<Optional<PlayerStats>> getStats(UUID playerUuid) {
         return queue.run(playerUuid, () -> database.getStats(playerUuid));
     }
@@ -74,21 +55,6 @@ final class OrderedPlayerDB implements IMCIdentityDB {
     @Override
     public CompletableFuture<Integer> getStat(UUID playerUuid, String statKey) {
         return queue.run(playerUuid, () -> database.getStat(playerUuid, statKey));
-    }
-
-    @Override
-    public CompletableFuture<Optional<String>> getActiveProfession(UUID playerUuid) {
-        return queue.run(playerUuid, () -> database.getActiveProfession(playerUuid));
-    }
-
-    @Override
-    public CompletableFuture<Void> setActiveProfession(UUID playerUuid, String professionCode) {
-        return queue.run(playerUuid, () -> database.setActiveProfession(playerUuid, professionCode));
-    }
-
-    @Override
-    public CompletableFuture<Void> logAction(UUID playerUuid, String professionCode, ActionType actionType) {
-        return queue.run(playerUuid, () -> database.logAction(playerUuid, professionCode, actionType));
     }
 
     @Override
@@ -104,16 +70,6 @@ final class OrderedPlayerDB implements IMCIdentityDB {
     @Override
     public CompletableFuture<Void> initializeSchema() {
         return database.initializeSchema();
-    }
-
-    @Override
-    public CompletableFuture<Void> createProfession(String systemCode, String displayName) {
-        return database.createProfession(systemCode, displayName);
-    }
-
-    @Override
-    public CompletableFuture<Collection<Profession>> getProfessions() {
-        return database.getProfessions();
     }
 
     /** Waits for the queued calls first: the backend accepts none once it closes. */

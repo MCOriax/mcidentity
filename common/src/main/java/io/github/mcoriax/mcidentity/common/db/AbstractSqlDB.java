@@ -2,11 +2,7 @@ package io.github.mcoriax.mcidentity.common.db;
 
 import com.zaxxer.hikari.HikariDataSource;
 import io.github.mcoriax.mcidentity.api.db.IMCIdentityDB;
-import io.github.mcoriax.mcidentity.api.model.ActionType;
 import io.github.mcoriax.mcidentity.api.model.PlayerStats;
-import io.github.mcoriax.mcidentity.api.model.Profession;
-import io.github.mcoriax.mcidentity.api.model.ProfessionProgress;
-import io.github.mcoriax.mcidentity.common.model.ConfiguredProfession;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -119,53 +115,11 @@ public abstract class AbstractSqlDB implements IMCIdentityDB {
      */
     abstract InsertIgnoreStatements insertIgnoreStatements();
 
-    /**
-     * Supplies the upsert of the worn profession with (player_uuid,
-     * active_profession) parameters.
-     * @return The dialect-specific SQL.
-     */
-    protected abstract String upsertActiveProfessionSql();
-
-    /**
-     * Supplies the upsert of one profession's progress with (player_uuid,
-     * profession_code, current_level, exp) parameters.
-     * @return The dialect-specific SQL.
-     */
-    protected abstract String upsertProgressSql();
-
     /** {@inheritDoc} */
     @Override
     public CompletableFuture<Void> initializeSchema() {
         return writeOrThrow(conn -> SqlSchema.apply(conn, schemaStatements(), this::isIgnorableSchemaError),
             "Failed to initialize the database schema");
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    public CompletableFuture<Void> createProfession(String systemCode, String displayName) {
-        String sql = insertIgnoreStatements().profession();
-        return write(conn -> {
-            try (PreparedStatement ps = conn.prepareStatement(sql)) {
-                ps.setString(1, systemCode);
-                ps.setString(2, displayName);
-                ps.executeUpdate();
-            }
-        });
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    public CompletableFuture<Collection<Profession>> getProfessions() {
-        return worker.read(Collections.emptyList(), () -> withResult(conn -> {
-            List<Profession> professions = new ArrayList<>();
-            String sql = "SELECT system_code, display_name FROM identity_professions";
-            try (PreparedStatement ps = conn.prepareStatement(sql); ResultSet rs = ps.executeQuery()) {
-                while (rs.next()) {
-                    professions.add(new ConfiguredProfession(rs.getString("system_code"), rs.getString("display_name")));
-                }
-            }
-            return professions;
-        }));
     }
 
     /** {@inheritDoc} */
@@ -179,60 +133,6 @@ public abstract class AbstractSqlDB implements IMCIdentityDB {
                 ps.executeUpdate();
             }
         }, "Failed to create the player's stats");
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    public CompletableFuture<Optional<ProfessionProgress>> getProgress(UUID playerUuid, String professionCode) {
-        return read(conn -> {
-            String sql = "SELECT current_level, exp FROM player_profession_progress WHERE player_uuid = ? AND profession_code = ?";
-            try (PreparedStatement ps = conn.prepareStatement(sql)) {
-                ps.setString(1, playerUuid.toString());
-                ps.setString(2, professionCode);
-                try (ResultSet rs = ps.executeQuery()) {
-                    if (rs.next()) {
-                        return Optional.of(SqlPlayerRows.readProgress(rs));
-                    }
-                }
-            }
-            return Optional.empty();
-        });
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    public CompletableFuture<Void> updateProgress(UUID playerUuid, String professionCode, ProfessionProgress progress) {
-        return write(conn -> {
-            try (PreparedStatement ps = conn.prepareStatement(upsertProgressSql())) {
-                ps.setString(1, playerUuid.toString());
-                ps.setString(2, professionCode);
-                ps.setInt(3, progress.getLevel());
-                ps.setInt(4, progress.getExp());
-                ps.executeUpdate();
-            }
-        });
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    public CompletableFuture<Boolean> replaceProgress(UUID playerUuid, String professionCode,
-                                                      Optional<ProfessionProgress> expected, ProfessionProgress progress) {
-        return read(conn -> {
-            String sql = expected.isEmpty() ? insertIgnoreStatements().progress()
-                : "UPDATE player_profession_progress SET current_level = ?, exp = ? "
-                    + "WHERE player_uuid = ? AND profession_code = ? AND current_level = ? AND exp = ?";
-            try (PreparedStatement ps = conn.prepareStatement(sql)) {
-                ps.setInt(1, progress.getLevel());
-                ps.setInt(2, progress.getExp());
-                ps.setString(3, playerUuid.toString());
-                ps.setString(4, professionCode);
-                if (expected.isPresent()) {
-                    ps.setInt(5, expected.get().getLevel());
-                    ps.setInt(6, expected.get().getExp());
-                }
-                return ps.executeUpdate() == 1;
-            }
-        });
     }
 
     @Override
@@ -273,49 +173,6 @@ public abstract class AbstractSqlDB implements IMCIdentityDB {
                 }
             }
             return 0;
-        });
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    public CompletableFuture<Optional<String>> getActiveProfession(UUID playerUuid) {
-        return read(conn -> {
-            String sql = "SELECT active_profession FROM player_professions WHERE player_uuid = ?";
-            try (PreparedStatement ps = conn.prepareStatement(sql)) {
-                ps.setString(1, playerUuid.toString());
-                try (ResultSet rs = ps.executeQuery()) {
-                    if (rs.next()) {
-                        return Optional.ofNullable(rs.getString("active_profession"));
-                    }
-                }
-            }
-            return Optional.empty();
-        });
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    public CompletableFuture<Void> setActiveProfession(UUID playerUuid, String professionCode) {
-        return write(conn -> {
-            try (PreparedStatement ps = conn.prepareStatement(upsertActiveProfessionSql())) {
-                ps.setString(1, playerUuid.toString());
-                ps.setString(2, professionCode);
-                ps.executeUpdate();
-            }
-        });
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    public CompletableFuture<Void> logAction(UUID playerUuid, String professionCode, ActionType actionType) {
-        return write(conn -> {
-            String sql = "INSERT INTO profession_logs (player_uuid, profession_code, action_type) VALUES (?, ?, ?)";
-            try (PreparedStatement ps = conn.prepareStatement(sql)) {
-                ps.setString(1, playerUuid.toString());
-                ps.setString(2, professionCode);
-                ps.setString(3, actionType.name());
-                ps.executeUpdate();
-            }
         });
     }
 

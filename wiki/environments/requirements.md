@@ -46,15 +46,9 @@ application.
 
 ## 3. Functional requirements
 
-- **Profession wearing.** Every player has one character, keyed by their own
-  UUID, with nine stats. They wear one profession at a time (the base `player`
-  profession when they wear nothing), and each profession keeps its own level and
-  EXP.
-- **Professions and custom EXP.** Professions are configurable, with action
-  based EXP rules and passive base leveling.
-- **Interactive GUIs.** A main menu and a profession list, bound to live data.
-- **Commands and permissions.** Every `/identity` subcommand and every profession
-  has its own permission node.
+- **Identity.** Every player has one character, keyed by their own UUID, with nine stats, stat points and
+  live health, food and energy.
+- **Commands and permissions.** Every `/identity` subcommand has its own permission node.
 - **Selectable storage.** Identity data lives in SQLite (default), MySQL,
   PostgreSQL, MongoDB, or the MCIdentity central server, all behind one
   `IMCIdentityDB` contract.
@@ -77,7 +71,7 @@ The full feature list is in [Key Features](../information/features.md); commands
   thread and is combined with RAM caching, keeping high population servers lag
   free.
 - **Resilience.** A storage failure is logged and never crashes gameplay. A read or
-  write that failed never replaces stored data, and earned EXP is stored later.
+  write that failed never replaces stored data,
   Storage start-up retries automatically.
 - **Security.** Administrative commands are permission gated, stat identifiers
   are validated against a fixed allow list, and central server calls are signed
@@ -92,14 +86,6 @@ The full feature list is in [Key Features](../information/features.md); commands
 - The plugin does not host the shared database itself; the central server
   ([`server-axum`](https://github.com/MCEngine/server-axum)) owns that
   when the `central` backend is used.
-- Skills, runes, and cosmetics are **out of scope**. They live in the
-  standalone [MCIdentitySkills](https://github.com/MCOriax/mcidentity-skills),
-  [MCIdentityRune](https://github.com/MCOriax/mcidentity-rune), and
-  [MCIdentityCosmetic](https://github.com/MCOriax/mcidentity-cosmetic) add-ons.
-  Each owns its own tables, keyed by the player UUID, and decides its own
-  profession restrictions. This plugin owns professions, stats, and session
-  management only.
+- Professions, sigils, skills, runes and cosmetics are **out of scope**. Each is an add-on of its own.
 - The inventory and ender chest of an identity need MCMultiverse or MCRealm, which
   keep the items.
-- The base `player` profession is hardcoded in memory and is intentionally not
-  configurable.

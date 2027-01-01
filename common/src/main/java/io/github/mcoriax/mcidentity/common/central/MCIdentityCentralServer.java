@@ -4,16 +4,10 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import io.github.mcengine.mclibs.common.central.CentralServerException;
-import io.github.mcengine.mclibs.common.http.RestClient;
 import io.github.mcoriax.mcidentity.api.db.IMCIdentityDB;
-import io.github.mcoriax.mcidentity.api.model.ActionType;
 import io.github.mcoriax.mcidentity.api.model.PlayerStats;
-import io.github.mcoriax.mcidentity.api.model.Profession;
-import io.github.mcoriax.mcidentity.api.model.ProfessionProgress;
 import io.github.mcoriax.mcidentity.common.db.StatKeys;
-import io.github.mcoriax.mcidentity.common.model.ConfiguredProfession;
 import io.github.mcoriax.mcidentity.common.model.PlayerStatsRecord;
-import io.github.mcoriax.mcidentity.common.model.ProfessionProgressRecord;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -72,28 +66,6 @@ public class MCIdentityCentralServer implements IMCIdentityDB {
 
     /** {@inheritDoc} */
     @Override
-    public CompletableFuture<Void> createProfession(String systemCode, String displayName) {
-        JsonObject body = new JsonObject();
-        body.addProperty("systemCode", systemCode);
-        body.addProperty("displayName", displayName);
-        return http.write("POST", "/v1/professions", body);
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    public CompletableFuture<Collection<Profession>> getProfessions() {
-        return http.read("/v1/professions", Collections.emptyList(), json -> {
-            List<Profession> professions = new ArrayList<>();
-            for (JsonElement element : json.getAsJsonArray()) {
-                JsonObject o = element.getAsJsonObject();
-                professions.add(new ConfiguredProfession(o.get("systemCode").getAsString(), o.get("displayName").getAsString()));
-            }
-            return professions;
-        });
-    }
-
-    /** {@inheritDoc} */
-    @Override
     public CompletableFuture<Void> createPlayer(UUID playerUuid, PlayerStats stats) {
         JsonObject body = new JsonObject();
         body.addProperty("playerUuid", playerUuid.toString());
@@ -103,32 +75,6 @@ public class MCIdentityCentralServer implements IMCIdentityDB {
                 throw new IllegalStateException("Failed to create the player on the central server: status " + response.statusCode());
             }
         });
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    public CompletableFuture<Optional<ProfessionProgress>> getProgress(UUID playerUuid, String professionCode) {
-        return http.readOrThrow(progressPath(playerUuid, professionCode), Optional.empty(), json -> {
-            JsonObject o = json.getAsJsonObject();
-            return Optional.of(new ProfessionProgressRecord(o.get("level").getAsInt(), o.get("exp").getAsInt()));
-        });
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    public CompletableFuture<Void> updateProgress(UUID playerUuid, String professionCode, ProfessionProgress progress) {
-        return http.write("PUT", progressPath(playerUuid, professionCode), toProgressJson(progress));
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    public CompletableFuture<Boolean> replaceProgress(UUID playerUuid, String professionCode,
-                                                      Optional<ProfessionProgress> expected, ProfessionProgress progress) {
-        JsonObject body = toProgressJson(progress);
-        // shortcut: the server has no "only when absent", so two servers that store the first progress at the
-        // same moment keep one of them; ask for such a flag when that matters.
-        expected.ifPresent(read -> body.add("expected", toProgressJson(read)));
-        return change("PUT", progressPath(playerUuid, professionCode), body).thenApply(Optional::isPresent);
     }
 
     @Override
@@ -173,31 +119,6 @@ public class MCIdentityCentralServer implements IMCIdentityDB {
 
     /** {@inheritDoc} */
     @Override
-    public CompletableFuture<Optional<String>> getActiveProfession(UUID playerUuid) {
-        return http.readOrThrow(PATH_PLAYERS + playerUuid + "/profession", Optional.empty(),
-            json -> Optional.of(json.getAsJsonObject().get("professionCode").getAsString()));
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    public CompletableFuture<Void> setActiveProfession(UUID playerUuid, String professionCode) {
-        JsonObject body = new JsonObject();
-        body.addProperty("professionCode", professionCode);
-        return http.write("PUT", PATH_PLAYERS + playerUuid + "/profession", body);
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    public CompletableFuture<Void> logAction(UUID playerUuid, String professionCode, ActionType actionType) {
-        JsonObject body = new JsonObject();
-        body.addProperty("playerUuid", playerUuid.toString());
-        body.addProperty("professionCode", professionCode);
-        body.addProperty("actionType", actionType.name());
-        return http.write("POST", "/v1/profession-logs", body);
-    }
-
-    /** {@inheritDoc} */
-    @Override
     public CompletableFuture<Void> updateStats(UUID playerUuid, PlayerStats stats) {
         return http.write("PUT", PATH_PLAYERS + playerUuid + PATH_STATS, toStatsJson(stats));
     }
@@ -228,24 +149,6 @@ public class MCIdentityCentralServer implements IMCIdentityDB {
     }
 
     // --- Internal helpers ---
-
-    /**
-     * Builds the path of one profession's progress.
-     * @param playerUuid The player's UUID.
-     * @param professionCode The profession's system code.
-     * @return The path.
-     */
-    private static String progressPath(UUID playerUuid, String professionCode) {
-        return PATH_PLAYERS + playerUuid + "/professions/"
-            + RestClient.encode(professionCode) + "/progress";
-    }
-
-    private static JsonObject toProgressJson(ProfessionProgress progress) {
-        JsonObject body = new JsonObject();
-        body.addProperty("level", progress.getLevel());
-        body.addProperty("exp", progress.getExp());
-        return body;
-    }
 
     /**
      * Writes stats as the JSON body the server expects.

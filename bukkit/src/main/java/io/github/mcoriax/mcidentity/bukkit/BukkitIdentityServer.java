@@ -3,9 +3,6 @@ package io.github.mcoriax.mcidentity.bukkit;
 import io.github.mcengine.mclibs.api.account.AccountInventories;
 import io.github.mcengine.mclibs.bukkit.settings.PluginSettings;
 import io.github.mcoriax.mcidentity.api.model.IdentityStorage;
-import io.github.mcoriax.mcidentity.bukkit.commands.utils.OpenIdentityGui;
-import io.github.mcoriax.mcidentity.bukkit.profession.ProfessionWearing;
-import io.github.mcoriax.mcidentity.common.BaseProfession;
 import io.github.mcoriax.mcidentity.common.IdentityServer;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
@@ -29,11 +26,6 @@ final class BukkitIdentityServer implements IdentityServer {
     }
 
     @Override
-    public void registerProfessions(Map<String, ?> professions) {
-        new ProfessionConfigLoader(lifecycle.provider(), lifecycle.plugin().getLogger()).load(professions);
-    }
-
-    @Override
     public Optional<AccountInventories> accountInventories() {
         return Optional.ofNullable(lifecycle.plugin().getServer().getServicesManager().load(AccountInventories.class));
     }
@@ -53,39 +45,8 @@ final class BukkitIdentityServer implements IdentityServer {
     }
 
     @Override
-    public void awardExp(UUID playerUuid, String action) {
-        onPlayer(playerUuid, player -> lifecycle.experience().awardExp(player, action));
-    }
-
-    @Override
-    public void awardExp(UUID playerUuid, String action, String targetType) {
-        onPlayer(playerUuid, player -> lifecycle.experience().awardExp(player, action, targetType));
-    }
-
-    @Override
-    public void awardExp(UUID playerUuid, int exp) {
-        onPlayer(playerUuid, player -> lifecycle.experience().awardExp(player, exp));
-    }
-
-    @Override
-    public void professionChanged(UUID playerUuid) {
-        onPlayer(playerUuid, player -> {
-            ProfessionWearing.refresh(lifecycle, player);
-            lifecycle.provider().startEffects(playerUuid);
-        });
-    }
-
-    @Override
-    public void levelChanged(UUID playerUuid, String professionCode, int from, int to) {
-        onPlayer(playerUuid, player -> {
-            for (int level = from + 1; level <= to; level++) {
-                player.sendMessage(ChatColor.GREEN + (BaseProfession.isBaseProfession(professionCode)
-                    ? "Your base Player profession is now level " + level + "!"
-                    : "Level Up! You are now level " + level + "!"));
-                lifecycle.provider().changeEffectLevel(playerUuid, professionCode, level);
-            }
-            OpenIdentityGui.refresh(lifecycle, player);
-        });
+    public void displayChanged(UUID playerUuid) {
+        onPlayer(playerUuid, player -> lifecycle.visuals().update(player));
     }
 
     private void onPlayer(UUID playerUuid, Consumer<Player> work) {
@@ -95,7 +56,7 @@ final class BukkitIdentityServer implements IdentityServer {
             return;
         }
         lifecycle.scheduler().runForEntity(player, () -> {
-            // A player who quit since then gets no effect that nothing would stop.
+            // A player who quit since then is left alone.
             if (player.isOnline()) {
                 work.accept(player);
             }

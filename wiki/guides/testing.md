@@ -10,11 +10,11 @@ To run the unit tests, use the following Gradle command:
 ./gradlew :common:test
 ```
 The tests cover:
-- The API (`MCIdentityProvider`): sessions, professions, effects and cooldowns
+- The API (`MCIdentityProvider`): sessions, stats and displays
 - The central server client (`MCIdentityCentralServer`), exercised against a stub HTTP server
 - Data serialization and session management logic.
 
-The `bukkit` module tests the EXP rewards and level-up math, the storage settings and
+The `bukkit` module tests combat and health rules, the storage settings and
 retries, and `plugin.yml`: every permission node the `/identity` command checks must be
 declared there, with a description and the right default. Run them with:
 ```bash

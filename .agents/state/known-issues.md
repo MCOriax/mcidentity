@@ -3,7 +3,7 @@ name: Known Issues
 description: Known bugs, limitations, and technical debt currently present in the repository.
 tags:
   - agents/state
-updated: 2026-12-25
+updated: 2026-12-30
 ---
 
 # Known Issues
@@ -21,13 +21,6 @@ updated: 2026-12-25
 - **Symptom:** No test sources. A change there is verified only by compilation.
 - **Workaround:** Run `./gradlew :common:test` and `./gradlew build`.
 - **Evidence:** [[module-isolation]]
-
-## EXP can be added twice after a lost answer ^lost-exp-answer
-
-- **Where:** `common/ExpLedger`
-- **Symptom:** When storage accepts EXP but the connection breaks before the answer, the next try adds it again. A level reached in the lost write gives no stat points.
-- **Workaround:** None. Closing it needs an operation id in the storage contract and on the central server.
-- **Evidence:** the `shortcut:` comment in `ExpLedger#addWaiting`
 
 ## Missing tag for 4.6.1 ^missing-tags
 

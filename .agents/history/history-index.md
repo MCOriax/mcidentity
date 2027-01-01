@@ -3,13 +3,14 @@ name: History Index
 description: Reverse-chronological index of all change records for this repository.
 tags:
   - agents/history
-updated: 2026-12-28
+updated: 2026-12-30
 ---
 
 # History Index
 
 ## 2026
 
+- 2026-12-30: [[2026-12-30-split-extensions|Split Into Extensions]]
 - 2026-12-28: [[2026-12-28-event-and-audit-log|Event and Audit Log]]
 - 2026-12-28: [[2026-12-28-command-visibility|Command Visibility]]
 - 2026-12-26: [[2026-12-26-database-professions|Professions in the Database, Identity Inventories]]

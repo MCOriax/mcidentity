@@ -1,15 +1,13 @@
 package io.github.mcoriax.mcidentity.bukkit.commands;
 
-import io.github.mcoriax.mcidentity.api.model.ActiveProfessionSession;
+import io.github.mcoriax.mcidentity.api.model.IdentitySession;
 import io.github.mcoriax.mcidentity.api.model.IdentityStorage;
 import io.github.mcoriax.mcidentity.bukkit.MCIdentityLifecycle;
 import io.github.mcoriax.mcidentity.bukkit.commands.utils.HandleStatsCommand;
 import io.github.mcoriax.mcidentity.bukkit.commands.utils.HandleStorageCommand;
-import io.github.mcoriax.mcidentity.bukkit.commands.utils.OpenIdentityGui;
-import io.github.mcoriax.mcidentity.bukkit.commands.utils.RenderProfessionInfo;
+import io.github.mcoriax.mcidentity.bukkit.commands.utils.RenderIdentityInfo;
 import io.github.mcoriax.mcidentity.bukkit.commands.utils.SendHelp;
 import io.github.mcoriax.mcidentity.bukkit.permission.Permissions;
-import io.github.mcoriax.mcidentity.bukkit.profession.ProfessionWearing;
 import org.bukkit.ChatColor;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
@@ -21,8 +19,7 @@ import java.util.Locale;
 import java.util.Optional;
 
 /**
- * The {@code /identity} command: the main GUI, help, check, stats, wearing
- * or unwearing a profession, and the storage of an identity.
+ * The {@code /identity} command: help, check, stats and the storage of an identity.
  */
 public class MCIdentityCommand implements CommandExecutor {
 
@@ -63,7 +60,7 @@ public class MCIdentityCommand implements CommandExecutor {
 
         if (args.length == 0) {
             if (permitted(player, Permissions.USE)) {
-                OpenIdentityGui.execute(lifecycle, player);
+                SendHelp.execute(lifecycle.provider(), player);
             }
             return true;
         }
@@ -81,8 +78,6 @@ public class MCIdentityCommand implements CommandExecutor {
             case "help" -> handled(() -> SendHelp.execute(lifecycle.provider(), player));
             case "check" -> handled(() -> handleCheck(player));
             case "stats" -> handled(() -> HandleStatsCommand.execute(lifecycle, player, args));
-            case "wear" -> handled(() -> handleWear(player, args));
-            case "unwear" -> handled(() -> ProfessionWearing.unwear(lifecycle, player, false));
             case "inventory", "enderchest" -> handled(() -> HandleStorageCommand.open(lifecycle.provider(), player,
                 Permissions.storage(subCommand).orElseThrow(), args));
             default -> false;
@@ -114,28 +109,15 @@ public class MCIdentityCommand implements CommandExecutor {
     }
 
     /**
-     * Handles {@code /identity wear <profession>}.
-     * @param player The player who issued the command.
-     * @param args The command arguments.
-     */
-    private void handleWear(Player player, String[] args) {
-        if (args.length < 2) {
-            player.sendMessage(ChatColor.RED + "Usage: /identity wear <profession>");
-            return;
-        }
-        ProfessionWearing.wear(lifecycle, player, args[1], false);
-    }
-
-    /**
-     * Handles {@code /identity check}, describing the worn profession and stats.
+     * Handles {@code /identity check}, describing the player's stats.
      * @param player The player who issued the command.
      */
     private void handleCheck(Player player) {
-        Optional<ActiveProfessionSession> session = lifecycle.provider().getSession(player.getUniqueId());
+        Optional<IdentitySession> session = lifecycle.provider().getSession(player.getUniqueId());
         if (session.isEmpty()) {
-            player.sendMessage(ChatColor.RED + "Your profession data is not loaded yet!");
+            player.sendMessage(ChatColor.RED + "Your identity is not loaded yet!");
             return;
         }
-        RenderProfessionInfo.execute(lifecycle, player, session.get());
+        RenderIdentityInfo.execute(player, session.get());
     }
 }

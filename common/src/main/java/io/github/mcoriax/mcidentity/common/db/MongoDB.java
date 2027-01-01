@@ -12,11 +12,7 @@ import com.mongodb.client.model.ReturnDocument;
 import com.mongodb.client.model.UpdateOptions;
 import com.mongodb.client.model.Updates;
 import io.github.mcoriax.mcidentity.api.db.IMCIdentityDB;
-import io.github.mcoriax.mcidentity.api.model.ActionType;
 import io.github.mcoriax.mcidentity.api.model.PlayerStats;
-import io.github.mcoriax.mcidentity.api.model.Profession;
-import io.github.mcoriax.mcidentity.api.model.ProfessionProgress;
-import io.github.mcoriax.mcidentity.common.model.ConfiguredProfession;
 import org.bson.Document;
 import org.bson.conversions.Bson;
 
@@ -31,24 +27,12 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
 import java.util.logging.Logger;
 
-import static io.github.mcoriax.mcidentity.common.db.MongoDocuments.COLLECTION_ACTIVE;
-import static io.github.mcoriax.mcidentity.common.db.MongoDocuments.COLLECTION_LOGS;
-import static io.github.mcoriax.mcidentity.common.db.MongoDocuments.COLLECTION_PROFESSIONS;
-import static io.github.mcoriax.mcidentity.common.db.MongoDocuments.COLLECTION_PROGRESS;
 import static io.github.mcoriax.mcidentity.common.db.MongoDocuments.COLLECTION_STATS;
-import static io.github.mcoriax.mcidentity.common.db.MongoDocuments.FIELD_ACTIVE_PROFESSION;
-import static io.github.mcoriax.mcidentity.common.db.MongoDocuments.FIELD_DISPLAY_NAME;
-import static io.github.mcoriax.mcidentity.common.db.MongoDocuments.FIELD_EXP;
-import static io.github.mcoriax.mcidentity.common.db.MongoDocuments.FIELD_LEVEL;
-import static io.github.mcoriax.mcidentity.common.db.MongoDocuments.FIELD_SYSTEM_CODE;
 
 /**
  * MongoDB implementation of {@link IMCIdentityDB}.
  *
- * <p>Each player has one document in {@code player_stats} and one in
- * {@code player_professions}, both keyed by the player UUID, and one document
- * per profession they have worn in {@code player_profession_progress}. The
- * profession registry lives in {@code identity_professions}. Every operation
+ * <p>Each player has one document in {@code player_stats}, keyed by the player UUID. Every operation
  * runs asynchronously on a dedicated daemon executor.</p>
  *
  * <p>A failed call is logged and fails its future.</p>
@@ -105,28 +89,8 @@ public class MongoDB implements IMCIdentityDB {
     /** {@inheritDoc} */
     @Override
     public CompletableFuture<Void> initializeSchema() {
-        return worker.writeOrThrow(() -> MongoSchema.initialize(database), "Failed to initialize the MongoDB schema");
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    public CompletableFuture<Void> createProfession(String systemCode, String displayName) {
-        return worker.write(() -> database.getCollection(COLLECTION_PROFESSIONS).updateOne(
-            Filters.eq(FIELD_SYSTEM_CODE, systemCode),
-            new Document("$set", MongoDocuments.professionEntry(systemCode, displayName)),
-            new UpdateOptions().upsert(true)));
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    public CompletableFuture<Collection<Profession>> getProfessions() {
-        return worker.read(Collections.emptyList(), () -> {
-            List<Profession> professions = new ArrayList<>();
-            for (Document doc : database.getCollection(COLLECTION_PROFESSIONS).find()) {
-                professions.add(new ConfiguredProfession(doc.getString(FIELD_SYSTEM_CODE), doc.getString(FIELD_DISPLAY_NAME)));
-            }
-            return professions;
-        });
+        // Every document is keyed by the player UUID as its _id, so no index is needed.
+        return CompletableFuture.completedFuture(null);
     }
 
     /** {@inheritDoc} */
@@ -136,50 +100,6 @@ public class MongoDB implements IMCIdentityDB {
             MongoDocuments.byPlayer(playerUuid),
             new Document("$setOnInsert", MongoDocuments.toStatsDocument(stats)),
             new UpdateOptions().upsert(true)), "Failed to create the player's stats in MongoDB");
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    public CompletableFuture<Optional<ProfessionProgress>> getProgress(UUID playerUuid, String professionCode) {
-        return worker.readOrThrow(() -> {
-            Document doc = database.getCollection(COLLECTION_PROGRESS)
-                .find(MongoDocuments.byProgress(playerUuid, professionCode)).first();
-            return doc == null ? Optional.empty() : Optional.of(MongoDocuments.readProgress(doc));
-        });
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    public CompletableFuture<Void> updateProgress(UUID playerUuid, String professionCode, ProfessionProgress progress) {
-        return worker.write(() -> database.getCollection(COLLECTION_PROGRESS).updateOne(
-            MongoDocuments.byProgress(playerUuid, professionCode),
-            new Document("$set", MongoDocuments.toProgressDocument(progress)),
-            new UpdateOptions().upsert(true)));
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    public CompletableFuture<Boolean> replaceProgress(UUID playerUuid, String professionCode,
-                                                      Optional<ProfessionProgress> expected, ProfessionProgress progress) {
-        return worker.readOrThrow(() -> expected.isEmpty() ? insertProgress(playerUuid, professionCode, progress)
-            : database.getCollection(COLLECTION_PROGRESS).updateOne(
-                Filters.and(MongoDocuments.byProgress(playerUuid, professionCode),
-                    Filters.eq(FIELD_LEVEL, expected.get().getLevel()), Filters.eq(FIELD_EXP, expected.get().getExp())),
-                new Document("$set", MongoDocuments.toProgressDocument(progress))).getMatchedCount() == 1);
-    }
-
-    private boolean insertProgress(UUID playerUuid, String professionCode, ProfessionProgress progress) {
-        try {
-            return database.getCollection(COLLECTION_PROGRESS).updateOne(
-                MongoDocuments.byProgress(playerUuid, professionCode),
-                new Document("$setOnInsert", MongoDocuments.toProgressDocument(progress)),
-                new UpdateOptions().upsert(true)).getUpsertedId() != null;
-        } catch (MongoWriteException e) {
-            if (e.getCode() == DUPLICATE_KEY) {
-                return false;
-            }
-            throw e;
-        }
     }
 
     /** {@inheritDoc} */
@@ -217,31 +137,6 @@ public class MongoDB implements IMCIdentityDB {
             Document doc = database.getCollection(COLLECTION_STATS).find(MongoDocuments.byPlayer(playerUuid)).first();
             return doc == null ? 0 : doc.getInteger(statKey, 0);
         });
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    public CompletableFuture<Optional<String>> getActiveProfession(UUID playerUuid) {
-        return worker.readOrThrow(() -> {
-            Document doc = database.getCollection(COLLECTION_ACTIVE).find(MongoDocuments.byPlayer(playerUuid)).first();
-            return doc == null ? Optional.empty() : Optional.ofNullable(doc.getString(FIELD_ACTIVE_PROFESSION));
-        });
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    public CompletableFuture<Void> setActiveProfession(UUID playerUuid, String professionCode) {
-        return worker.write(() -> database.getCollection(COLLECTION_ACTIVE).updateOne(
-            MongoDocuments.byPlayer(playerUuid),
-            new Document("$set", MongoDocuments.activeProfession(professionCode)),
-            new UpdateOptions().upsert(true)));
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    public CompletableFuture<Void> logAction(UUID playerUuid, String professionCode, ActionType actionType) {
-        return worker.write(() -> database.getCollection(COLLECTION_LOGS)
-            .insertOne(MongoDocuments.logEntry(playerUuid, professionCode, actionType)));
     }
 
     /** {@inheritDoc} */

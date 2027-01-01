@@ -1,6 +1,6 @@
 package io.github.mcoriax.mcidentity.common;
 
-import io.github.mcoriax.mcidentity.api.model.ActiveProfessionSession;
+import io.github.mcoriax.mcidentity.api.model.IdentitySession;
 
 import java.util.Map;
 import java.util.Optional;
@@ -9,7 +9,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.UnaryOperator;
 
 /**
- * The RAM cache of the profession every online player wears, with its progress
+ * The RAM cache of every online player
  * and the player's stats.
  *
  * <p>Internal: {@link MCIdentityProvider} owns the one instance and is the way in.</p>
@@ -24,13 +24,13 @@ final class SessionCache {
     /**
      * The session each online player currently holds, keyed by player UUID.
      */
-    private final Map<UUID, ActiveProfessionSession> sessions = new ConcurrentHashMap<>();
+    private final Map<UUID, IdentitySession> sessions = new ConcurrentHashMap<>();
 
     /**
      * Adds or replaces a player's session.
      * @param session The session to store.
      */
-    void put(ActiveProfessionSession session) {
+    void put(IdentitySession session) {
         sessions.put(session.playerUuid(), session);
     }
 
@@ -47,7 +47,7 @@ final class SessionCache {
      * @param playerUuid The UUID of the player.
      * @return The session, or empty when the player has none cached.
      */
-    Optional<ActiveProfessionSession> get(UUID playerUuid) {
+    Optional<IdentitySession> get(UUID playerUuid) {
         return Optional.ofNullable(sessions.get(playerUuid));
     }
 
@@ -57,7 +57,7 @@ final class SessionCache {
      * @param playerUuid The UUID of the player.
      * @param change Produces the replacement from the current session.
      */
-    void update(UUID playerUuid, UnaryOperator<ActiveProfessionSession> change) {
+    void update(UUID playerUuid, UnaryOperator<IdentitySession> change) {
         sessions.computeIfPresent(playerUuid, (uuid, session) -> change.apply(session));
     }
 }

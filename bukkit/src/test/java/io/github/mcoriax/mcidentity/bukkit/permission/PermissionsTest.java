@@ -25,7 +25,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /**
  * Proves every node {@link Permissions} checks is declared in
  * {@code plugin.yml}, that the wildcard lists every child, and how the
- * profession wearing nodes are checked.
+ * storage nodes are checked.
  */
 class PermissionsTest {
 
@@ -107,34 +107,18 @@ class PermissionsTest {
         for (IdentityStorage storage : IdentityStorage.values()) {
             assertTrue(all.getBoolean(Permissions.setNode(storage)), "wildcard misses " + Permissions.setNode(storage));
         }
-        assertTrue(all.getBoolean(Permissions.PROFESSION_ALL), "wildcard misses " + Permissions.PROFESSION_ALL);
     }
 
     @Test
     void grantsChecksTheNodeItself() {
-        Permissible player = holding(Permissions.WEAR);
+        Permissible player = holding(Permissions.CHECK);
 
-        assertTrue(Permissions.grants(player, Permissions.WEAR));
-        assertFalse(Permissions.grants(player, Permissions.UNWEAR));
-    }
-
-    @Test
-    void wearingNeedsTheWildcardOrTheProfessionNode() {
-        Permissible everything = holding(Permissions.PROFESSION_ALL);
-        Permissible minerOnly = holding("mcoriax.mcidentity.profession.miner");
-        Permissible nothing = holding();
-
-        assertTrue(Permissions.canWear(everything, "fighter"));
-        assertTrue(Permissions.canWear(minerOnly, "miner"));
-        assertFalse(Permissions.canWear(minerOnly, "fighter"));
-        assertTrue(Permissions.canWear(nothing, "player"), "the base profession is always wearable");
-        assertFalse(Permissions.canWear(nothing, "miner"));
+        assertTrue(Permissions.grants(player, Permissions.CHECK));
+        assertFalse(Permissions.grants(player, Permissions.STATS));
     }
 
     @Test
     void everySubCommandHasItsOwnNode() {
         assertEquals(Permissions.SUB_COMMANDS.size(), Set.copyOf(Permissions.SUB_COMMANDS.values()).size());
-        assertEquals(Permissions.WEAR, Permissions.SUB_COMMANDS.get("wear"));
-        assertEquals(Permissions.UNWEAR, Permissions.SUB_COMMANDS.get("unwear"));
     }
 }

@@ -1,6 +1,6 @@
 package io.github.mcoriax.mcidentity.bukkit.util;
 
-import io.github.mcoriax.mcidentity.api.model.ActiveProfessionSession;
+import io.github.mcoriax.mcidentity.api.model.IdentitySession;
 import org.bukkit.NamespacedKey;
 import org.bukkit.entity.Player;
 import org.bukkit.persistence.PersistentDataContainer;
@@ -27,7 +27,7 @@ public final class LiveValues {
      * @param player The player.
      * @param session The player's session.
      */
-    public static void save(Player player, ActiveProfessionSession session) {
+    public static void save(Player player, IdentitySession session) {
         PersistentDataContainer data = player.getPersistentDataContainer();
         data.set(HEALTH, PersistentDataType.DOUBLE, healthOf(player, session));
         data.set(ENERGY, PersistentDataType.DOUBLE, session.currentEnergy());
@@ -39,7 +39,7 @@ public final class LiveValues {
      * @param player The player.
      * @return Puts the values into a session. A value that was never saved stays full.
      */
-    public static UnaryOperator<ActiveProfessionSession> read(Player player) {
+    public static UnaryOperator<IdentitySession> read(Player player) {
         PersistentDataContainer data = player.getPersistentDataContainer();
         Double health = data.get(HEALTH, PersistentDataType.DOUBLE);
         Double energy = data.get(ENERGY, PersistentDataType.DOUBLE);
@@ -61,7 +61,7 @@ public final class LiveValues {
      * @param session The player's session.
      * @return The health, out of the player's health stat.
      */
-    public static double healthOf(Player player, ActiveProfessionSession session) {
+    public static double healthOf(Player player, IdentitySession session) {
         double max = session.stats().getHealth();
         double health = session.currentHealth() > 0
             ? session.currentHealth() : player.getHealth() / maxHealthBar(player) * max;

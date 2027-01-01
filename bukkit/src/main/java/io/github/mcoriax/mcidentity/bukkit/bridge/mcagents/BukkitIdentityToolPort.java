@@ -1,9 +1,7 @@
 package io.github.mcoriax.mcidentity.bukkit.bridge.mcagents;
 
-import io.github.mcoriax.mcidentity.api.model.ActiveProfessionSession;
+import io.github.mcoriax.mcidentity.api.model.IdentitySession;
 import io.github.mcoriax.mcidentity.api.model.PlayerStats;
-import io.github.mcoriax.mcidentity.api.model.ProfessionDefinition;
-import io.github.mcoriax.mcidentity.common.BaseProfession;
 import io.github.mcoriax.mcidentity.common.MCIdentityProvider;
 import io.github.mcoriax.mcidentity.tools.IdentitySnapshot;
 import io.github.mcoriax.mcidentity.tools.IdentityToolPort;
@@ -17,7 +15,7 @@ import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 
 /**
- * Serves the profession tools from the RAM session cache.
+ * Serves the identity tools from the RAM session cache.
  *
  * <p>Every read goes through {@link MCIdentityProvider}, whose RAM sessions are
  * concurrent and safe to read from any thread, so a tool call never reaches the
@@ -68,18 +66,9 @@ public final class BukkitIdentityToolPort implements IdentityToolPort {
      * @param session The cached session.
      * @return The snapshot.
      */
-    private IdentitySnapshot snapshot(ActiveProfessionSession session) {
-        String code = session.professionCode();
-        ProfessionDefinition profession = provider.getProfession(code);
+    private IdentitySnapshot snapshot(IdentitySession session) {
         PlayerStats stats = session.stats();
         return new IdentitySnapshot(
-            code,
-            profession.displayName(),
-            BaseProfession.isBaseProfession(code),
-            session.progress().getLevel(),
-            profession.maxLevel(),
-            session.progress().getExp(),
-            profession.expPerLevel(),
             stats.getStatPoints(),
             stats(stats),
             session.currentHealth(),

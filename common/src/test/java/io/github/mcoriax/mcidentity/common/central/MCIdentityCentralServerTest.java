@@ -5,11 +5,8 @@ import java.util.Map;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.sun.net.httpserver.HttpServer;
-import io.github.mcoriax.mcidentity.api.model.ActionType;
 import io.github.mcoriax.mcidentity.api.model.PlayerStats;
-import io.github.mcoriax.mcidentity.api.model.ProfessionProgress;
 import io.github.mcoriax.mcidentity.common.model.PlayerStatsRecord;
-import io.github.mcoriax.mcidentity.common.model.ProfessionProgressRecord;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -18,7 +15,6 @@ import java.io.IOException;
 import java.io.OutputStream;
 import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
-import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.ExecutionException;
@@ -94,13 +90,6 @@ class MCIdentityCentralServerTest {
         server.stop(0);
     }
 
-    @Test
-    void aSpaceInAProfessionCodeStaysASpace() throws Exception {
-        responseStatus = 404;
-        client.getProgress(UUID.randomUUID(), "holy knight").get();
-        assertTrue(onlyRequest().path().endsWith("/professions/holy knight/progress"), onlyRequest().path());
-    }
-
     /**
      * Returns the single request the test expects the client to have sent.
      * @return The captured request.
@@ -124,26 +113,9 @@ class MCIdentityCentralServerTest {
     }
 
     @Test
-    void createProfessionSendsAuthorizedJson() throws Exception {
-        responseStatus = 204;
-        responseBody = "";
-        client.createProfession("archer", "Archer").get();
-
-        CapturedRequest request = onlyRequest();
-        assertEquals("POST", request.method());
-        assertEquals("/v1/professions", request.path());
-        assertEquals("Bearer secret-token", request.auth());
-        JsonObject body = JsonParser.parseString(request.body()).getAsJsonObject();
-        assertEquals("archer", body.get("systemCode").getAsString());
-        assertEquals("Archer", body.get("displayName").getAsString());
-    }
-
-    @Test
     void playerReadsFailWhenServerUnreachable() throws Exception {
         MCIdentityCentralServer offline = new MCIdentityCentralServer("http://127.0.0.1:1", "secret-token", 1);
-        assertTrue(offline.getProfessions().get().isEmpty());
         assertThrows(ExecutionException.class, () -> offline.getStat(UUID.randomUUID(), "energy").get());
-        assertThrows(ExecutionException.class, () -> offline.getProgress(UUID.randomUUID(), "miner").get());
         offline.shutdown();
     }
 
@@ -199,66 +171,6 @@ class MCIdentityCentralServerTest {
     }
 
     @Test
-    void activeProfessionRoundTrip() throws Exception {
-        UUID player = UUID.randomUUID();
-        responseBody = "{\"professionCode\":\"miner\"}";
-        assertEquals(Optional.of("miner"), client.getActiveProfession(player).get());
-        assertEquals("/v1/players/" + player + "/profession", onlyRequest().path());
-
-        requests.clear();
-        responseStatus = 204;
-        responseBody = "";
-        client.setActiveProfession(player, "fighter").get();
-        CapturedRequest request = onlyRequest();
-        assertEquals("PUT", request.method());
-        assertEquals("fighter", JsonParser.parseString(request.body()).getAsJsonObject().get("professionCode").getAsString());
-    }
-
-    @Test
-    void activeProfessionMissingIsEmpty() throws Exception {
-        responseStatus = 404;
-        responseBody = "{\"error\":\"Not found\"}";
-        assertTrue(client.getActiveProfession(UUID.randomUUID()).get().isEmpty());
-    }
-
-    @Test
-    void progressRoundTrip() throws Exception {
-        UUID player = UUID.randomUUID();
-        responseBody = "{\"level\":5,\"exp\":12}";
-        ProfessionProgress progress = client.getProgress(player, "miner").get().orElseThrow();
-        assertEquals(5, progress.getLevel());
-        assertEquals(12, progress.getExp());
-        assertEquals("/v1/players/" + player + "/professions/miner/progress", onlyRequest().path());
-
-        requests.clear();
-        responseStatus = 204;
-        responseBody = "";
-        client.updateProgress(player, "miner", new ProfessionProgressRecord(6, 0)).get();
-        CapturedRequest request = onlyRequest();
-        assertEquals("PUT", request.method());
-        assertEquals(6, JsonParser.parseString(request.body()).getAsJsonObject().get("level").getAsInt());
-    }
-
-    @Test
-    void replaceProgressSendsWhatWasRead() throws Exception {
-        UUID player = UUID.randomUUID();
-        Optional<ProfessionProgress> read = Optional.of(new ProfessionProgressRecord(5, 12));
-        responseStatus = 204;
-        responseBody = "";
-        assertTrue(client.replaceProgress(player, "miner", read, new ProfessionProgressRecord(6, 0)).get());
-        JsonObject body = JsonParser.parseString(onlyRequest().body()).getAsJsonObject();
-        assertEquals(6, body.get("level").getAsInt());
-        assertEquals(5, body.getAsJsonObject("expected").get("level").getAsInt());
-        assertEquals(12, body.getAsJsonObject("expected").get("exp").getAsInt());
-
-        responseStatus = 409;
-        assertFalse(client.replaceProgress(player, "miner", read, new ProfessionProgressRecord(6, 0)).get());
-        responseStatus = 500;
-        assertThrows(ExecutionException.class,
-            () -> client.replaceProgress(player, "miner", read, new ProfessionProgressRecord(6, 0)).get());
-    }
-
-    @Test
     void changeStatsSendsAllChangesAtOnce() throws Exception {
         UUID player = UUID.randomUUID();
         responseBody = "{\"statPoints\":4,\"energy\":1,\"health\":2,\"food\":3,\"strength\":9,\"defense\":5,"
@@ -274,20 +186,6 @@ class MCIdentityCentralServerTest {
 
         responseStatus = 409;
         assertTrue(client.changeStats(player, Map.of("stat_points", -5)).get().isEmpty());
-    }
-
-    @Test
-    void logActionPostsAuditEntry() throws Exception {
-        UUID player = UUID.randomUUID();
-        responseStatus = 201;
-        client.logAction(player, "miner", ActionType.EQUIP).get();
-
-        CapturedRequest request = onlyRequest();
-        assertEquals("/v1/profession-logs", request.path());
-        JsonObject body = JsonParser.parseString(request.body()).getAsJsonObject();
-        assertEquals(player.toString(), body.get("playerUuid").getAsString());
-        assertEquals("miner", body.get("professionCode").getAsString());
-        assertEquals("EQUIP", body.get("actionType").getAsString());
     }
 
     @Test

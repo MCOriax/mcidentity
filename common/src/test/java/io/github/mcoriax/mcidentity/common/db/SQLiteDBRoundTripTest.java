@@ -3,12 +3,8 @@ package io.github.mcoriax.mcidentity.common.db;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import java.util.Map;
-import io.github.mcoriax.mcidentity.api.model.ActionType;
 import io.github.mcoriax.mcidentity.api.model.PlayerStats;
-import io.github.mcoriax.mcidentity.api.model.Profession;
-import io.github.mcoriax.mcidentity.api.model.ProfessionProgress;
 import io.github.mcoriax.mcidentity.common.model.PlayerStatsRecord;
-import io.github.mcoriax.mcidentity.common.model.ProfessionProgressRecord;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -18,10 +14,6 @@ import org.junit.jupiter.api.io.TempDir;
 import java.nio.file.Path;
 import java.sql.Connection;
 import java.sql.DriverManager;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.util.Collection;
-import java.util.Optional;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
@@ -66,16 +58,6 @@ class SQLiteDBRoundTripTest {
     }
 
     @Test
-    @DisplayName("Professions are registered once and listed")
-    void professions() {
-        db.createProfession("miner", "Miner").join();
-        db.createProfession("miner", "Miner again").join();
-
-        Collection<Profession> professions = db.getProfessions().join();
-        assertEquals(1, professions.stream().filter(p -> p.getSystemCode().equals("miner")).count());
-    }
-
-    @Test
     @DisplayName("createPlayer stores the starting stats once and never overwrites them")
     void createPlayerIsInsertOnly() {
         db.createPlayer(playerId, stats(0)).join();
@@ -101,48 +83,6 @@ class SQLiteDBRoundTripTest {
     }
 
     @Test
-    @DisplayName("The worn profession is empty until set, then replaced in place")
-    void activeProfession() {
-        assertTrue(db.getActiveProfession(playerId).join().isEmpty());
-
-        db.setActiveProfession(playerId, "miner").join();
-        assertEquals(Optional.of("miner"), db.getActiveProfession(playerId).join());
-
-        db.setActiveProfession(playerId, "fighter").join();
-        assertEquals(Optional.of("fighter"), db.getActiveProfession(playerId).join());
-    }
-
-    @Test
-    @DisplayName("Progress is kept per profession")
-    void progressPerProfession() {
-        assertTrue(db.getProgress(playerId, "miner").join().isEmpty());
-
-        db.updateProgress(playerId, "miner", new ProfessionProgressRecord(4, 30)).join();
-        db.updateProgress(playerId, "fighter", new ProfessionProgressRecord(2, 5)).join();
-        db.updateProgress(playerId, "miner", new ProfessionProgressRecord(5, 1)).join();
-
-        ProfessionProgress miner = db.getProgress(playerId, "miner").join().orElseThrow();
-        ProfessionProgress fighter = db.getProgress(playerId, "fighter").join().orElseThrow();
-        assertEquals(5, miner.getLevel());
-        assertEquals(1, miner.getExp());
-        assertEquals(2, fighter.getLevel());
-    }
-
-    @Test
-    @DisplayName("Progress is replaced only while it is what the caller read")
-    void replaceProgress() {
-        ProfessionProgress first = new ProfessionProgressRecord(1, 5);
-        ProfessionProgress second = new ProfessionProgressRecord(2, 0);
-
-        assertTrue(db.replaceProgress(playerId, "miner", Optional.empty(), first).join());
-        assertFalse(db.replaceProgress(playerId, "miner", Optional.empty(), second).join());
-        assertFalse(db.replaceProgress(playerId, "miner", Optional.of(second), second).join());
-        assertTrue(db.replaceProgress(playerId, "miner", Optional.of(first), second).join());
-
-        assertEquals(2, db.getProgress(playerId, "miner").join().orElseThrow().getLevel());
-    }
-
-    @Test
     @DisplayName("Several stats change together or not at all")
     void changeStats() {
         assertTrue(db.changeStats(playerId, Map.of("stat_points", 1)).join().isEmpty());
@@ -161,25 +101,9 @@ class SQLiteDBRoundTripTest {
     @DisplayName("A read that fails does not look like an empty answer")
     void failedReadFails() throws Exception {
         try (Connection conn = DriverManager.getConnection("jdbc:sqlite:" + file)) {
-            conn.createStatement().execute("DROP TABLE player_profession_progress");
+            conn.createStatement().execute("DROP TABLE player_stats");
         }
-        assertThrows(java.util.concurrent.CompletionException.class, () -> db.getProgress(playerId, "miner").join());
+        assertThrows(java.util.concurrent.CompletionException.class, () -> db.getStats(playerId).join());
     }
 
-    @Test
-    @DisplayName("Profession changes are logged with the player UUID")
-    void logAction() throws Exception {
-        db.logAction(playerId, "miner", ActionType.EQUIP).join();
-        db.logAction(playerId, "miner", ActionType.UNEQUIP).join();
-
-        try (Connection conn = DriverManager.getConnection("jdbc:sqlite:" + file);
-             PreparedStatement ps = conn.prepareStatement(
-                 "SELECT COUNT(*) FROM profession_logs WHERE player_uuid = ? AND profession_code = 'miner'")) {
-            ps.setString(1, playerId.toString());
-            try (ResultSet rs = ps.executeQuery()) {
-                assertTrue(rs.next());
-                assertEquals(2, rs.getInt(1));
-            }
-        }
-    }
 }
