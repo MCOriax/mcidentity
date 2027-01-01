@@ -1,9 +1,7 @@
 package io.github.mcoriax.mcidentity.bukkit.tabcompleter;
 
-import io.github.mcoriax.mcidentity.api.model.ProfessionDefinition;
 import io.github.mcoriax.mcidentity.bukkit.commands.utils.HandleStorageCommand;
 import io.github.mcoriax.mcidentity.bukkit.permission.Permissions;
-import io.github.mcoriax.mcidentity.common.MCIdentityProvider;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
 import org.bukkit.command.TabCompleter;
@@ -44,16 +42,6 @@ public class MCIdentityTabCompleter implements TabCompleter {
     public static final List<String> STAT_NAMES = List.of(
         "health", "energy", "strength", "defense", "wisdom",
         "luck", "agility", "resilience", "food");
-
-    private final MCIdentityProvider provider;
-
-    /**
-     * Creates the tab completion.
-     * @param provider The provider.
-     */
-    public MCIdentityTabCompleter(MCIdentityProvider provider) {
-        this.provider = provider;
-    }
 
     /**
      * Provides tab completion for the /identity command.
@@ -111,10 +99,9 @@ public class MCIdentityTabCompleter implements TabCompleter {
      * @param args The command arguments.
      * @return The matching suggestions.
      */
-    private List<String> completeSecondArgument(CommandSender sender, String[] args) {
+    private static List<String> completeSecondArgument(CommandSender sender, String[] args) {
         return switch (args[0].toLowerCase(Locale.ROOT)) {
             case SUB_STATS -> startingWith(Arrays.asList("get", ADD), args[1]);
-            case "wear" -> startingWith(wearableProfessions(sender), args[1]);
             default -> maySwitch(sender, args[0]) ? startingWith(List.of(HandleStorageCommand.SET), args[1]) : new ArrayList<>();
         };
     }
@@ -145,19 +132,6 @@ public class MCIdentityTabCompleter implements TabCompleter {
             return Arrays.asList(AMOUNT_PLACEHOLDER);
         }
         return new ArrayList<>();
-    }
-
-    /**
-     * Lists the registered professions the sender may wear.
-     * @param sender The command sender.
-     * @return The profession codes.
-     */
-    private List<String> wearableProfessions(CommandSender sender) {
-        return provider.getProfessions().stream()
-                .map(ProfessionDefinition::code)
-                .filter(code -> Permissions.canWear(sender, code))
-                .sorted()
-                .collect(Collectors.toList());
     }
 
     /**

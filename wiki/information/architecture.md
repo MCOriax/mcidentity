@@ -49,10 +49,8 @@ Higher modules depend on lower ones, never the reverse. The pure Java modules
 
 Pure Java contracts: interfaces and models only, no implementation.
 
-- `api/model` — domain model interfaces and value types (`PlayerStats`,
-  `ProfessionProgress`, `ActiveProfessionSession`, `ProfessionDefinition`, `Profession`,
-  `ActionType`).
-- `api/effect` — `ProfessionEffect`, the contract of an effect another plugin adds.
+- `api/model` — `PlayerStats`, `IdentitySession`, `IdentityStorage`.
+- `api/display` — `IdentityDisplay`, what an add-on shows on the action bar and before names.
 - `api/db` — the `IMCIdentityDB` persistence contract.
 
 ### `common` — [`common/`](../../common/)
@@ -60,23 +58,18 @@ Pure Java contracts: interfaces and models only, no implementation.
 The cross platform data layer with selectable storage backends.
 
 - `common` — `MCIdentityProvider`, the whole API, and the package-private classes that do
-  its work: `PlayerCharacters` (storage and session in step), `ProfessionEffects`,
-  `ProfessionStorage`, `DatabaseFactory`, `SessionCache`, `ProfessionRegistry` and
-  `PlayerStateStore`; `OrderedPlayerDB`, which saves the changes of one player in order
-  through `PlayerQueue`; `IdentityServer`, what it asks of the server;
-  and `BaseProfession` (the hardcoded `player` profession).
-- `common/model` — the model implementations every backend returns:
-  `PlayerStatsRecord`, `ProfessionProgressRecord`, and `ConfiguredProfession`
-  (the code and name of a stored profession).
+  its work: `PlayerCharacters` (storage and session in step), `DatabaseFactory`, `SessionCache` and
+  `DisplayRegistry`; `OrderedPlayerDB`, which saves the changes of one player in order
+  through `PlayerQueue`; and `IdentityServer`, what it asks of the server.
+- `common/model` — `PlayerStatsRecord`.
 - `common/central` — `MCIdentityCentralServer`, the `IMCIdentityDB`
   implementation that calls the central REST server over a pooled `HttpClient`.
 - `common/db` — `StatKeys` (the shared stat allow list), `AbstractSqlDB`, and
   the `SQLiteDB`, `MySQLDB`, `PostgreSQLDB`, and `MongoDB` backends.
   `AbstractSqlDB` keeps the connections open in a pool and delegates to package-private helpers, one job each:
-  `SqlSchema` (retired-table drops, migrations, DDL), `SqlIdentityRows` (inserts and
+  `SqlSchema` (retired-table drops, migrations, DDL), `SqlPlayerRows` (inserts and
   row reads), and `StatStatements` (the per-stat statements rendered from the allow
-  list). `MongoDB` keeps its document layout and mappings in `MongoDocuments` and its
-  start-up drops and indexes in `MongoSchema`.
+  list). `MongoDB` keeps its document layout and mappings in `MongoDocuments`.
 - `DatabaseWorker` in `common/db` runs a backend's work on its own threads, and
   `CentralStorageClient` in `common/central` sends the central server requests. Both
   are public, because the add-ons use them too.
@@ -136,7 +129,7 @@ Storage is selected with `database.type` in the settings and hidden behind the
 - `SQLiteDB`, `MySQLDB`, and `PostgreSQLDB` share their query logic through
   `AbstractSqlDB` and differ only in schema DDL and upsert dialect.
 - `MongoDB` stores each identity as a single document with embedded properties,
-  stats, and session state.
+  and stats.
 - `MCIdentityCentralServer` implements the same contract by sending asynchronous
   JSON requests over one pooled HTTP client, carrying the bearer token from
   `central_server.token`.
@@ -153,21 +146,16 @@ for the table list and backend configuration.
 The `bukkit` module holds everything that touches the server API:
 
 - `bukkit` — `MCIdentityLifecycle`, which the plugin class starts: the enable and disable order and the
-  services every other class uses. `ProfessionConfigLoader` reads the professions of the settings, its own
-  and those of an add-on, and `BukkitIdentityServer` does the server work of the provider.
+  services every other class uses. `BukkitIdentityServer` does the server work of the provider.
 - `bukkit/config` and `bukkit/storage` — `DatabaseOptions` reads the connection settings
   and `StorageRetry` repeats the storage start-up until it succeeds. Add-ons use both.
 - `bukkit/commands` (+ `utils`) — the `/identity` command executor and its per
   subcommand helpers; `bukkit/tabcompleter` provides tab completion.
-- `bukkit/listeners` (+ `utils`) — the EXP listeners by theme, the lifecycle, stats,
-  name tag and respawn listeners, and the cold boot login protection of the central server.
-- `bukkit/visual` — `IdentityVisuals`, the action bar, name tag, health and food bars.
-- `bukkit/event` — custom `MCIdentity*Event` and `MCProfession*Event` types
-  fired for third party plugins.
-- `bukkit/profession` — `ProfessionWearing`, the single entry point that wears
-  and unwears a profession.
-- `bukkit/util` — experience math, the buffered passive base profession EXP
-  service and cooldown tracking.
+- `bukkit/listeners` (+ `utils`) — the lifecycle, stats, combat stat and respawn listeners, and the cold boot
+  login protection of the central server.
+- `bukkit/visual` — `IdentityVisuals`, the action bar, name tags, health and food bars.
+- `bukkit/event` — `MCIdentityStatAddEvent` and `MCIdentityDodgeEvent`.
+- `bukkit/util` — the live health, energy and food of a player.
 
 ---
 
@@ -184,15 +172,11 @@ code runs unchanged on SpigotMC, PaperMC and Folia.
 
 - **Asynchronous storage.** Every storage operation runs off the main game
   thread on a dedicated worker pool, so the game thread is never blocked.
-- **RAM caching.** Player sessions and profession config are
+- **RAM caching.** Player sessions are
   cached in memory by `MCIdentityProvider` and synced back to storage.
 - **Safe failures.** A failed read or write is logged and changes nothing. A
-  failed read never counts as "no data", and earned EXP waits in memory until
-  storage accepts it.
-- **Shared storage.** Stats change by an amount, and progress is replaced only
-  when it is still what the plugin read, so several servers can use one storage.
-- **Buffered passive EXP.** Passive base leveling EXP is buffered per player
-  in memory and flushed to storage in bulk (every five minutes and on quit).
+  failed read never counts as "no data", and a failed write leaves the cached value as stored.
+- **Shared storage.** Stats change by an amount, so several servers can use one storage.
 - **Cold boot protection.** With the `central` backend, pre login pings run on
   the async login thread and retry storage initialization automatically, so a
   cold started central server delays startup instead of breaking it.

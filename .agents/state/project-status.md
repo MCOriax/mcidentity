@@ -3,23 +3,22 @@ name: Project Status
 description: Current state of the MCIdentity repository, including implemented capabilities, build and test health, and versions, as last verified.
 tags:
   - agents/state
-updated: 2026-12-28
+updated: 2026-12-30
 ---
 
 # Project Status
 
 > [!abstract] Snapshot
-> MCIdentity is at `project-version` 8.1.0. It needs the MCLibs plugin at runtime. The build and tests pass. 8.1.0 has not been run on a live server.
+> MCIdentity is at `project-version` 9.0.0 and holds only the identity system. It needs the MCLibs plugin at runtime. 9.0.0 has not been run on a live server.
 
 ## Implemented Capabilities
 
-- Character per player keyed by player UUID with one worn profession: complete, see [[identity-data-model]]
+- Character per player keyed by player UUID with stats and live values: complete, see [[identity-data-model]]
 - Storage backends SQLite, MySQL, PostgreSQL, MongoDB and the central REST server: complete, see [[storage-abstraction]]
-- RAM session cache, EXP ledger and asynchronous writes, safe with several servers on one storage: complete, see [[ram-caching-rules]]
+- RAM session cache and asynchronous writes, safe with several servers on one storage: complete, see [[ram-caching-rules]]
 - Universal jar for SpigotMC, PaperMC and Folia from `build/libs/`: complete, see [[server-jar-export]]
-- Professions from the settings and from add-ons; none ships in the jar: complete, see [[0010-professions-and-identity-items]]
 - Inventory and ender chest of an identity, off by default: complete, see [[0010-professions-and-identity-items]]
-- One API file, with professions, effects and EXP actions from other plugins: complete, see [[0007-one-api-file]]
+- One API file, with displays from other plugins: complete, see [[0007-one-api-file]]
 - Published skills for users of the plugin in `skills/`: complete, see [[wiki-sync-rules]]
 - Storage helpers shared with the add-ons: complete, see [[0005-shared-code-from-mclibs]]
 - MCAgents tool definitions with permission nodes in `tools/`: complete, see [[repository-map]]

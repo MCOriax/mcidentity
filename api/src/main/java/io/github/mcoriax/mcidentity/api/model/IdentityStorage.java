@@ -1,7 +1,7 @@
 package io.github.mcoriax.mcidentity.api.model;
 
 /**
- * What an identity can own besides its profession. The server switches each on by itself, and both are off at first.
+ * What an identity can own besides its stats. The server switches each on by itself, and both are off at first.
  */
 public enum IdentityStorage {
 

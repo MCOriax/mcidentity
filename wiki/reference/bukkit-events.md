@@ -22,37 +22,6 @@ public abstract class MCIdentityEvent extends Event {
 </details>
 
 <details>
-<summary><code>MCProfessionEquipEvent</code></summary>
-
-- **Description**: Fired before a player puts on a profession, with `/identity wear` or the profession GUI. Nothing has changed yet when it fires.
-- **Data**: `Player`, `String previousProfession` (the base `player` profession when they wore nothing), `String professionCode`.
-- **Cancellable**: Yes. Cancelling keeps the current profession.
-
-```java
-public class MCProfessionEquipEvent extends MCIdentityEvent implements Cancellable {
-    public Player getPlayer();
-    public String getPreviousProfession();
-    public String getProfessionCode();
-}
-```
-</details>
-
-<details>
-<summary><code>MCProfessionUnequipEvent</code></summary>
-
-- **Description**: Fired before a player takes off their profession with `/identity unwear` or the profession GUI, returning to the base `player` profession.
-- **Data**: `Player`, `String professionCode` (the profession being taken off).
-- **Cancellable**: Yes. Cancelling keeps the profession on.
-
-```java
-public class MCProfessionUnequipEvent extends MCIdentityEvent implements Cancellable {
-    public Player getPlayer();
-    public String getProfessionCode();
-}
-```
-</details>
-
-<details>
 <summary><code>MCIdentityStatAddEvent</code></summary>
 
 - **Description**: Fired before a player spends stat points with `/identity stats add`. Nothing has changed yet when it fires. A stat written through `MCIdentityProvider` does not fire it.
@@ -69,9 +38,17 @@ public class MCIdentityStatAddEvent extends MCIdentityEvent implements Cancellab
 ```
 </details>
 
-## Keying your own data
+<details>
+<summary><code>MCIdentityDodgeEvent</code></summary>
 
-Personal data never moves when a profession changes: it stays under
-`account_type = "player"` and `account_uuid = <player UUID>`. Listen to the profession
-events only to react to the change itself (for example to refresh a profession
-restricted feature), never to rebind data.
+- **Description**: Fired when the agility stat of a player is about to cancel a hit.
+- **Data**: `Player`, `Entity damager`.
+- **Cancellable**: Yes. Cancelling lets the hit land.
+
+```java
+public class MCIdentityDodgeEvent extends MCIdentityEvent implements Cancellable {
+    public Player getPlayer();
+    public Entity getDamager();
+}
+```
+</details>

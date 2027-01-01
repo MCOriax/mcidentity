@@ -115,7 +115,7 @@ share this database have the same settings. Without any setup, MCIdentity runs o
 
 There are two ways to change a setting:
 
-* **Ask the AI:** `/identity chat` or `/identity ask <text>`, such as "let players change their profession every 10 minutes". This needs MCAgents and
+* **Ask the AI:** `/identity chat` or `/identity ask <text>`, such as "switch the ender chest of identities on". This needs MCAgents and
   MCAgentsChat, and the node `mcoriax.mcidentity.command.settings`, which operators have. The AI never gets a password, token or key:
   you type it in the chat when you are asked, and it goes straight into the database, encrypted.
 * **By command:** `/mclibs settings set MCIdentity <setting> <value>`, in the game or in the console, for operators. `/mclibs settings get
@@ -149,8 +149,6 @@ The main settings are:
   game server, with the scope for MCIdentity only: the plugin signs every request with it.
   The master key (`MCCENTRAL_SERVER_API_KEY`) works too. The `url` must start with
   `https://`; `http://` works only for a central server on the same machine.
-- **Profession swap cooldown** — `profession_swap_cooldown`, in minutes (default `0`,
-  no cooldown), the wait between two profession changes.
 - **AI agent** — `agents.token` and a model per modality, all `global` by default. See
   [AI agent model and key](#ai-agent-model-and-key) below.
 

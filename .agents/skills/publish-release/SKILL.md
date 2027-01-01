@@ -25,7 +25,7 @@ Outcome: `api`, `common` and `bukkit` in the GitHub Maven registry, the tag `v{v
 1. Create the branch `release/{version}` from `master`.
 2. Set `project-version` in `gradle.properties` to `{version}`.
 3. Write `wiki/logs/{Major}/{Minor}/{Patch}/CHANGELOG.md` and add its row to `wiki/logs/INDEX.md`. The GitHub release takes its text from this file.
-4. Set the version in `skills/*/SKILL.md` and `skills/profession-configure/effects.md` (the `compileOnly` lines) when the public API changed.
+4. Set the version in `skills/*/SKILL.md` (the `compileOnly` lines) when the public API changed.
 5. Open the pull request from `release/{version}` into `master`. The owner decides about the merge.
 6. The merge starts `.github/workflows/publish.yml`. It compares the version in the branch name with `project-version`, stops when the tag `v{version}` exists, and otherwise builds, publishes the three jars and creates the tag. No other merge or push publishes anything.
 7. `.github/workflows/release.yml` then builds the server jar from the tag and creates the GitHub release.

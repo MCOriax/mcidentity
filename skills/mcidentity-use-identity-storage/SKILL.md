@@ -3,7 +3,7 @@ name: mcidentity-use-identity-storage
 description: Opens the inventory or the ender chest that a MCIdentity identity owns, and switches them on or off from another plugin. Use it when your plugin wants to show these items or decide whether identities have them.
 metadata:
   tags: agents/skill plugin/mcidentity
-  updated: "2026-12-26"
+  updated: "2026-12-30"
 ---
 
 # Use the Inventory and Ender Chest of an Identity
@@ -19,7 +19,7 @@ Not for the items a player carries: those are the normal inventory of the server
 
 ## Prerequisites
 
-- MCIdentity 8.0.0 or newer, MCLibs 0.14.0 or newer, and MCMultiverse or MCRealm, which keep the items.
+- MCIdentity 9.0.0 or newer, MCLibs 0.14.0 or newer, and MCMultiverse or MCRealm, which keep the items.
 - The `plugin.yml` of your plugin has `softdepend: [MCIdentity]`.
 - Your `build.gradle` has the libraries. The credentials are a GitHub user name and a token with `read:packages`, in the environment variables `GITHUB_ACTOR` and `GITHUB_TOKEN`:
 
@@ -35,8 +35,8 @@ Not for the items a player carries: those are the normal inventory of the server
    }
 
    dependencies {
-       compileOnly 'io.github.mcoriax:mcidentity-api:8.1.0'
-       compileOnly 'io.github.mcoriax:mcidentity-common:8.1.0'
+       compileOnly 'io.github.mcoriax:mcidentity-api:9.0.0'
+       compileOnly 'io.github.mcoriax:mcidentity-common:9.0.0'
    }
    ```
 

@@ -19,7 +19,7 @@ Not for the maximum of health, food or energy: those are stats.
 
 ## Prerequisites
 
-- MCIdentity 7.0.0 or newer and its required plugin MCLibs on the server.
+- MCIdentity 9.0.0 or newer and its required plugin MCLibs on the server.
 - Java 25.
 - The `plugin.yml` of your plugin has `softdepend: [MCIdentity]`, so MCIdentity starts first when the server has it.
 - Your `build.gradle` has the libraries. The credentials are a GitHub user name and a token with `read:packages`, in the environment variables `GITHUB_ACTOR` and `GITHUB_TOKEN`:
@@ -36,8 +36,8 @@ Not for the maximum of health, food or energy: those are stats.
    }
 
    dependencies {
-       compileOnly 'io.github.mcoriax:mcidentity-api:8.1.0'
-       compileOnly 'io.github.mcoriax:mcidentity-common:8.1.0'
+       compileOnly 'io.github.mcoriax:mcidentity-api:9.0.0'
+       compileOnly 'io.github.mcoriax:mcidentity-common:9.0.0'
    }
    ```
 
@@ -50,7 +50,7 @@ Not for the maximum of health, food or energy: those are stats.
    ```java
    package com.example.myplugin;
 
-   import io.github.mcoriax.mcidentity.api.model.ActiveProfessionSession;
+   import io.github.mcoriax.mcidentity.api.model.IdentitySession;
    import io.github.mcoriax.mcidentity.common.MCIdentityProvider;
    import org.bukkit.Bukkit;
    import org.bukkit.attribute.Attribute;
@@ -76,7 +76,7 @@ Not for the maximum of health, food or energy: those are stats.
        public static void heal(Player player, double amount) {
            UUID uuid = player.getUniqueId();
            MCIdentityProvider provider = provider();
-           Optional<ActiveProfessionSession> session = provider == null ? Optional.empty() : provider.getSession(uuid);
+           Optional<IdentitySession> session = provider == null ? Optional.empty() : provider.getSession(uuid);
            if (session.isEmpty()) {
                double full = player.getAttribute(Attribute.MAX_HEALTH).getValue();
                player.setHealth(Math.min(full, player.getHealth() + amount));
@@ -92,7 +92,7 @@ Not for the maximum of health, food or energy: those are stats.
            if (provider == null) {
                return true;
            }
-           Optional<ActiveProfessionSession> session = provider.getSession(player);
+           Optional<IdentitySession> session = provider.getSession(player);
            if (session.isEmpty() || session.get().currentEnergy() < cost) {
                return false;
            }
@@ -124,7 +124,7 @@ Not for the maximum of health, food or energy: those are stats.
 | `void updateFood(UUID, double)` | Sets the food, from 0 to `stats().getFood()` |
 | `void updateEnergy(UUID, double)` | Sets the energy, from 0 to `stats().getEnergy()` |
 | `void restoreCurrentValues(UUID)` | Sets all three to the maximum |
-| `Optional<ActiveProfessionSession> getSession(UUID)` | What the player has now: `currentHealth()`, `currentFood()`, `currentEnergy()` |
+| `Optional<IdentitySession> getSession(UUID)` | What the player has now: `currentHealth()`, `currentFood()`, `currentEnergy()` |
 
 - They do nothing for a player who is offline or still loading.
 - They return at once, can be called from any thread, and the bars of the player follow within a moment.

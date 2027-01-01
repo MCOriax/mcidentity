@@ -13,25 +13,19 @@ import io.github.mcengine.mclibs.bukkit.version.PluginVersions;
 import io.github.mcoriax.mcidentity.bukkit.bridge.mcagents.BukkitIdentityToolPort;
 import io.github.mcoriax.mcidentity.bukkit.commands.MCIdentityCommand;
 import io.github.mcoriax.mcidentity.bukkit.config.DatabaseOptions;
-import io.github.mcoriax.mcidentity.bukkit.listeners.ExpListeners;
 import io.github.mcoriax.mcidentity.bukkit.listeners.MCIdentityListener;
-import io.github.mcoriax.mcidentity.bukkit.listeners.PlacedBlockListener;
 import io.github.mcoriax.mcidentity.bukkit.listeners.PlayerLoginListener;
 import io.github.mcoriax.mcidentity.bukkit.listeners.PlayerRespawnListener;
-import io.github.mcoriax.mcidentity.bukkit.listeners.ProfessionNameTagListener;
+import io.github.mcoriax.mcidentity.bukkit.listeners.StatCombatListener;
 import io.github.mcoriax.mcidentity.bukkit.listeners.StatsListener;
 import io.github.mcoriax.mcidentity.bukkit.permission.Permissions;
 import io.github.mcoriax.mcidentity.bukkit.storage.StorageRetry;
 import io.github.mcoriax.mcidentity.bukkit.tabcompleter.MCIdentityTabCompleter;
-import io.github.mcoriax.mcidentity.bukkit.util.ExperienceManager;
 import io.github.mcoriax.mcidentity.bukkit.util.LiveValues;
-import io.github.mcoriax.mcidentity.bukkit.util.PassiveExpService;
 import io.github.mcoriax.mcidentity.bukkit.visual.IdentityVisuals;
 import io.github.mcoriax.mcidentity.common.MCIdentityProvider;
 import io.github.mcoriax.mcidentity.tools.MyIdentityStatsTool;
-import io.github.mcoriax.mcidentity.tools.MyIdentityTool;
 import org.bukkit.command.PluginCommand;
-import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.entity.Player;
 import org.bukkit.event.Listener;
 import org.bukkit.plugin.ServicePriority;
@@ -50,8 +44,6 @@ public final class MCIdentityLifecycle {
     private PlatformScheduler scheduler;
     private MCIdentityProvider provider;
     private StorageRetry storage;
-    private ExperienceManager experience;
-    private PassiveExpService passiveExp;
     private IdentityVisuals visuals;
 
     /**
@@ -75,17 +67,12 @@ public final class MCIdentityLifecycle {
             plugin.getServer().getPluginManager().disablePlugin(plugin);
             return;
         }
-        provider.setSwapCooldownMinutes(plugin.getConfig().getInt("profession_swap_cooldown", 0));
-        loadOwnProfessions();
-        experience = new ExperienceManager(this);
-        passiveExp = new PassiveExpService(this);
-        passiveExp.start();
         visuals = new IdentityVisuals(provider, scheduler);
         visuals.start();
         registerCommand();
         registerListeners();
         BukkitIdentityToolPort port = new BukkitIdentityToolPort(plugin, provider);
-        AgentServices.register(plugin, List.of(new MyIdentityTool(port), new MyIdentityStatsTool(port)));
+        AgentServices.register(plugin, List.of(new MyIdentityStatsTool(port)));
         // Last, so an add-on that depends on MCIdentity finds it ready.
         plugin.getServer().getServicesManager().register(MCIdentityProvider.class, provider, plugin, ServicePriority.Normal);
 
@@ -98,10 +85,6 @@ public final class MCIdentityLifecycle {
         if (storage != null) {
             storage.stop();
         }
-        // The buffered EXP needs the storage that closes below.
-        if (passiveExp != null) {
-            passiveExp.stop();
-        }
         if (visuals != null) {
             visuals.stop();
         }
@@ -109,15 +92,13 @@ public final class MCIdentityLifecycle {
             for (Player player : plugin.getServer().getOnlinePlayers()) {
                 provider.getSession(player.getUniqueId()).ifPresent(session -> LiveValues.save(player, session));
             }
-            provider.stopAllEffects();
             provider.shutdown();
         }
         plugin.getLogger().info("MCIdentityPlugin has been disabled!");
     }
 
     /**
-     * Creates the provider over the backend named by {@code database.type}. The
-     * professions are stored in it once it answers.
+     * Creates the provider over the backend named by {@code database.type}.
      * @param agents What the agent work of this plugin runs on.
      * @return False when the backend cannot be created from the configuration.
      */
@@ -126,39 +107,25 @@ public final class MCIdentityLifecycle {
         try {
             provider = MCIdentityProvider.create(type,
                 DatabaseOptions.read(plugin.getConfig(), plugin.getDataFolder(), type, "mcidentity.db"),
-                new BukkitIdentityServer(this), plugin.getLogger(), agents, PluginLogs.of(plugin));
+                new BukkitIdentityServer(this), agents, PluginLogs.of(plugin));
         } catch (IllegalArgumentException e) {
             plugin.getLogger().severe(e.getMessage() + " Disabling...");
             return false;
         }
-        storage = new StorageRetry(scheduler, plugin.getLogger(), type, "registered professions",
+        storage = new StorageRetry(scheduler, plugin.getLogger(), type, "identity storage",
             provider::initializeStorage);
         // A central server may still be starting: players wait until their data can be read.
         if (provider.isRemoteStorage()) {
             register(new PlayerLoginListener(plugin, provider, storage::isInitialized));
         }
-        // The first tick runs after every plugin is enabled, so the add-ons' professions are stored too.
-        scheduler.runGlobalLater(() -> {
-            if (provider.getProfessions().size() == 1) {
-                plugin.getLogger().warning("No professions are configured. Add them to the settings, or install "
-                    + "an add-on such as MCIdentityProfessionExamples.");
-            }
-            storage.start();
-        }, 1L);
+        storage.start();
         return true;
-    }
-
-    private void loadOwnProfessions() {
-        ConfigurationSection professions = plugin.getConfig().getConfigurationSection("professions");
-        if (professions != null) {
-            provider.registerProfessions(professions.getValues(false));
-        }
     }
 
     private void registerCommand() {
         PluginCommand command = plugin.getCommand("identity");
         command.setExecutor(new MCIdentityCommand(this));
-        command.setTabCompleter(new MCIdentityTabCompleter(provider));
+        command.setTabCompleter(new MCIdentityTabCompleter());
         PluginVersions.enable(plugin, "identity", Permissions.VERSION);
         AgentCommands.enable(plugin, "identity", "mcoriax.mcidentity.command");
         PluginLogs.enable(plugin, "identity", "mcoriax.mcidentity.command");
@@ -166,11 +133,9 @@ public final class MCIdentityLifecycle {
 
     private void registerListeners() {
         register(new MCIdentityListener(this));
-        register(new StatsListener(provider, experience));
-        register(new PlacedBlockListener());
+        register(new StatsListener(provider));
+        register(new StatCombatListener(this));
         register(new PlayerRespawnListener(this));
-        register(new ProfessionNameTagListener(this));
-        ExpListeners.create(this).forEach(this::register);
     }
 
     private void register(Listener listener) {
@@ -200,16 +165,6 @@ public final class MCIdentityLifecycle {
     /** {@return the provider, for MCIdentity's own classes; other plugins take it from the services manager} */
     public MCIdentityProvider provider() {
         return provider;
-    }
-
-    /** {@return the service that awards profession EXP} */
-    public ExperienceManager experience() {
-        return experience;
-    }
-
-    /** {@return the service that awards playtime EXP} */
-    public PassiveExpService passiveExp() {
-        return passiveExp;
     }
 
     /** {@return the service that draws the action bar, the name tag and the health and food bars} */

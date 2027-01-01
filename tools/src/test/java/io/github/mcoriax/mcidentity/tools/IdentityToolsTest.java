@@ -55,12 +55,11 @@ class IdentityToolsTest {
         Map<String, Integer> stats = new LinkedHashMap<>();
         stats.put("Health", 20);
         stats.put("Strength", 7);
-        return new IdentitySnapshot("miner", "Miner", false,
-            5, 100, 250, 1000, 3, stats, 18.5, 10, 20);
+        return new IdentitySnapshot(3, stats, 18.5, 10, 20);
     }
 
     private static List<AgentTool> tools(IdentityToolPort port) {
-        return List.of(new MyIdentityTool(port), new MyIdentityStatsTool(port));
+        return List.of(new MyIdentityStatsTool(port));
     }
 
     @Test
@@ -81,17 +80,13 @@ class IdentityToolsTest {
     }
 
     @Test
-    @DisplayName("Tools read only the caller's own profession, ignoring arguments")
+    @DisplayName("Tools read only the caller's own identity, ignoring arguments")
     void readsOwnIdentityOnly() {
         FakePort port = new FakePort(Optional.of(sample()));
         Map<String, Object> sneaky = Map.of("player", UUID.randomUUID().toString());
 
-        String identity = new MyIdentityTool(port).execute(sneaky, new ToolCaller("player", PLAYER.toString())).join();
         String stats = new MyIdentityStatsTool(port).execute(sneaky, new ToolCaller("PLAYER", PLAYER.toString())).join();
 
-        assertTrue(identity.contains("Miner (miner)"), identity);
-        assertTrue(identity.contains("Level: 5 (cap: 100)"), identity);
-        assertTrue(identity.contains("EXP: 250 / 1000"), identity);
         assertTrue(stats.contains("Strength: 7"), stats);
         assertTrue(stats.contains("Current health: 18.5"), stats);
         assertTrue(port.lookups.stream().allMatch(PLAYER::equals), port.lookups.toString());
@@ -102,7 +97,7 @@ class IdentityToolsTest {
     void degradesSafely() {
         ToolCaller caller = new ToolCaller("player", PLAYER.toString());
         assertEquals(PlayerToolSupport.NO_IDENTITY,
-            new MyIdentityTool(new FakePort(Optional.empty())).execute(Map.of(), caller).join());
+            new MyIdentityStatsTool(new FakePort(Optional.empty())).execute(Map.of(), caller).join());
 
         IdentityToolPort broken = new FakePort(Optional.empty()) {
             @Override

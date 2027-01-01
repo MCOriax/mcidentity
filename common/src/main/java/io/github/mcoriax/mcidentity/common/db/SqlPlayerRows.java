@@ -1,9 +1,7 @@
 package io.github.mcoriax.mcidentity.common.db;
 
 import io.github.mcoriax.mcidentity.api.model.PlayerStats;
-import io.github.mcoriax.mcidentity.api.model.ProfessionProgress;
 import io.github.mcoriax.mcidentity.common.model.PlayerStatsRecord;
-import io.github.mcoriax.mcidentity.common.model.ProfessionProgressRecord;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -68,15 +66,5 @@ final class SqlPlayerRows {
             rs.getInt("energy"), rs.getInt("health"), rs.getInt("food"),
             rs.getInt("strength"), rs.getInt("defense"), rs.getInt("wisdom"),
             rs.getInt("luck"), rs.getInt("agility"), rs.getInt("resilience"));
-    }
-
-    /**
-     * Reads the progress of the current row.
-     * @param rs A result set positioned on a {@code player_profession_progress} row.
-     * @return The progress.
-     * @throws SQLException When reading fails.
-     */
-    static ProfessionProgress readProgress(ResultSet rs) throws SQLException {
-        return new ProfessionProgressRecord(rs.getInt("current_level"), rs.getInt("exp"));
     }
 }

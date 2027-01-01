@@ -8,10 +8,8 @@ import com.mongodb.client.FindIterable;
 import com.mongodb.client.MongoCollection;
 import com.mongodb.client.MongoDatabase;
 import com.mongodb.client.model.UpdateOptions;
-import io.github.mcoriax.mcidentity.api.model.ActionType;
 import io.github.mcoriax.mcidentity.api.model.PlayerStats;
 import io.github.mcoriax.mcidentity.common.model.PlayerStatsRecord;
-import io.github.mcoriax.mcidentity.common.model.ProfessionProgressRecord;
 import org.bson.Document;
 import org.bson.conversions.Bson;
 import org.junit.jupiter.api.AfterEach;
@@ -71,18 +69,6 @@ class MongoDBTest {
     }
 
     @Test
-    @DisplayName("Professions upsert by system code")
-    void professionUpsert() {
-        db.createProfession("warrior", "Warrior").join();
-
-        ArgumentCaptor<Bson> update = ArgumentCaptor.forClass(Bson.class);
-        verify(mockCollection).updateOne(any(Bson.class), update.capture(), any(UpdateOptions.class));
-        Document set = (Document) ((Document) update.getValue()).get("$set");
-        assertEquals("warrior", set.getString("system_code"));
-        assertEquals("Warrior", set.getString("display_name"));
-    }
-
-    @Test
     @DisplayName("A new player's stats are inserted only when absent")
     void createPlayerSetsOnInsert() {
         db.createPlayer(playerId, new PlayerStatsRecord(0, 100, 20, 20, 1, 2, 3, 4, 5, 6)).join();
@@ -106,48 +92,10 @@ class MongoDBTest {
     }
 
     @Test
-    @DisplayName("The worn profession is read from player_professions")
-    void activeProfessionRead() {
-        when(mockFind.first()).thenReturn(new Document("active_profession", "miner"));
-
-        assertEquals(Optional.of("miner"), db.getActiveProfession(playerId).join());
-        verify(mockDatabase).getCollection("player_professions");
-    }
-
-    @Test
-    @DisplayName("Progress is upserted per player and profession")
-    void progressUpsert() {
-        db.updateProgress(playerId, "miner", new ProfessionProgressRecord(3, 9)).join();
-
-        verify(mockDatabase).getCollection("player_profession_progress");
-        verify(mockCollection).updateOne(any(Bson.class), any(Bson.class), any(UpdateOptions.class));
-    }
-
-    @Test
-    @DisplayName("Progress is replaced only when the document still holds what was read")
-    void replaceProgress() {
-        ProfessionProgressRecord read = new ProfessionProgressRecord(3, 9);
-        when(mockCollection.updateOne(any(Bson.class), any(Bson.class)))
-            .thenReturn(UpdateResult.acknowledged(1, 1L, null), UpdateResult.acknowledged(0, 0L, null));
-
-        assertTrue(db.replaceProgress(playerId, "miner", Optional.of(read), new ProfessionProgressRecord(4, 0)).join());
-        assertFalse(db.replaceProgress(playerId, "miner", Optional.of(read), new ProfessionProgressRecord(4, 0)).join());
-    }
-
-    @Test
     @DisplayName("A stat change that finds no fitting document is refused")
     void changeStatsRefused() {
         assertTrue(db.changeStats(playerId, Map.of("stat_points", -5, "luck", 5)).join().isEmpty());
         assertThrows(IllegalArgumentException.class, () -> db.changeStats(playerId, Map.of("$where", 1)));
-    }
-
-    @Test
-    @DisplayName("Logs go to profession_logs")
-    void logAction() {
-        db.logAction(playerId, "miner", ActionType.EQUIP).join();
-
-        verify(mockDatabase).getCollection("profession_logs");
-        verify(mockCollection).insertOne(any(Document.class));
     }
 
     @Test

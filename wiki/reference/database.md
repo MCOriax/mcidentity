@@ -67,15 +67,11 @@ for the kind of token.
 - Every operation runs asynchronously on a dedicated worker pool, so the
   game thread is never blocked.
 - The changes of one player are saved in the order they happened.
-- Two servers can share one database. Stats change by an amount and not by a new
-  total, and progress is written only when nobody changed it in the meantime.
-  Otherwise the plugin reads it again and adds the EXP to the new value.
-- EXP that could not be saved stays in memory and is tried again every five
-  minutes and at shutdown. A warning in the log tells when some was left.
+- Two servers can share one database. Stats change by an amount and not by a new total.
 - The SQL backends keep their connections open: one for SQLite, and up to four
   for MySQL and PostgreSQL.
 - A failed read or write is logged and changes nothing. A player whose data
-  cannot be read gets a message and plays without a profession until they join
+  cannot be read gets a message and plays without stats until they join
   again, so a failure never writes a new character over the old one.
 - Stat identifiers are validated against a fixed allow-list before they are
   used, on the plugin and (for the central server) on the API as well.
@@ -93,11 +89,7 @@ keyed by the player's own UUID.
 
 | Table / collection | Key | Contents |
 |---|---|---|
-| `identity_professions` | `system_code` | The registry of professions. |
 | `player_stats` | `player_uuid` | Unspent stat points and the nine stats (energy, health, food, strength, defense, wisdom, luck, agility, resilience). |
-| `player_professions` | `player_uuid` | The profession the player wears and when it was put on. A player with no row wears the base `player` profession. |
-| `player_profession_progress` | `player_uuid`, `profession_code` | Level and EXP of each profession the player has worn. |
-| `profession_logs` | auto id | The append-only audit trail of `EQUIP` and `UNEQUIP` actions. |
 
 The SQLite schema matches the central server's, so a database file can be moved
 between a game server and a central server deployment.

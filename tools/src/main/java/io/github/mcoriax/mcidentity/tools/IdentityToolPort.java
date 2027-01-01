@@ -21,7 +21,7 @@ public interface IdentityToolPort {
     CompletableFuture<Boolean> isOnlinePlayer(UUID playerUuid);
 
     /**
-     * Reads the player's character and worn profession.
+     * Reads the player's character.
      * @param playerUuid The player's UUID.
      * @return A future holding the snapshot, or empty when the player's data is not loaded.
      */

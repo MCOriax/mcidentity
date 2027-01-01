@@ -4,7 +4,7 @@ description: Steps for adding one function to MCIdentityProvider, the one API fi
 metadata:
   tags: agents/skill area/api
   related: "0007-one-api-file module-isolation"
-  updated: "2026-12-24"
+  updated: "2026-12-30"
 ---
 
 # Add a Provider Function
@@ -13,7 +13,7 @@ Outcome: one new function in `MCIdentityProvider` that only hands the call on, w
 
 ## When to Use
 
-- Another plugin needs something from MCIdentity.
+- Another plugin needs something from MCIdentity that every add-on can share. An API of one feature belongs in its add-on.
 - `bukkit` needs data or a rule from `common`. It may reach them only through the provider.
 
 ## Prerequisites
@@ -29,12 +29,9 @@ Outcome: one new function in `MCIdentityProvider` that only hands the call on, w
 
    | Class | Holds |
    |---|---|
-   | `ProfessionRegistry` | The registered professions |
-   | `PlayerCharacters` | What a player wears, their progress and stats, in RAM and storage |
-   | `ProfessionStorage` | Storage calls, with the handling of failures |
+   | `PlayerCharacters` | Stats of a player, in RAM and storage |
    | `SessionCache` | The sessions of online players |
-   | `PlayerStateStore` | Swap cooldowns and pending equips |
-   | `ProfessionEffects` | Registered and running effects |
+   | `DisplayRegistry` | The displays of add-ons |
    | `IdentityServer` | The interface for work that needs the server. `BukkitIdentityServer` in `bukkit` implements it. |
 
 2. Write the logic there. When it needs a new query, add it to `api/.../api/db/IMCIdentityDB.java` and to every backend in `common/.../common/db` and `common/.../common/central`.
@@ -42,12 +39,11 @@ Outcome: one new function in `MCIdentityProvider` that only hands the call on, w
 
    ```java
    /**
-    * Checks whether a profession is registered.
-    * @param professionCode The profession's code. Letter case does not count.
-    * @return true when it is registered.
+    * Gets every registered display.
+    * @return The displays, in the order they came.
     */
-   public boolean hasProfession(String professionCode) {
-       return professions.contains(professionCode);
+   public List<IdentityDisplay> getDisplays() {
+       return displays.all();
    }
    ```
 

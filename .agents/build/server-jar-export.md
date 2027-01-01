@@ -8,7 +8,7 @@ related:
   - "[[gradle-multi-project-rules]]"
 source-paths:
   - bukkit/
-updated: 2026-12-26
+updated: 2026-12-30
 ---
 
 # Server Jar Export
@@ -19,5 +19,5 @@ updated: 2026-12-26
   `build/libs/MCIdentity-{version}.jar` with `api`, `common`, `bukkit` and
   `tools` inside.
 - `bukkit/src/main/resources/` holds the only `plugin.yml` and
-  `settings.yml`. It ships no profession: [[0006-professions-come-from-add-ons]].
+  `settings.yml`.
 - One jar must run on SpigotMC, PaperMC and Folia with no code change. Boot it on all three.

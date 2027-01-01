@@ -14,7 +14,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.contains;
-import static org.mockito.Mockito.atLeastOnce;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -79,25 +78,20 @@ class SqlDialectTest {
     }
 
     @Test
-    @DisplayName("MySQL schema uses AUTO_INCREMENT identifiers and creates the player tables")
+    @DisplayName("MySQL creates the stats table")
     void mysqlSchema() throws SQLException {
         TestMySQLDB db = new TestMySQLDB(mockConnection);
         db.initializeSchema().join();
-        verify(mockConnection, atLeastOnce()).prepareStatement(contains("AUTO_INCREMENT"));
         verify(mockConnection).prepareStatement(contains("CREATE TABLE IF NOT EXISTS player_stats"));
-        verify(mockConnection).prepareStatement(contains("CREATE TABLE IF NOT EXISTS player_professions"));
-        verify(mockConnection).prepareStatement(contains("CREATE TABLE IF NOT EXISTS player_profession_progress"));
-        verify(mockConnection).prepareStatement(contains("CREATE TABLE IF NOT EXISTS profession_logs"));
         db.shutdown();
     }
 
     @Test
-    @DisplayName("PostgreSQL schema uses SERIAL identifiers")
+    @DisplayName("PostgreSQL creates the stats table")
     void postgresSchema() throws SQLException {
         TestPostgreSQLDB db = new TestPostgreSQLDB(mockConnection);
         db.initializeSchema().join();
-        verify(mockConnection, atLeastOnce()).prepareStatement(contains("SERIAL PRIMARY KEY"));
-        verify(mockConnection).prepareStatement(contains("CREATE TABLE IF NOT EXISTS identity_professions"));
+        verify(mockConnection).prepareStatement(contains("CREATE TABLE IF NOT EXISTS player_stats"));
         db.shutdown();
     }
 
@@ -108,20 +102,6 @@ class SqlDialectTest {
         TestPostgreSQLDB db = new TestPostgreSQLDB(mockConnection);
         assertThrows(Exception.class, () -> db.initializeSchema().join());
         db.shutdown();
-    }
-
-    @Test
-    @DisplayName("Each dialect upserts the worn profession its own way")
-    void upsertActiveProfession() throws SQLException {
-        TestMySQLDB mysql = new TestMySQLDB(mockConnection);
-        mysql.setActiveProfession(playerId, "miner").join();
-        verify(mockConnection).prepareStatement(contains("ON DUPLICATE KEY UPDATE active_profession"));
-        mysql.shutdown();
-
-        TestPostgreSQLDB postgres = new TestPostgreSQLDB(mockConnection);
-        postgres.setActiveProfession(playerId, "miner").join();
-        verify(mockConnection).prepareStatement(contains("ON CONFLICT (player_uuid) DO UPDATE"));
-        postgres.shutdown();
     }
 
     @Test

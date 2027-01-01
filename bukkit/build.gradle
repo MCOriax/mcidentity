@@ -1,15 +1,7 @@
-import org.gradle.api.tasks.PathSensitivity
-
 dependencies {
     compileOnly 'io.github.mcengine:mclibs-bukkit:0.14.0'
     // spigot-api does not expose the annotations it uses.
     compileOnly 'org.jetbrains:annotations:26.1.0'
 
     testImplementation 'org.mockito:mockito-core:5.25.0'
-}
-
-test {
-    // ProfessionSkillTest loads the examples of this skill.
-    inputs.dir("${rootDir}/skills/profession-configure")
-        .withPropertyName('professionSkill').withPathSensitivity(PathSensitivity.RELATIVE)
 }
