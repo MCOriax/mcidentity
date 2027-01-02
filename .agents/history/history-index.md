@@ -10,6 +10,7 @@ updated: 2027-01-02
 
 ## 2027
 
+- 2027-01-02: [[2027-01-02-identity-keys|Identity Keys]]
 - 2027-01-02: [[2027-01-02-storage-without-its-plugin|Storage Without Its Plugin]]
 - 2027-01-01: [[2027-01-01-code-defaults|Setting Defaults in Code]]
 

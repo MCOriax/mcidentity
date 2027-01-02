@@ -4,7 +4,7 @@ description: A player has one character keyed by the player UUID and wears one p
 tags:
   - agents/decision
 date: 2026-11-14
-status: accepted
+status: superseded
 related:
   - "[[identity-data-model]]"
   - "[[ram-caching-rules]]"

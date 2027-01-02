@@ -11,7 +11,20 @@
 - `/identity check`: Show your stat points, and all nine stats.
 - `/identity stats` or `/identity stats get`: View your unspent stat points.
 - `/identity stats add <stat_type> <amount>`: Spend stat points on `energy`, `health`, `food`, `strength`, `defense`, `wisdom`, `luck`, `agility`, or `resilience` (for example `/identity stats add food 5`).
+- `/identity unwear`: Take your identity key off and get its item back.
+- `/identity key give [player] [amount]`: Give out new identity keys, 1 to 64 at once. Works in the console too.
+- `/identity drop_on_death set <true|false>`: Decide whether a player who dies drops their key. Works in the console too.
 - `/identity version check`: Check for a newer version, see [Version check](#version-check).
+
+## Identity keys
+
+Stats and stat points belong to an identity key, not to a player. Right click with a key to wear it. A player wears one
+key at a time, and a player without one has no stats and plays as in vanilla. Nobody gets a key for free; operators hand
+them out. A key is an item, so players may give or sell it, and its stats go with it. Copying the item gives nobody a
+second key: the storage records who wears it.
+
+`drop_on_death` is **off** at first. It is one switch for every server that shares the storage of MCIdentity, and another
+server sees a change when a player next joins it. When it is on, a player who dies drops their key as an item.
 
 ## Inventory and ender chest
 
@@ -50,6 +63,10 @@ Both need `mcoriax.mcidentity.command.log`, which operators have. Whoever has it
 | --- | --- | --- |
 | `stats.changed` | event | Stat points were spent, or single stats changed. |
 | `stats.set` | audit | All stats were set. |
+| `key.created` | audit | A new identity key was made. |
+| `key.worn` | event | A player put a key on, or was refused. |
+| `key.unworn` | event | A key came off, with the cause: `command`, `death` or `undone`. |
+| `drop_on_death.set` | audit | The switch changed. |
 
 Every use of a command, every menu a player opens, every use of an AI tool, each changed setting, failed and slow
 database calls, warnings, the start and the stop are written too. The log never holds chat, passwords, tokens, keys,
@@ -59,7 +76,7 @@ explains the filters and how long entries are kept.
 ## Permissions
 
 Every sub-command checks its own node. Every node defaults to `true`, except the ones of the
-version check and the two `set` commands. `/help`, tab
+version check, giving keys and the `set` commands. `/help`, tab
 completion and the command itself all read the same node, so a player is neither shown nor
 allowed a sub-command they lack.
 
@@ -73,6 +90,9 @@ allowed a sub-command they lack.
 | `/identity enderchest set` | `mcoriax.mcidentity.command.enderchest.set` | `op` |
 | `/identity check` | `mcoriax.mcidentity.command.check` | `true` |
 | `/identity stats [get\|add]` | `mcoriax.mcidentity.command.stats` | `true` |
+| `/identity unwear` | `mcoriax.mcidentity.command.unwear` | `true` |
+| `/identity key give` | `mcoriax.mcidentity.command.key.give` | `op` |
+| `/identity drop_on_death set` | `mcoriax.mcidentity.command.drop_on_death.set` | `op` |
 | `/identity version check` | `mcoriax.mcidentity.command.version` | `op` |
 
 ### Parent node

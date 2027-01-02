@@ -19,7 +19,7 @@ Not for changing the numbers.
 
 ## Prerequisites
 
-- MCIdentity 9.0.0 or newer and its required plugin MCLibs on the server.
+- MCIdentity 10.0.0 or newer and its required plugin MCLibs on the server.
 - Java 25.
 - The `plugin.yml` of your plugin has `softdepend: [MCIdentity]`, so MCIdentity starts first when the server has it.
 - Your `build.gradle` has the libraries. The credentials are a GitHub user name and a token with `read:packages`, in the environment variables `GITHUB_ACTOR` and `GITHUB_TOKEN`:
@@ -36,8 +36,8 @@ Not for changing the numbers.
    }
 
    dependencies {
-       compileOnly 'io.github.mcoriax:mcidentity-api:9.1.0'
-       compileOnly 'io.github.mcoriax:mcidentity-common:9.1.0'
+       compileOnly 'io.github.mcoriax:mcidentity-api:10.0.0'
+       compileOnly 'io.github.mcoriax:mcidentity-common:10.0.0'
    }
    ```
 
@@ -104,17 +104,18 @@ Not for changing the numbers.
 
 | Function of `MCIdentityProvider` | Result |
 |---|---|
-| `Optional<IdentitySession> getSession(UUID)` | Everything about an online player, from RAM. Empty when they are offline or still loading. |
-| `CompletableFuture<Optional<PlayerStats>> getStats(UUID)` | All stats, from storage. Empty when they never joined. |
+| `Optional<IdentitySession> getSession(UUID)` | Everything about an online player, from RAM. Empty when they are offline, still loading or wear no key. |
+| `CompletableFuture<Optional<PlayerStats>> getStats(UUID)` | All stats, from storage. Empty when they wear no key. |
 | `CompletableFuture<Integer> getStat(UUID, String name)` | One stat, from storage. 0 when it is unknown. |
 
 | Model | Values |
 |---|---|
-| `IdentitySession` | `playerUuid()`, `stats()`, `currentHealth()`, `currentEnergy()`, `currentFood()` |
+| `IdentitySession` | `playerUuid()`, `keyUuid()`, `stats()`, `currentHealth()`, `currentEnergy()`, `currentFood()` |
 | `PlayerStats` | `getStatPoints()`, `getEnergy()`, `getHealth()`, `getFood()`, `getStrength()`, `getDefense()`, `getWisdom()`, `getLuck()`, `getAgility()`, `getResilience()` |
 
 - A session is a copy of one moment. Ask again each time instead of keeping it.
-- A player has one set of stats. Levels and professions belong to the add-on MCIdentityProfessions.
+- Stats belong to the identity key a player wears. Without a key there is no session and `getStats` is empty. `isLoaded(UUID)` says whether an online player is loaded, with or without a key.
+- Levels and professions belong to the add-on MCIdentityProfessions.
 - `getHealth()`, `getEnergy()` and `getFood()` are the maximum; the `current` values are what the player has now. `player.getHealth()` of Bukkit only shows the share of it as 0 to 20.
 
 ## Failures and Threads

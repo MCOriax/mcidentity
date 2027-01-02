@@ -21,7 +21,7 @@ final class PlayerToolSupport {
     /**
      * The answer given when the player's identity is not loaded.
      */
-    static final String NO_IDENTITY = "Your identity is not loaded yet.";
+    static final String NO_IDENTITY = "You are not wearing an identity key.";
 
     /**
      * The answer given when the identity could not be read.
@@ -44,8 +44,8 @@ final class PlayerToolSupport {
      * @param format Turns the snapshot into the answer.
      * @return A future holding the answer; it never completes exceptionally.
      */
-    static CompletableFuture<String> withOwnIdentity(IdentityToolPort port, ToolCaller caller,
-                                                     Function<IdentitySnapshot, String> format) {
+    static CompletableFuture<String> withOwnPlayer(IdentityToolPort port, ToolCaller caller,
+                                                     Function<UUID, CompletableFuture<String>> work) {
         Optional<UUID> playerUuid = caller == null ? Optional.empty() : caller.playerUuid();
         if (playerUuid.isEmpty()) {
             return CompletableFuture.completedFuture(NOT_A_PLAYER);
@@ -53,7 +53,7 @@ final class PlayerToolSupport {
         UUID uuid = playerUuid.get();
         return port.isOnlinePlayer(uuid)
             .thenCompose(online -> Boolean.TRUE.equals(online)
-                ? port.activeIdentity(uuid).thenApply(identity -> identity.map(format).orElse(NO_IDENTITY))
+                ? work.apply(uuid)
                 : CompletableFuture.completedFuture(NOT_A_PLAYER))
             .exceptionally(ex -> READ_FAILED);
     }

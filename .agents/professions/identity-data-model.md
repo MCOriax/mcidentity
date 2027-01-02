@@ -1,6 +1,6 @@
 ---
 name: Identity Data Model
-description: The MCIdentity character model covering one character per player keyed by the player UUID, its stats, the RAM session and the displays of add-ons.
+description: The MCIdentity character model covering one character per player keyed by identity keys, its stats, the RAM session and the displays of add-ons.
 tags:
   - agents/domain
   - area/professions
@@ -16,9 +16,9 @@ updated: 2026-12-30
 
 # Identity Data Model
 
-One character per player, keyed by the player UUID.
+Stats belong to identity keys ([[0012-identity-keys-own-stats]]).
 
-- `player_stats` holds the unspent stat points and the nine stats (`energy`, `health`,
+- `identity_keys` holds who wears the key (`worn_by`, unique), the unspent stat points and the nine stats (`energy`, `health`,
   `food`, `strength`, `defense`, `wisdom`, `luck`, `agility`, `resilience`).
 - `/identity stats add` spends points with one `changeStats` call through `commands/utils/UpdateIdentityStats`, which
   fires the cancellable `MCIdentityStatAddEvent` first. `common` is pure Java, so
@@ -28,8 +28,11 @@ One character per player, keyed by the player UUID.
 
 ## Session
 
-- `IdentitySession` (a record in `api/model`) holds the online player's stats and live health, energy and food.
+- `IdentitySession` (a record in `api/model`) holds the worn key, its stats and live health, energy and food.
   `common/SessionCache` keeps one per online player UUID. The live values: [[ram-caching-rules#Health, Food and Energy]].
+- A player without a key has no session; `isLoaded` still knows them.
+- `common/PlayerCharacters` wears and unwears; `bukkit/key/KeyWearing` moves the item after the storage answered, so
+  no key is lost.
 - Update order: [[ram-caching-rules]].
 
 ## Displays

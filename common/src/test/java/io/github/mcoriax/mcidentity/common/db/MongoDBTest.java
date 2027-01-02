@@ -7,7 +7,6 @@ import com.mongodb.client.result.UpdateResult;
 import com.mongodb.client.FindIterable;
 import com.mongodb.client.MongoCollection;
 import com.mongodb.client.MongoDatabase;
-import com.mongodb.client.model.UpdateOptions;
 import io.github.mcoriax.mcidentity.api.model.PlayerStats;
 import io.github.mcoriax.mcidentity.common.model.PlayerStatsRecord;
 import org.bson.Document;
@@ -22,6 +21,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
@@ -69,14 +69,16 @@ class MongoDBTest {
     }
 
     @Test
-    @DisplayName("A new player's stats are inserted only when absent")
-    void createPlayerSetsOnInsert() {
-        db.createPlayer(playerId, new PlayerStatsRecord(0, 100, 20, 20, 1, 2, 3, 4, 5, 6)).join();
+    @DisplayName("A new key is a document keyed by its UUID that nobody wears")
+    void createKeyInserts() {
+        UUID key = UUID.randomUUID();
+        db.createKey(key, new PlayerStatsRecord(0, 100, 20, 20, 1, 2, 3, 4, 5, 6)).join();
 
-        verify(mockDatabase).getCollection("player_stats");
-        ArgumentCaptor<Bson> update = ArgumentCaptor.forClass(Bson.class);
-        verify(mockCollection).updateOne(any(Bson.class), update.capture(), any(UpdateOptions.class));
-        assertTrue(((Document) update.getValue()).containsKey("$setOnInsert"));
+        verify(mockDatabase).getCollection("identity_keys");
+        ArgumentCaptor<Document> inserted = ArgumentCaptor.forClass(Document.class);
+        verify(mockCollection).insertOne(inserted.capture());
+        assertEquals(key.toString(), inserted.getValue().getString("_id"));
+        assertFalse(inserted.getValue().containsKey("worn_by"));
     }
 
     @Test

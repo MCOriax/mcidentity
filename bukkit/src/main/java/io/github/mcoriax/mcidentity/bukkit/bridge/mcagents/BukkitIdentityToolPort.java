@@ -1,5 +1,9 @@
 package io.github.mcoriax.mcidentity.bukkit.bridge.mcagents;
 
+import org.bukkit.entity.Player;
+import io.github.mcoriax.mcidentity.bukkit.key.KeyGiving;
+import io.github.mcoriax.mcidentity.bukkit.key.KeyWearing;
+import io.github.mcoriax.mcidentity.bukkit.MCIdentityLifecycle;
 import io.github.mcoriax.mcidentity.api.model.IdentitySession;
 import io.github.mcoriax.mcidentity.api.model.PlayerStats;
 import io.github.mcoriax.mcidentity.common.MCIdentityProvider;
@@ -26,6 +30,11 @@ import java.util.concurrent.CompletableFuture;
 public final class BukkitIdentityToolPort implements IdentityToolPort {
 
     /**
+     * Schedules and moves the key items.
+     */
+    private final MCIdentityLifecycle lifecycle;
+
+    /**
      * The owning plugin; the port answers nothing once it is disabled.
      */
     private final Plugin plugin;
@@ -37,12 +46,12 @@ public final class BukkitIdentityToolPort implements IdentityToolPort {
 
     /**
      * Creates the port.
-     * @param plugin The owning plugin.
-     * @param provider The provider.
+     * @param lifecycle The running plugin.
      */
-    public BukkitIdentityToolPort(Plugin plugin, MCIdentityProvider provider) {
-        this.plugin = plugin;
-        this.provider = provider;
+    public BukkitIdentityToolPort(MCIdentityLifecycle lifecycle) {
+        this.lifecycle = lifecycle;
+        this.plugin = lifecycle.plugin();
+        this.provider = lifecycle.provider();
     }
 
     @Override
@@ -66,6 +75,29 @@ public final class BukkitIdentityToolPort implements IdentityToolPort {
      * @param session The cached session.
      * @return The snapshot.
      */
+    @Override
+    public CompletableFuture<Void> unwearKey(UUID playerUuid) {
+        Player player = Bukkit.getPlayer(playerUuid);
+        if (player != null && plugin.isEnabled()) {
+            lifecycle.scheduler().runForEntity(player, () -> new KeyWearing(lifecycle).unwear(player));
+        }
+        return CompletableFuture.completedFuture(null);
+    }
+
+    @Override
+    public CompletableFuture<Boolean> giveKeys(String playerName, int amount) {
+        Player player = Bukkit.getPlayerExact(playerName);
+        if (player == null || !plugin.isEnabled()) {
+            return CompletableFuture.completedFuture(false);
+        }
+        return new KeyGiving(lifecycle).give(player, amount).thenApply(done -> true);
+    }
+
+    @Override
+    public CompletableFuture<Void> setDropOnDeath(boolean enabled) {
+        return provider.setDropOnDeath(enabled);
+    }
+
     private IdentitySnapshot snapshot(IdentitySession session) {
         PlayerStats stats = session.stats();
         return new IdentitySnapshot(

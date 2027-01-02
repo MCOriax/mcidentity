@@ -1,5 +1,6 @@
 package io.github.mcoriax.mcidentity.tools;
 
+import java.util.UUID;
 import io.github.mcengine.mclibs.api.agent.AgentTool;
 import io.github.mcengine.mclibs.api.agent.ToolCaller;
 
@@ -94,6 +95,12 @@ abstract class OwnIdentityTool implements AgentTool {
 
     @Override
     public final CompletableFuture<String> execute(Map<String, Object> arguments, ToolCaller caller) {
-        return PlayerToolSupport.withOwnIdentity(port, caller, formatter);
+        return PlayerToolSupport.withOwnPlayer(port, caller, playerUuid -> answer(playerUuid, port));
+    }
+
+    /** By default, formats what the caller's worn key holds. */
+    protected CompletableFuture<String> answer(UUID playerUuid, IdentityToolPort port) {
+        return port.activeIdentity(playerUuid)
+            .thenApply(identity -> identity.map(formatter).orElse(PlayerToolSupport.NO_IDENTITY));
     }
 }

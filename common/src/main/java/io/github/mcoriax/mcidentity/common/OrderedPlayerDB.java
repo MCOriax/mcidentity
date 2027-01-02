@@ -1,6 +1,7 @@
 package io.github.mcoriax.mcidentity.common;
 
 import io.github.mcoriax.mcidentity.api.db.IMCIdentityDB;
+import io.github.mcoriax.mcidentity.api.model.KeyCause;
 import io.github.mcoriax.mcidentity.api.model.PlayerStats;
 
 import java.util.Collection;
@@ -43,8 +44,33 @@ final class OrderedPlayerDB implements IMCIdentityDB {
     }
 
     @Override
-    public CompletableFuture<Void> createPlayer(UUID playerUuid, PlayerStats stats) {
-        return queue.run(playerUuid, () -> database.createPlayer(playerUuid, stats));
+    public CompletableFuture<Void> createKey(UUID keyUuid, PlayerStats stats) {
+        return queue.run(keyUuid, () -> database.createKey(keyUuid, stats));
+    }
+
+    @Override
+    public CompletableFuture<Optional<UUID>> getWornKey(UUID playerUuid) {
+        return queue.run(playerUuid, () -> database.getWornKey(playerUuid));
+    }
+
+    @Override
+    public CompletableFuture<Boolean> wearKey(UUID playerUuid, UUID keyUuid) {
+        return queue.run(playerUuid, () -> database.wearKey(playerUuid, keyUuid));
+    }
+
+    @Override
+    public CompletableFuture<Optional<UUID>> unwearKey(UUID playerUuid, KeyCause cause) {
+        return queue.run(playerUuid, () -> database.unwearKey(playerUuid, cause));
+    }
+
+    @Override
+    public CompletableFuture<Boolean> getDropOnDeath() {
+        return database.getDropOnDeath();
+    }
+
+    @Override
+    public CompletableFuture<Void> setDropOnDeath(boolean enabled) {
+        return database.setDropOnDeath(enabled);
     }
 
     @Override

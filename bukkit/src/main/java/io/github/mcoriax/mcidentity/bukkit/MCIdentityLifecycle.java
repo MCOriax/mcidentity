@@ -1,5 +1,10 @@
 package io.github.mcoriax.mcidentity.bukkit;
 
+import io.github.mcoriax.mcidentity.tools.SetDropOnDeathTool;
+import io.github.mcoriax.mcidentity.tools.GiveIdentityKeyTool;
+import io.github.mcoriax.mcidentity.tools.UnwearMyKeyTool;
+import io.github.mcoriax.mcidentity.bukkit.key.KeyWearing;
+import io.github.mcoriax.mcidentity.bukkit.listeners.IdentityKeyListener;
 import io.github.mcengine.mclibs.api.agent.AgentAccess;
 import io.github.mcengine.mclibs.api.agent.Modality;
 import io.github.mcengine.mclibs.bukkit.agent.AgentCommands;
@@ -71,8 +76,9 @@ public final class MCIdentityLifecycle {
         visuals.start();
         registerCommand();
         registerListeners();
-        BukkitIdentityToolPort port = new BukkitIdentityToolPort(plugin, provider);
-        AgentServices.register(plugin, List.of(new MyIdentityStatsTool(port)));
+        BukkitIdentityToolPort port = new BukkitIdentityToolPort(this);
+        AgentServices.register(plugin, List.of(new MyIdentityStatsTool(port), new UnwearMyKeyTool(port),
+            new GiveIdentityKeyTool(port), new SetDropOnDeathTool(port)));
         // Last, so an add-on that depends on MCIdentity finds it ready.
         plugin.getServer().getServicesManager().register(MCIdentityProvider.class, provider, plugin, ServicePriority.Normal);
 
@@ -113,7 +119,7 @@ public final class MCIdentityLifecycle {
             return false;
         }
         storage = new StorageRetry(scheduler, plugin.getLogger(), type, "identity storage",
-            provider::initializeStorage);
+            () -> provider.initializeStorage().thenCompose(v -> provider.refreshDropOnDeath()));
         // A central server may still be starting: players wait until their data can be read.
         if (provider.isRemoteStorage()) {
             register(new PlayerLoginListener(plugin, provider, storage::isInitialized));
@@ -133,6 +139,7 @@ public final class MCIdentityLifecycle {
 
     private void registerListeners() {
         register(new MCIdentityListener(this));
+        register(new IdentityKeyListener(new KeyWearing(this)));
         register(new StatsListener(provider));
         register(new StatCombatListener(this));
         register(new PlayerRespawnListener(this));

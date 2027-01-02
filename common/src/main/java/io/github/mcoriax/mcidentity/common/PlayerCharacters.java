@@ -1,6 +1,8 @@
 package io.github.mcoriax.mcidentity.common;
 
+import io.github.mcoriax.mcidentity.api.db.IMCIdentityDB;
 import io.github.mcoriax.mcidentity.api.model.IdentitySession;
+import io.github.mcoriax.mcidentity.api.model.KeyCause;
 import io.github.mcoriax.mcidentity.api.model.PlayerStats;
 
 import java.util.Locale;
@@ -62,15 +64,40 @@ final class PlayerCharacters {
      */
     CompletableFuture<Optional<IdentitySession>> loadSession(UUID playerUuid,
                                                           UnaryOperator<IdentitySession> liveValues) {
-        return database.getStats(playerUuid).thenApply(found -> found.map(stats -> {
-            IdentitySession session = liveValues.apply(new IdentitySession(playerUuid, stats,
-                stats.getHealth(), stats.getEnergy(), stats.getFood()));
-            sessions.put(session);
-            return session;
-        }));
+        return database.inOneTurn(playerUuid, db -> load(db, playerUuid, liveValues));
     }
 
-    /** Fills the live health, energy and food up to the player's stats. */
+    /** Wears the key and loads its session, unless the player wears one already. */
+    CompletableFuture<Boolean> wear(UUID playerUuid, UUID keyUuid, UnaryOperator<IdentitySession> liveValues) {
+        return database.inOneTurn(playerUuid, db -> db.getWornKey(playerUuid)
+            .thenCompose(worn -> worn.isPresent()
+                ? CompletableFuture.completedFuture(false)
+                : db.wearKey(playerUuid, keyUuid))
+            .thenCompose(wears -> wears
+                ? load(db, playerUuid, liveValues).thenApply(session -> true)
+                : CompletableFuture.completedFuture(false)));
+    }
+
+    CompletableFuture<Optional<UUID>> unwear(UUID playerUuid, KeyCause cause) {
+        return database.inOneTurn(playerUuid, db -> db.unwearKey(playerUuid, cause)
+            .thenApply(key -> {
+                sessions.remove(playerUuid);
+                return key;
+            }));
+    }
+
+    private CompletableFuture<Optional<IdentitySession>> load(IMCIdentityDB db, UUID playerUuid,
+                                                          UnaryOperator<IdentitySession> liveValues) {
+        return db.getWornKey(playerUuid).thenCompose(worn -> worn.isEmpty()
+            ? CompletableFuture.completedFuture(Optional.empty())
+            : db.getStats(playerUuid).thenApply(found -> found.map(stats -> {
+                IdentitySession session = liveValues.apply(new IdentitySession(playerUuid, worn.get(), stats,
+                    stats.getHealth(), stats.getEnergy(), stats.getFood()));
+                sessions.put(session);
+                return session;
+            })));
+    }
+
     void restoreCurrentValues(UUID playerUuid) {
         sessions.update(playerUuid, session -> session
             .withCurrentHealth(session.stats().getHealth())

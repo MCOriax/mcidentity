@@ -15,7 +15,7 @@ The identity system for Minecraft servers. The plugin fully supports **SpigotMC*
 
 ## What the plugin does
 
-Every player has one character, keyed by their own player UUID, with nine **Stats**, a pool of stat points,
+A player wears an identity key, which owns nine **Stats** and a pool of stat points, and has
 live health, food and energy, and on request an inventory and an ender chest of their identity.
 
 Every other plugin binds personal data to `account_type = "player"` and `account_uuid = <player UUID>`.

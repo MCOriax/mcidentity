@@ -9,11 +9,11 @@ updated: 2027-01-02
 # Project Status
 
 > [!abstract] Snapshot
-> MCIdentity is at `project-version` 9.2.0 and holds only the identity system. It needs the MCLibs plugin at runtime. 9.2.0 has not been run on a live server.
+> MCIdentity is at `project-version` 10.0.0 and holds only the identity system. It needs the MCLibs plugin at runtime. 10.0.0 has not been run on a live server.
 
 ## Implemented Capabilities
 
-- Character per player keyed by player UUID with stats and live values: complete, see [[identity-data-model]]
+- Identity keys that own stats, worn by players, with `drop_on_death`: complete, see [[identity-data-model]]
 - Storage backends SQLite, MySQL, PostgreSQL, MongoDB and the central REST server: complete, see [[storage-abstraction]]
 - RAM session cache and asynchronous writes, safe with several servers on one storage: complete, see [[ram-caching-rules]]
 - Universal jar for SpigotMC, PaperMC and Folia from `build/libs/`: complete, see [[server-jar-export]]
@@ -31,17 +31,17 @@ updated: 2027-01-02
 
 | Check | Command | Last Result | Verified |
 |-------|---------|-------------|----------|
-| Full build and tests | `./gradlew build` | passed | 2026-12-28 |
+| Full build and tests | `./gradlew build` | passed | 2027-01-02 |
 
 Where the tests are: [[repository-map#Where the Tests Are]].
 
 ## Versions and Environment
 
-- `project-version` 8.1.0, `project-group` `io.github.mcoriax`: `gradle.properties`
+- `project-version` 10.0.0, `project-group` `io.github.mcoriax`: `gradle.properties`
 - Gradle 9.9.4: `gradle/wrapper/gradle-wrapper.properties`
 - Java 25 toolchain, provisioned by the foojay resolver: `settings.gradle`, see [[java-25-toolchain]]
 - Build logic plugin `io.github.mcengine.build-logic` 0.6.0: `build.gradle`
 
 ## Last Change
 
-- [[2027-01-02-storage-without-its-plugin|Storage Without Its Plugin]]
+- [[2027-01-02-identity-keys|Identity Keys]]

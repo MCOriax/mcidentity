@@ -19,19 +19,26 @@ import java.util.UUID;
  */
 final class MongoDocuments {
 
-    static final String COLLECTION_STATS = "player_stats";
+    static final String COLLECTION_STATS = "identity_keys";
+    static final String COLLECTION_OPTIONS = "identity_options";
+    static final String FIELD_WORN_BY = "worn_by";
+    static final String FIELD_ENABLED = "enabled";
+    static final String DROP_ON_DEATH = "drop_on_death";
 
     static final String FIELD_ID = "_id";
 
-    static final String FIELD_PLAYER_UUID = "player_uuid";
 
     static final String FIELD_STAT_POINTS = "stat_points";
 
     private MongoDocuments() {
     }
 
+    static Bson byKey(UUID keyUuid) {
+        return Filters.eq(FIELD_ID, keyUuid.toString());
+    }
+
     static Bson byPlayer(UUID playerUuid) {
-        return Filters.eq(FIELD_ID, playerUuid.toString());
+        return Filters.eq(FIELD_WORN_BY, playerUuid.toString());
     }
 
     static Document toStatsDocument(PlayerStats stats) {

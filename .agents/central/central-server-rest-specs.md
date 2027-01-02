@@ -48,12 +48,16 @@ With `database.type: central`, game servers persist through the MCIdentity centr
 
 The server also has profession routes; MCIdentityProfessions calls them.
 
-All player routes key by the player UUID (since 5.0.0).
+The stats routes take a player UUID and act on the key that player wears. Needs `server-axum` 1.14.0.
 
 | Method and path | Body / answer |
 |---|---|
 | `GET /health` | `200` when ready. |
-| `POST /v1/players` | `{playerUuid, stats{statPoints, energy, health, food, strength, defense, wisdom, luck, agility, resilience}}`, creates only when absent, any `2xx` |
+| `POST /v1/keys` | `{keyUuid, stats{statPoints, energy, health, food, strength, defense, wisdom, luck, agility, resilience}}`, any `2xx` |
+| `GET /v1/players/:uuid/key` | `{keyUuid}`, `404` when none |
+| `POST /v1/players/:uuid/key` | `{keyUuid}` wears it; `409` or `404` when refused |
+| `DELETE /v1/players/:uuid/key` | `{keyUuid}` that came off, `404` when none |
+| `GET` / `PUT /v1/options/drop-on-death` | `{enabled}` |
 | `GET` / `PUT /v1/players/:uuid/stats` | the stats object above |
 | `GET /v1/players/:uuid/stats/:key` | `{value}` |
 | `POST /v1/players/:uuid/stats/:key/add` | `{amount}` |

@@ -1,5 +1,8 @@
 package io.github.mcoriax.mcidentity.bukkit.commands;
 
+import io.github.mcoriax.mcidentity.bukkit.key.KeyWearing;
+import io.github.mcoriax.mcidentity.bukkit.commands.utils.HandleDropOnDeathCommand;
+import io.github.mcoriax.mcidentity.bukkit.commands.utils.HandleKeyCommand;
 import io.github.mcoriax.mcidentity.api.model.IdentitySession;
 import io.github.mcoriax.mcidentity.api.model.IdentityStorage;
 import io.github.mcoriax.mcidentity.bukkit.MCIdentityLifecycle;
@@ -59,6 +62,18 @@ public class MCIdentityCommand implements CommandExecutor {
             }
             return true;
         }
+        if (args.length > 0 && args[0].equalsIgnoreCase(HandleKeyCommand.KEY)) {
+            if (permitted(sender, Permissions.KEY_GIVE)) {
+                HandleKeyCommand.give(lifecycle, sender, args);
+            }
+            return true;
+        }
+        if (args.length > 0 && args[0].equalsIgnoreCase(HandleDropOnDeathCommand.DROP_ON_DEATH)) {
+            if (permitted(sender, Permissions.DROP_ON_DEATH_SET)) {
+                HandleDropOnDeathCommand.set(lifecycle.provider(), sender, args);
+            }
+            return true;
+        }
         if (!(sender instanceof Player player)) {
             sender.sendMessage(ChatColor.RED + "This command can only be used by players.");
             return true;
@@ -82,6 +97,7 @@ public class MCIdentityCommand implements CommandExecutor {
 
         return switch (subCommand) {
             case "help" -> handled(() -> SendHelp.execute(lifecycle.provider(), player));
+            case "unwear" -> handled(() -> new KeyWearing(lifecycle).unwear(player));
             case "check" -> handled(() -> handleCheck(player));
             case "stats" -> handled(() -> HandleStatsCommand.execute(lifecycle, player, args));
             case "inventory", "enderchest" -> handled(() -> HandleStorageCommand.open(lifecycle.provider(), player,
@@ -121,7 +137,7 @@ public class MCIdentityCommand implements CommandExecutor {
     private void handleCheck(Player player) {
         Optional<IdentitySession> session = lifecycle.provider().getSession(player.getUniqueId());
         if (session.isEmpty()) {
-            player.sendMessage(ChatColor.RED + "Your identity is not loaded yet!");
+            player.sendMessage(ChatColor.RED + "You are not wearing an identity key.");
             return;
         }
         RenderIdentityInfo.execute(player, session.get());

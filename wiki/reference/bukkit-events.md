@@ -39,6 +39,14 @@ public class MCIdentityStatAddEvent extends MCIdentityEvent implements Cancellab
 </details>
 
 <details>
+<summary><code>MCIdentityKeyWearEvent</code> and <code>MCIdentityKeyUnwearEvent</code></summary>
+
+- **Description**: Fired after a player put an identity key on, or after it came off by command or death.
+- **Data**: `Player`, `UUID keyUuid`, and for unwear `KeyCause cause`.
+- **Cancellable**: No.
+</details>
+
+<details>
 <summary><code>MCIdentityDodgeEvent</code></summary>
 
 - **Description**: Fired when the agility stat of a player is about to cancel a hit.

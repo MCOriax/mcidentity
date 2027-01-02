@@ -3,39 +3,20 @@
 [← Back to README](../../README.md)
 
 When the [MCAgents](https://github.com/MCPaimon/mcagents) plugin is installed,
-MCIdentity registers one read-only tool with it, so a player chatting with an
-AI in game can ask about their own stats.
+MCIdentity registers four tools with it, so a player chatting with an AI in game can ask about their identity key.
 
 ## The tools
 
-| Tool | What it returns |
-|---|---|
-| `mcidentity_get_my_stats` | The caller's stats — Health, Energy, Strength, Defense, Wisdom, Luck, Agility, Resilience, Food — their live health, energy, and food, and their unspent stat points. |
+| Tool | What it does | Node | Default |
+|---|---|---|---|
+| `mcidentity_get_my_stats` | Reads the caller's stats, live health, energy and food, and unspent stat points. | `mcoriax.mcidentity.tool.mcidentity_get_my_stats` | `true` |
+| `mcidentity_unwear_my_key` | Takes the caller's own key off and hands them the item. | `mcoriax.mcidentity.tool.mcidentity_unwear_my_key` | `true` |
+| `mcidentity_give_key` | Gives new keys to an online player. Takes `player` and `amount` (1 to 64). | `mcoriax.mcidentity.tool.mcidentity_give_key` | `op` |
+| `mcidentity_set_drop_on_death` | Turns `drop_on_death` on or off. Takes `enabled`. | `mcoriax.mcidentity.tool.mcidentity_set_drop_on_death` | `op` |
 
-The tool takes no arguments. It belongs to the MCAgents categories
-`identity` and `player_info`.
-
-## Who can use them
-
-Any player. The tool needs no permission node and no operator status, because
-they only ever read the caller's own data:
-
-* The caller must be an in-game player who is online on this server. Any other
-  caller — the console, the server account, a guild, an unknown account —
-  gets `Error: This tool is only available to an in-game player.`
-* The player read is always the caller. No argument can point a tool at
-  another player.
-* Nothing is written. There are no mutating tools.
-
-A player whose data is not loaded yet is told so. If the data cannot be read, the
-tool answers with an error message rather than failing the AI's turn.
-
-## How the data is read
-
-The tool reads the RAM session cache that MCIdentity keeps for every online
-player, keyed by their player UUID, so a tool call never reaches the database and never blocks a server
-thread. On Folia the player is only looked up by UUID; no entity state is
-touched off its owning thread.
+MCAgents offers a player only the tools they are OP for or hold the node of, and checks the node again when the tool
+runs. The first two act only on the caller, who must be an online player. `mcoriax.mcidentity.tool.*` grants the tools
+with a `true` default.
 
 ## MCAgents is optional
 
@@ -48,16 +29,3 @@ without the tools.
 The tool code lives in the `tools` module
 (`io.github.mcoriax.mcidentity.tools`), and the registration in
 `bukkit/bridge/mcagents`.
-
-## Permissions
-
-Every tool has a permission node. MCAgents only offers a player the
-tools they are OP for or hold the node of, so nobody spends tokens on a tool they cannot
-use, and it checks the node again when the tool runs. The server caller is never
-restricted.
-
-| Tool | Node | Default |
-|---|---|---|
-| `mcidentity_get_my_stats` | `mcoriax.mcidentity.tool.mcidentity_get_my_stats` | `true` |
-
-`mcoriax.mcidentity.tool.*` grants every tool with a `true` default; deny one node to hide that tool from a player.

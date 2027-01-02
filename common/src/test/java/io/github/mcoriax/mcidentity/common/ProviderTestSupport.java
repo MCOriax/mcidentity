@@ -40,6 +40,8 @@ abstract class ProviderTestSupport {
 
     /** Puts a player online the way a join does. */
     protected void loadSession(PlayerStats stats) {
+        when(mockDatabase.getWornKey(playerId))
+            .thenReturn(CompletableFuture.completedFuture(Optional.of(UUID.randomUUID())));
         when(mockDatabase.getStats(playerId)).thenReturn(CompletableFuture.completedFuture(Optional.of(stats)));
         when(mockDatabase.updateStats(any(), any())).thenReturn(CompletableFuture.completedFuture(null));
         provider.loadSession(playerId, UnaryOperator.identity()).join();

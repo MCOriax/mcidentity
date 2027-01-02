@@ -5,6 +5,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import io.github.mcengine.mclibs.common.central.CentralServerException;
 import io.github.mcoriax.mcidentity.api.db.IMCIdentityDB;
+import io.github.mcoriax.mcidentity.api.model.KeyCause;
 import io.github.mcoriax.mcidentity.api.model.PlayerStats;
 import io.github.mcoriax.mcidentity.common.db.StatKeys;
 import io.github.mcoriax.mcidentity.common.model.PlayerStatsRecord;
@@ -40,6 +41,8 @@ public class MCIdentityCentralServer implements IMCIdentityDB {
      * The stats resource below a player.
      */
     private static final String PATH_STATS = "/stats";
+    private static final String PATH_KEY = "/key";
+    private static final String PATH_DROP_ON_DEATH = "/v1/options/drop-on-death";
     private static final int NOT_FOUND = 404;
     private static final int CONFLICT = 409;
 
@@ -64,17 +67,48 @@ public class MCIdentityCentralServer implements IMCIdentityDB {
         return http.checkHealth();
     }
 
-    /** {@inheritDoc} */
     @Override
-    public CompletableFuture<Void> createPlayer(UUID playerUuid, PlayerStats stats) {
+    public CompletableFuture<Void> createKey(UUID keyUuid, PlayerStats stats) {
         JsonObject body = new JsonObject();
-        body.addProperty("playerUuid", playerUuid.toString());
+        body.addProperty("keyUuid", keyUuid.toString());
         body.add("stats", toStatsJson(stats));
-        return http.send("POST", "/v1/players", body).thenAccept(response -> {
-            if (response.statusCode() / 100 != 2) {
-                throw new IllegalStateException("Failed to create the player on the central server: status " + response.statusCode());
-            }
-        });
+        return http.write("POST", "/v1/keys", body);
+    }
+
+    @Override
+    public CompletableFuture<Optional<UUID>> getWornKey(UUID playerUuid) {
+        return http.readOrThrow(PATH_PLAYERS + playerUuid + PATH_KEY, Optional.empty(),
+            json -> Optional.of(keyOf(json.getAsJsonObject())));
+    }
+
+    @Override
+    public CompletableFuture<Boolean> wearKey(UUID playerUuid, UUID keyUuid) {
+        JsonObject body = new JsonObject();
+        body.addProperty("keyUuid", keyUuid.toString());
+        return change("POST", PATH_PLAYERS + playerUuid + PATH_KEY, body).thenApply(Optional::isPresent);
+    }
+
+    @Override
+    public CompletableFuture<Optional<UUID>> unwearKey(UUID playerUuid, KeyCause cause) {
+        return change("DELETE", PATH_PLAYERS + playerUuid + PATH_KEY, null).thenApply(answer ->
+            answer.map(text -> keyOf(JsonParser.parseString(text).getAsJsonObject())));
+    }
+
+    @Override
+    public CompletableFuture<Boolean> getDropOnDeath() {
+        return http.readOrThrow(PATH_DROP_ON_DEATH, false,
+            json -> json.getAsJsonObject().get("enabled").getAsBoolean());
+    }
+
+    @Override
+    public CompletableFuture<Void> setDropOnDeath(boolean enabled) {
+        JsonObject body = new JsonObject();
+        body.addProperty("enabled", enabled);
+        return http.write("PUT", PATH_DROP_ON_DEATH, body);
+    }
+
+    private static UUID keyOf(JsonObject answer) {
+        return UUID.fromString(answer.get("keyUuid").getAsString());
     }
 
     @Override

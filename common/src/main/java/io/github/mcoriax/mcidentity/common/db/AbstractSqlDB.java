@@ -2,6 +2,7 @@ package io.github.mcoriax.mcidentity.common.db;
 
 import com.zaxxer.hikari.HikariDataSource;
 import io.github.mcoriax.mcidentity.api.db.IMCIdentityDB;
+import io.github.mcoriax.mcidentity.api.model.KeyCause;
 import io.github.mcoriax.mcidentity.api.model.PlayerStats;
 
 import java.sql.Connection;
@@ -113,8 +114,6 @@ public abstract class AbstractSqlDB implements IMCIdentityDB {
      * Supplies this dialect's insert-if-absent statements.
      * @return The dialect's constant statements.
      */
-    abstract InsertIgnoreStatements insertIgnoreStatements();
-
     /** {@inheritDoc} */
     @Override
     public CompletableFuture<Void> initializeSchema() {
@@ -122,17 +121,34 @@ public abstract class AbstractSqlDB implements IMCIdentityDB {
             "Failed to initialize the database schema");
     }
 
-    /** {@inheritDoc} */
     @Override
-    public CompletableFuture<Void> createPlayer(UUID playerUuid, PlayerStats stats) {
-        String sql = insertIgnoreStatements().player();
-        return writeOrThrow(conn -> {
-            try (PreparedStatement ps = conn.prepareStatement(sql)) {
-                ps.setString(1, playerUuid.toString());
-                SqlPlayerRows.bindStats(ps, 2, stats);
-                ps.executeUpdate();
-            }
-        }, "Failed to create the player's stats");
+    public CompletableFuture<Void> createKey(UUID keyUuid, PlayerStats stats) {
+        return writeOrThrow(conn -> SqlKeyRows.insert(conn, keyUuid, stats), "Failed to create the identity key");
+    }
+
+    @Override
+    public CompletableFuture<Optional<UUID>> getWornKey(UUID playerUuid) {
+        return read(conn -> SqlKeyRows.wornBy(conn, playerUuid));
+    }
+
+    @Override
+    public CompletableFuture<Boolean> wearKey(UUID playerUuid, UUID keyUuid) {
+        return read(conn -> SqlKeyRows.wear(conn, playerUuid, keyUuid));
+    }
+
+    @Override
+    public CompletableFuture<Optional<UUID>> unwearKey(UUID playerUuid, KeyCause cause) {
+        return read(conn -> SqlKeyRows.unwear(conn, playerUuid));
+    }
+
+    @Override
+    public CompletableFuture<Boolean> getDropOnDeath() {
+        return read(SqlOptionRows::dropOnDeath);
+    }
+
+    @Override
+    public CompletableFuture<Void> setDropOnDeath(boolean enabled) {
+        return writeOrThrow(conn -> SqlOptionRows.dropOnDeath(conn, enabled), "Failed to save drop_on_death");
     }
 
     @Override
@@ -180,7 +196,7 @@ public abstract class AbstractSqlDB implements IMCIdentityDB {
     @Override
     public CompletableFuture<Void> updateStats(UUID playerUuid, PlayerStats stats) {
         return write(conn -> {
-            String sql = "UPDATE player_stats SET stat_points = ?, energy = ?, health = ?, food = ?, strength = ?, defense = ?, wisdom = ?, luck = ?, agility = ?, resilience = ? WHERE player_uuid = ?";
+            String sql = "UPDATE identity_keys SET stat_points = ?, energy = ?, health = ?, food = ?, strength = ?, defense = ?, wisdom = ?, luck = ?, agility = ?, resilience = ? WHERE worn_by = ?";
             try (PreparedStatement ps = conn.prepareStatement(sql)) {
                 SqlPlayerRows.bindStats(ps, 1, stats);
                 ps.setString(11, playerUuid.toString());

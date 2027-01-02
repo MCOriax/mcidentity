@@ -5,6 +5,7 @@ import io.github.mcengine.mclibs.common.log.PluginLog;
 import io.github.mcoriax.mcidentity.api.db.IMCIdentityDB;
 import io.github.mcoriax.mcidentity.api.model.PlayerStats;
 
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
@@ -19,6 +20,14 @@ final class IdentityLogEntries {
     /** Describes a call of the storage; null when it only reads. */
     LogDraft describe(String method, Object[] arguments, Object answer) {
         return switch (method) {
+            case "createKey" -> LogDraft.audit("key.created").with("key", arguments[0]);
+            case "wearKey" -> LogDraft.activity("key.worn").player((UUID) arguments[0]).with("key", arguments[1])
+                .with("result", Boolean.FALSE.equals(answer) ? "refused" : null);
+            case "unwearKey" -> answer instanceof Optional<?> key && key.isPresent()
+                ? LogDraft.activity("key.unworn").player((UUID) arguments[0]).with("key", key.get())
+                    .with("cause", arguments[1].toString().toLowerCase(Locale.ROOT))
+                : null;
+            case "setDropOnDeath" -> LogDraft.audit("drop_on_death.set").with("enabled", arguments[0]);
             case "updateStats" -> stats((UUID) arguments[0], (PlayerStats) arguments[1]);
             case "addStat" -> LogDraft.audit("stats.changed").player((UUID) arguments[0])
                 .with(arguments[1].toString(), arguments[2]);

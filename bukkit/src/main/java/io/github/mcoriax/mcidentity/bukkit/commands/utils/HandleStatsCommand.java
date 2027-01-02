@@ -17,7 +17,7 @@ public class HandleStatsCommand {
     public static void execute(MCIdentityLifecycle lifecycle, Player player, String[] args) {
         Optional<IdentitySession> optSession = lifecycle.provider().getSession(player.getUniqueId());
         if (optSession.isEmpty()) {
-            player.sendMessage(ChatColor.RED + "Your identity is not loaded yet!");
+            player.sendMessage(ChatColor.RED + "You are not wearing an identity key.");
             return;
         }
 

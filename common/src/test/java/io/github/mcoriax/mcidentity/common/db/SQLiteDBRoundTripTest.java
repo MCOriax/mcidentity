@@ -3,6 +3,8 @@ package io.github.mcoriax.mcidentity.common.db;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import java.util.Map;
+import io.github.mcoriax.mcidentity.api.model.KeyCause;
+import java.util.Optional;
 import io.github.mcoriax.mcidentity.api.model.PlayerStats;
 import io.github.mcoriax.mcidentity.common.model.PlayerStatsRecord;
 import org.junit.jupiter.api.AfterEach;
@@ -18,6 +20,7 @@ import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -57,22 +60,49 @@ class SQLiteDBRoundTripTest {
         assertDoesNotThrow(() -> db.initializeSchema().join());
     }
 
-    @Test
-    @DisplayName("createPlayer stores the starting stats once and never overwrites them")
-    void createPlayerIsInsertOnly() {
-        db.createPlayer(playerId, stats(0)).join();
-        db.createPlayer(playerId, stats(99)).join();
+    /** Makes a key and puts it on the player. */
+    private UUID wornKey(PlayerStatsRecord stats) {
+        UUID key = UUID.randomUUID();
+        db.createKey(key, stats).join();
+        assertTrue(db.wearKey(playerId, key).join());
+        return key;
+    }
 
-        PlayerStats stored = db.getStats(playerId).join().orElseThrow();
-        assertEquals(0, stored.getStatPoints());
-        assertEquals(7, stored.getStrength());
-        assertEquals(5, stored.getResilience());
+    @Test
+    @DisplayName("A key is worn by one player, a player wears one key, and the stats stay with the key")
+    void wearAndUnwear() {
+        UUID key = wornKey(stats(3));
+        assertEquals(Optional.of(key), db.getWornKey(playerId).join());
+
+        UUID other = UUID.randomUUID();
+        assertFalse(db.wearKey(other, key).join());
+        UUID second = UUID.randomUUID();
+        db.createKey(second, stats(9)).join();
+        assertThrows(java.util.concurrent.CompletionException.class, () -> db.wearKey(playerId, second).join());
+        assertFalse(db.wearKey(other, UUID.randomUUID()).join());
+
+        assertEquals(Optional.of(key), db.unwearKey(playerId, KeyCause.COMMAND).join());
+        assertTrue(db.getStats(playerId).join().isEmpty());
+        assertTrue(db.unwearKey(playerId, KeyCause.COMMAND).join().isEmpty());
+
+        assertTrue(db.wearKey(other, key).join());
+        assertEquals(3, db.getStats(other).join().orElseThrow().getStatPoints());
+    }
+
+    @Test
+    @DisplayName("drop_on_death is off until it is turned on, and can be turned off again")
+    void dropOnDeath() {
+        assertFalse(db.getDropOnDeath().join());
+        db.setDropOnDeath(true).join();
+        assertTrue(db.getDropOnDeath().join());
+        db.setDropOnDeath(false).join();
+        assertFalse(db.getDropOnDeath().join());
     }
 
     @Test
     @DisplayName("Stats update as a whole and one stat at a time")
     void statsUpdate() {
-        db.createPlayer(playerId, stats(0)).join();
+        wornKey(stats(0));
 
         db.updateStats(playerId, stats(12)).join();
         assertEquals(12, db.getStats(playerId).join().orElseThrow().getStatPoints());
@@ -86,7 +116,7 @@ class SQLiteDBRoundTripTest {
     @DisplayName("Several stats change together or not at all")
     void changeStats() {
         assertTrue(db.changeStats(playerId, Map.of("stat_points", 1)).join().isEmpty());
-        db.createPlayer(playerId, stats(10)).join();
+        wornKey(stats(10));
 
         PlayerStats spent = db.changeStats(playerId, Map.of("stat_points", -4, "strength", 4)).join().orElseThrow();
         assertEquals(6, spent.getStatPoints());
@@ -101,7 +131,7 @@ class SQLiteDBRoundTripTest {
     @DisplayName("A read that fails does not look like an empty answer")
     void failedReadFails() throws Exception {
         try (Connection conn = DriverManager.getConnection("jdbc:sqlite:" + file)) {
-            conn.createStatement().execute("DROP TABLE player_stats");
+            conn.createStatement().execute("DROP TABLE identity_keys");
         }
         assertThrows(java.util.concurrent.CompletionException.class, () -> db.getStats(playerId).join());
     }

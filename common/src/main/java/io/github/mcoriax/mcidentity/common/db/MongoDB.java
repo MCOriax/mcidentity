@@ -12,6 +12,9 @@ import com.mongodb.client.model.ReturnDocument;
 import com.mongodb.client.model.UpdateOptions;
 import com.mongodb.client.model.Updates;
 import io.github.mcoriax.mcidentity.api.db.IMCIdentityDB;
+import io.github.mcoriax.mcidentity.api.model.KeyCause;
+import com.mongodb.client.model.Indexes;
+import com.mongodb.client.model.IndexOptions;
 import io.github.mcoriax.mcidentity.api.model.PlayerStats;
 import org.bson.Document;
 import org.bson.conversions.Bson;
@@ -27,12 +30,17 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
 import java.util.logging.Logger;
 
+import static io.github.mcoriax.mcidentity.common.db.MongoDocuments.COLLECTION_OPTIONS;
 import static io.github.mcoriax.mcidentity.common.db.MongoDocuments.COLLECTION_STATS;
+import static io.github.mcoriax.mcidentity.common.db.MongoDocuments.DROP_ON_DEATH;
+import static io.github.mcoriax.mcidentity.common.db.MongoDocuments.FIELD_ENABLED;
+import static io.github.mcoriax.mcidentity.common.db.MongoDocuments.FIELD_ID;
+import static io.github.mcoriax.mcidentity.common.db.MongoDocuments.FIELD_WORN_BY;
 
 /**
  * MongoDB implementation of {@link IMCIdentityDB}.
  *
- * <p>Each player has one document in {@code player_stats}, keyed by the player UUID. Every operation
+ * <p>Each identity key has one document in {@code identity_keys}, keyed by the key UUID. Every operation
  * runs asynchronously on a dedicated daemon executor.</p>
  *
  * <p>A failed call is logged and fails its future.</p>
@@ -46,8 +54,6 @@ public class MongoDB implements IMCIdentityDB {
 
     /** How long an answer may take, so a connection that died cannot hold a worker thread for ever. */
     private static final int ANSWER_SECONDS = 30;
-
-    private static final int DUPLICATE_KEY = 11000;
 
     /**
      * The client this backend opened, or null when the database was handed in.
@@ -86,20 +92,59 @@ public class MongoDB implements IMCIdentityDB {
         this.database = database;
     }
 
-    /** {@inheritDoc} */
     @Override
     public CompletableFuture<Void> initializeSchema() {
-        // Every document is keyed by the player UUID as its _id, so no index is needed.
-        return CompletableFuture.completedFuture(null);
+        // Holds a player to one key. Taking a key off removes the field, so the sparse index skips it.
+        return worker.writeOrThrow(() -> database.getCollection(COLLECTION_STATS).createIndex(
+            Indexes.ascending(FIELD_WORN_BY), new IndexOptions().unique(true).sparse(true)),
+            "Failed to create the MongoDB index");
     }
 
-    /** {@inheritDoc} */
     @Override
-    public CompletableFuture<Void> createPlayer(UUID playerUuid, PlayerStats stats) {
-        return worker.writeOrThrow(() -> database.getCollection(COLLECTION_STATS).updateOne(
-            MongoDocuments.byPlayer(playerUuid),
-            new Document("$setOnInsert", MongoDocuments.toStatsDocument(stats)),
-            new UpdateOptions().upsert(true)), "Failed to create the player's stats in MongoDB");
+    public CompletableFuture<Void> createKey(UUID keyUuid, PlayerStats stats) {
+        return worker.writeOrThrow(() -> database.getCollection(COLLECTION_STATS).insertOne(
+            MongoDocuments.toStatsDocument(stats).append(FIELD_ID, keyUuid.toString())),
+            "Failed to create the identity key in MongoDB");
+    }
+
+    @Override
+    public CompletableFuture<Optional<UUID>> getWornKey(UUID playerUuid) {
+        return worker.readOrThrow(() -> Optional.ofNullable(
+                database.getCollection(COLLECTION_STATS).find(MongoDocuments.byPlayer(playerUuid)).first())
+            .map(MongoDB::keyOf));
+    }
+
+    @Override
+    public CompletableFuture<Boolean> wearKey(UUID playerUuid, UUID keyUuid) {
+        return worker.readOrThrow(() -> database.getCollection(COLLECTION_STATS).updateOne(
+            Filters.and(MongoDocuments.byKey(keyUuid), Filters.exists(FIELD_WORN_BY, false)),
+            Updates.set(FIELD_WORN_BY, playerUuid.toString())).getModifiedCount() == 1);
+    }
+
+    @Override
+    public CompletableFuture<Optional<UUID>> unwearKey(UUID playerUuid, KeyCause cause) {
+        return worker.readOrThrow(() -> Optional.ofNullable(database.getCollection(COLLECTION_STATS)
+                .findOneAndUpdate(MongoDocuments.byPlayer(playerUuid), Updates.unset(FIELD_WORN_BY)))
+            .map(MongoDB::keyOf));
+    }
+
+    private static UUID keyOf(Document doc) {
+        return UUID.fromString(doc.getString(FIELD_ID));
+    }
+
+    @Override
+    public CompletableFuture<Boolean> getDropOnDeath() {
+        return worker.readOrThrow(() -> {
+            Document doc = database.getCollection(COLLECTION_OPTIONS).find(Filters.eq(FIELD_ID, DROP_ON_DEATH)).first();
+            return doc != null && doc.getBoolean(FIELD_ENABLED, false);
+        });
+    }
+
+    @Override
+    public CompletableFuture<Void> setDropOnDeath(boolean enabled) {
+        return worker.writeOrThrow(() -> database.getCollection(COLLECTION_OPTIONS).updateOne(
+            Filters.eq(FIELD_ID, DROP_ON_DEATH), Updates.set(FIELD_ENABLED, enabled),
+            new UpdateOptions().upsert(true)), "Failed to save drop_on_death in MongoDB");
     }
 
     /** {@inheritDoc} */
