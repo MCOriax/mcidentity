@@ -3,13 +3,14 @@ name: History Index
 description: Reverse-chronological index of all change records for this repository.
 tags:
   - agents/history
-updated: 2027-01-01
+updated: 2027-01-02
 ---
 
 # History Index
 
 ## 2027
 
+- 2027-01-02: [[2027-01-02-storage-without-its-plugin|Storage Without Its Plugin]]
 - 2027-01-01: [[2027-01-01-code-defaults|Setting Defaults in Code]]
 
 ## 2026

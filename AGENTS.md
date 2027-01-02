@@ -18,7 +18,7 @@ MCIdentity is the identity system for SpigotMC, PaperMC and Folia, shipped as on
 - Java 25 toolchain, Gradle 9.9.4 with the committed wrapper (`gradle/wrapper/gradle-wrapper.properties`, `settings.gradle`)
 - Shared build logic from the `io.github.mcengine.build-logic` plugin (`build.gradle`); Shadow builds the server jar
 - Storage: SQLite (default), MySQL, PostgreSQL, MongoDB and a central REST server
-- Version 9.1.0 in `project-version` of `gradle.properties`, group `io.github.mcoriax`
+- Version 9.2.0 in `project-version` of `gradle.properties`, group `io.github.mcoriax`
 
 ## Repository Map
 

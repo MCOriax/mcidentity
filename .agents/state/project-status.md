@@ -3,13 +3,13 @@ name: Project Status
 description: Current state of the MCIdentity repository, including implemented capabilities, build and test health, and versions, as last verified.
 tags:
   - agents/state
-updated: 2027-01-01
+updated: 2027-01-02
 ---
 
 # Project Status
 
 > [!abstract] Snapshot
-> MCIdentity is at `project-version` 9.1.0 and holds only the identity system. It needs the MCLibs plugin at runtime. 9.1.0 has not been run on a live server.
+> MCIdentity is at `project-version` 9.2.0 and holds only the identity system. It needs the MCLibs plugin at runtime. 9.2.0 has not been run on a live server.
 
 ## Implemented Capabilities
 
@@ -44,4 +44,4 @@ Where the tests are: [[repository-map#Where the Tests Are]].
 
 ## Last Change
 
-- [[2026-12-28-event-and-audit-log|Event and Audit Log]]
+- [[2027-01-02-storage-without-its-plugin|Storage Without Its Plugin]]
