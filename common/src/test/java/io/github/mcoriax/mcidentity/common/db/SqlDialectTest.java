@@ -82,7 +82,7 @@ class SqlDialectTest {
     void mysqlSchema() throws SQLException {
         TestMySQLDB db = new TestMySQLDB(mockConnection);
         db.initializeSchema().join();
-        verify(mockConnection).prepareStatement(contains("CREATE TABLE IF NOT EXISTS player_stats"));
+        verify(mockConnection).prepareStatement(contains("CREATE TABLE IF NOT EXISTS identity_keys"));
         db.shutdown();
     }
 
@@ -91,7 +91,7 @@ class SqlDialectTest {
     void postgresSchema() throws SQLException {
         TestPostgreSQLDB db = new TestPostgreSQLDB(mockConnection);
         db.initializeSchema().join();
-        verify(mockConnection).prepareStatement(contains("CREATE TABLE IF NOT EXISTS player_stats"));
+        verify(mockConnection).prepareStatement(contains("CREATE TABLE IF NOT EXISTS identity_keys"));
         db.shutdown();
     }
 
@@ -105,27 +105,10 @@ class SqlDialectTest {
     }
 
     @Test
-    @DisplayName("Each dialect inserts a new player only when absent")
-    void createPlayerInsertIgnore() throws SQLException {
-        io.github.mcoriax.mcidentity.common.model.PlayerStatsRecord stats =
-            new io.github.mcoriax.mcidentity.common.model.PlayerStatsRecord(0, 100, 20, 20, 0, 0, 0, 0, 0, 0);
-
-        TestMySQLDB mysql = new TestMySQLDB(mockConnection);
-        mysql.createPlayer(playerId, stats).join();
-        verify(mockConnection).prepareStatement(contains("INSERT IGNORE INTO player_stats"));
-        mysql.shutdown();
-
-        TestPostgreSQLDB postgres = new TestPostgreSQLDB(mockConnection);
-        postgres.createPlayer(playerId, stats).join();
-        verify(mockConnection).prepareStatement(contains("ON CONFLICT DO NOTHING"));
-        postgres.shutdown();
-    }
-
-    @Test
     @DisplayName("Stat keys outside the allow-list never reach SQL")
     void statAllowList() throws SQLException {
         TestMySQLDB db = new TestMySQLDB(mockConnection);
-        db.addStat(playerId, "strength; DROP TABLE player_stats", 1).join();
+        db.addStat(playerId, "strength; DROP TABLE identity_keys", 1).join();
         assertEquals(0, db.getStat(playerId, "1=1").join());
         verify(mockConnection, never()).prepareStatement(anyString());
         db.shutdown();

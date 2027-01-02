@@ -5,6 +5,10 @@ import io.github.mcengine.mclibs.api.agent.AgentsSettings;
 import io.github.mcengine.mclibs.api.agent.Modality;
 import io.github.mcengine.mclibs.common.log.PluginLog;
 import io.github.mcoriax.mcidentity.api.db.IMCIdentityDB;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.Set;
+import io.github.mcoriax.mcidentity.common.model.PlayerStatsRecord;
+import io.github.mcoriax.mcidentity.api.model.KeyCause;
 import io.github.mcoriax.mcidentity.api.display.IdentityDisplay;
 import io.github.mcoriax.mcidentity.api.model.IdentitySession;
 import io.github.mcoriax.mcidentity.api.model.IdentityStorage;
@@ -43,6 +47,8 @@ public class MCIdentityProvider {
     private final DisplayRegistry displays = new DisplayRegistry();
     private final AgentAccess agents;
     private final IdentityItems items;
+    private final DropOnDeath dropOnDeath;
+    private final Set<UUID> loaded = ConcurrentHashMap.newKeySet();
 
     /**
      * Creates the provider over a storage backend. Only MCIdentity does this.
@@ -63,6 +69,7 @@ public class MCIdentityProvider {
         this.characters = new PlayerCharacters(this.database, sessions);
         this.agents = Objects.requireNonNull(agents, "agents");
         this.items = new IdentityItems(server);
+        this.dropOnDeath = new DropOnDeath(this.database);
     }
 
     /**
@@ -126,6 +133,78 @@ public class MCIdentityProvider {
      */
     public CompletableFuture<Boolean> openStorage(UUID playerUuid, IdentityStorage storage, int page) {
         return items.open(playerUuid, storage, page);
+    }
+
+    // --- Identity keys ---
+
+    /**
+     * Makes a key with the starting stats, which nobody wears yet.
+     * @return A future with the new key's UUID.
+     */
+    public CompletableFuture<UUID> createKey() {
+        UUID keyUuid = UUID.randomUUID();
+        return database.createKey(keyUuid, PlayerStatsRecord.starting()).thenApply(done -> keyUuid);
+    }
+
+    /**
+     * @param playerUuid The player's UUID.
+     * @return A future with the key the player wears, or empty.
+     */
+    public CompletableFuture<Optional<UUID>> getWornKey(UUID playerUuid) {
+        return database.getWornKey(playerUuid);
+    }
+
+    /**
+     * Puts a key on an online player. The caller removes the key item once the answer is true.
+     * @param playerUuid The player's UUID.
+     * @param keyUuid The key's UUID.
+     * @param liveValues Puts the health, energy and food the player had left into the new session.
+     * @return A future with false when the player wears a key already, or the key is unknown or worn.
+     */
+    public CompletableFuture<Boolean> wearKey(UUID playerUuid, UUID keyUuid,
+                                              UnaryOperator<IdentitySession> liveValues) {
+        return characters.wear(playerUuid, keyUuid, liveValues);
+    }
+
+    /**
+     * Takes the worn key off a player. The caller gives the key item back.
+     * @param playerUuid The player's UUID.
+     * @param cause Why it came off.
+     * @return A future with the key that came off, or empty when the player wore none.
+     */
+    public CompletableFuture<Optional<UUID>> unwearKey(UUID playerUuid, KeyCause cause) {
+        return characters.unwear(playerUuid, cause);
+    }
+
+    /**
+     * @return Whether a player who dies drops their key, as last read from the storage.
+     */
+    public boolean isDropOnDeath() {
+        return dropOnDeath.isEnabled();
+    }
+
+    /**
+     * @param enabled Whether a player who dies drops their key.
+     * @return A future that completes once it is saved.
+     */
+    public CompletableFuture<Void> setDropOnDeath(boolean enabled) {
+        return dropOnDeath.set(enabled);
+    }
+
+    /**
+     * Reads the switch again, since another server may have changed it.
+     * @return A future that completes once it is read.
+     */
+    public CompletableFuture<Void> refreshDropOnDeath() {
+        return dropOnDeath.refresh();
+    }
+
+    /**
+     * @param playerUuid The player's UUID.
+     * @return Whether MCIdentity has loaded this online player, with or without a key.
+     */
+    public boolean isLoaded(UUID playerUuid) {
+        return loaded.contains(playerUuid);
     }
 
     // --- Session and stats ---
@@ -232,31 +311,33 @@ public class MCIdentityProvider {
     // --- Called by MCIdentity itself, not by other plugins ---
 
     /**
-     * Creates a player's stats row when there is none yet.
+     * Reads what an online player wears, and marks them as loaded.
      * @param playerUuid The player's UUID.
-     * @param stats The starting stats.
-     * @return A future that completes once the row exists, and fails when storage does.
-     */
-    public CompletableFuture<Void> createPlayer(UUID playerUuid, PlayerStats stats) {
-        return database.createPlayer(playerUuid, stats);
-    }
-
-    /**
-     * Loads a player's session into RAM when they join. {@link #createPlayer} comes first.
-     * @param playerUuid The player's UUID.
-     * @param liveValues Sets what the player has left of health, energy and food in a session where all are full.
-     * @return A future with the session, or empty when the player has no stats row.
+     * @param liveValues Puts the health, energy and food the player had left into a fresh session.
+     * @return A future with the session, or empty when the player wears no key.
      */
     public CompletableFuture<Optional<IdentitySession>> loadSession(
             UUID playerUuid, UnaryOperator<IdentitySession> liveValues) {
-        return characters.loadSession(playerUuid, liveValues);
+        return characters.loadSession(playerUuid, liveValues).thenApply(session -> {
+            loaded.add(playerUuid);
+            return session;
+        });
     }
 
     /**
-     * Drops a player's session when they quit.
+     * Forgets the session at once, for a key that is about to come off. The player stays loaded.
+     * @param playerUuid The player's UUID.
+     */
+    public void dropSession(UUID playerUuid) {
+        sessions.remove(playerUuid);
+    }
+
+    /**
+     * Forgets a player who left.
      * @param playerUuid The player's UUID.
      */
     public void removeSession(UUID playerUuid) {
+        loaded.remove(playerUuid);
         sessions.remove(playerUuid);
     }
 

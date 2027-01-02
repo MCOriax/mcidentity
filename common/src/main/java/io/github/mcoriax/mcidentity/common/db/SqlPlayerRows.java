@@ -18,7 +18,7 @@ final class SqlPlayerRows {
     /**
      * Reads the stats of one player, a constant so no SQL is built at runtime.
      */
-    static final String SELECT_STATS_SQL = "SELECT stat_points, energy, health, food, strength, defense, wisdom, luck, agility, resilience FROM player_stats WHERE player_uuid = ?";
+    static final String SELECT_STATS_SQL = "SELECT stat_points, energy, health, food, strength, defense, wisdom, luck, agility, resilience FROM identity_keys WHERE worn_by = ?";
 
     private SqlPlayerRows() {
     }

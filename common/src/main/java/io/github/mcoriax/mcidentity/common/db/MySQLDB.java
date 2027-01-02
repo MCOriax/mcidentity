@@ -33,14 +33,10 @@ public class MySQLDB extends AbstractSqlDB {
     @Override
     protected String[] schemaStatements() {
         return new String[] {
-            "CREATE TABLE IF NOT EXISTS player_stats (player_uuid VARCHAR(36) PRIMARY KEY, stat_points INT DEFAULT 0, energy INT DEFAULT 100, health INT DEFAULT 20, food INT DEFAULT 20, strength INT DEFAULT 0, defense INT DEFAULT 0, wisdom INT DEFAULT 0, luck INT DEFAULT 0, agility INT DEFAULT 0, resilience INT DEFAULT 0, updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP)"
+            "CREATE TABLE IF NOT EXISTS identity_keys (key_uuid VARCHAR(36) PRIMARY KEY, worn_by VARCHAR(36) UNIQUE, stat_points INT DEFAULT 0, energy INT DEFAULT 100, health INT DEFAULT 20, food INT DEFAULT 20, strength INT DEFAULT 0, defense INT DEFAULT 0, wisdom INT DEFAULT 0, luck INT DEFAULT 0, agility INT DEFAULT 0, resilience INT DEFAULT 0, updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP)",
+            "CREATE TABLE IF NOT EXISTS identity_options (name VARCHAR(64) PRIMARY KEY, enabled BOOLEAN NOT NULL)"
         };
     }
 
     /** {@inheritDoc} */
-    @Override
-    InsertIgnoreStatements insertIgnoreStatements() {
-        return InsertIgnoreStatements.MYSQL;
-    }
-
 }

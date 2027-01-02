@@ -27,14 +27,14 @@ final class StatStatements {
      * Reads one stat column, one finished statement per allow-listed stat key.
      */
     private static final Map<String, String> SELECT_STAT_SQL = statSqlByKey(
-        column -> "SELECT " + column + " FROM player_stats WHERE player_uuid = ?");
+        column -> "SELECT " + column + " FROM identity_keys WHERE worn_by = ?");
 
     /**
      * Increments one stat column, built on the same terms as {@link #SELECT_STAT_SQL}.
      */
     private static final Map<String, String> ADD_STAT_SQL = statSqlByKey(
-        column -> "UPDATE player_stats SET " + column + " = " + column
-            + " + ? WHERE player_uuid = ?");
+        column -> "UPDATE identity_keys SET " + column + " = " + column
+            + " + ? WHERE worn_by = ?");
 
     private StatStatements() {
     }
@@ -65,9 +65,9 @@ final class StatStatements {
      */
     static String change(Collection<String> columns) {
         StatKeys.requireChangeable(Set.copyOf(columns));
-        return "UPDATE player_stats SET "
+        return "UPDATE identity_keys SET "
             + columns.stream().map(column -> column + " = " + column + " + ?").collect(Collectors.joining(", "))
-            + " WHERE player_uuid = ?"
+            + " WHERE worn_by = ?"
             + columns.stream().map(column -> " AND " + column + " + ? >= 0").collect(Collectors.joining());
     }
 

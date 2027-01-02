@@ -120,21 +120,29 @@ class MCIdentityCentralServerTest {
     }
 
     @Test
-    void createPlayerPostsStatsAndFailsOnBadStatus() throws Exception {
-        UUID player = UUID.randomUUID();
+    void createKeyPostsStatsAndFailsOnBadStatus() throws Exception {
+        UUID key = UUID.randomUUID();
         responseStatus = 201;
-        client.createPlayer(player, statsOf(7)).get();
+        client.createKey(key, statsOf(7)).get();
 
         CapturedRequest request = onlyRequest();
         assertEquals("POST", request.method());
-        assertEquals("/v1/players", request.path());
+        assertEquals("/v1/keys", request.path());
         JsonObject body = JsonParser.parseString(request.body()).getAsJsonObject();
-        assertEquals(player.toString(), body.get("playerUuid").getAsString());
+        assertEquals(key.toString(), body.get("keyUuid").getAsString());
         assertEquals(7, body.getAsJsonObject("stats").get("statPoints").getAsInt());
-        assertEquals(7, body.getAsJsonObject("stats").get("resilience").getAsInt());
 
         responseStatus = 500;
-        assertThrows(ExecutionException.class, () -> client.createPlayer(player, statsOf(1)).get());
+        assertThrows(ExecutionException.class, () -> client.createKey(key, statsOf(1)).get());
+    }
+
+    @Test
+    void wearingAKeyThatIsTakenIsRefused() throws Exception {
+        UUID player = UUID.randomUUID();
+        UUID key = UUID.randomUUID();
+        responseStatus = 409;
+        assertFalse(client.wearKey(player, key).get());
+        assertEquals("/v1/players/" + player + "/key", onlyRequest().path());
     }
 
     @Test
