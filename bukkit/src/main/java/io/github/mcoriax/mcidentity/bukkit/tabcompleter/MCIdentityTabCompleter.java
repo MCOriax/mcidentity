@@ -8,6 +8,7 @@ import org.bukkit.command.TabCompleter;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.function.BooleanSupplier;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
@@ -43,6 +44,16 @@ public class MCIdentityTabCompleter implements TabCompleter {
         "health", "energy", "strength", "defense", "wisdom",
         "luck", "agility", "resilience", "food");
 
+    private final BooleanSupplier itemsAvailable;
+
+    /**
+     * Creates the completer.
+     * @param itemsAvailable Whether a plugin that keeps the items of identities runs, asked at each completion.
+     */
+    public MCIdentityTabCompleter(BooleanSupplier itemsAvailable) {
+        this.itemsAvailable = itemsAvailable;
+    }
+
     /**
      * Provides tab completion for the /identity command.
      * @param sender The command sender.
@@ -53,7 +64,7 @@ public class MCIdentityTabCompleter implements TabCompleter {
      */
     @Override
     public @Nullable List<String> onTabComplete(@NotNull CommandSender sender, @NotNull Command command, @NotNull String alias, @NotNull String[] args) {
-        if (args.length > 1 && !mayRun(sender, args[0])) {
+        if (args.length > 1 && (!mayRun(sender, args[0]) || isHidden(args[0]))) {
             return new ArrayList<>();
         }
         return switch (args.length) {
@@ -72,14 +83,19 @@ public class MCIdentityTabCompleter implements TabCompleter {
      * @param args The command arguments.
      * @return The matching suggestions.
      */
-    private static List<String> completeSubCommand(CommandSender sender, String[] args) {
+    private List<String> completeSubCommand(CommandSender sender, String[] args) {
         // Only the sub-commands the sender may run are offered; the command
         // re-checks the same node, so completion is a hint and never the guard.
         List<String> subCommands = Permissions.SUB_COMMANDS.entrySet().stream()
                 .filter(entry -> Permissions.grants(sender, entry.getValue()))
                 .map(Map.Entry::getKey)
+                .filter(subCommand -> !isHidden(subCommand))
                 .collect(Collectors.toList());
         return startingWith(subCommands, args[0]);
+    }
+
+    private boolean isHidden(String subCommand) {
+        return Permissions.storage(subCommand).isPresent() && !itemsAvailable.getAsBoolean();
     }
 
     /**

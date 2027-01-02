@@ -10,6 +10,7 @@ import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
@@ -46,6 +47,8 @@ class IdentityItemsTest {
         when(server.isStorageEnabled(IdentityStorage.ENDERCHEST)).thenReturn(true);
         when(server.accountInventories()).thenReturn(Optional.empty());
 
-        assertThrows(CompletionException.class, () -> items.open(player, IdentityStorage.ENDERCHEST, 1).join());
+        CompletionException refused =
+            assertThrows(CompletionException.class, () -> items.open(player, IdentityStorage.ENDERCHEST, 1).join());
+        assertEquals("Plugin MCRealm or MCMultiverse isn't installed.", refused.getCause().getMessage());
     }
 }

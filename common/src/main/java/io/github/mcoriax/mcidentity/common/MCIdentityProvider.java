@@ -83,6 +83,17 @@ public class MCIdentityProvider {
 
     // --- Inventory and ender chest of an identity ---
 
+    /** What a person is told who asks for the items of an identity while nothing keeps them. */
+    public static final String ITEMS_PLUGIN_MISSING = "Plugin MCRealm or MCMultiverse isn't installed.";
+
+    /**
+     * Reports whether a plugin that keeps the items of identities runs now.
+     * @return true when MCMultiverse or MCRealm runs.
+     */
+    public boolean areItemsAvailable() {
+        return server.accountInventories().isPresent();
+    }
+
     /**
      * Reports whether every identity owns an inventory or an ender chest.
      * @param storage Which of the two.
