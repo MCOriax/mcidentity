@@ -49,6 +49,22 @@ class IdentityToolsTest {
             lookups.add(playerUuid);
             return CompletableFuture.completedFuture(identity);
         }
+
+        @Override
+        public CompletableFuture<Void> unwearKey(UUID playerUuid) {
+            lookups.add(playerUuid);
+            return CompletableFuture.completedFuture(null);
+        }
+
+        @Override
+        public CompletableFuture<Boolean> giveKeys(String playerName, int amount) {
+            return CompletableFuture.completedFuture(true);
+        }
+
+        @Override
+        public CompletableFuture<Void> setDropOnDeath(boolean enabled) {
+            return CompletableFuture.completedFuture(null);
+        }
     }
 
     private static IdentitySnapshot sample() {

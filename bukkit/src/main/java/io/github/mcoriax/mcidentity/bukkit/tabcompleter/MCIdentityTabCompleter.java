@@ -1,5 +1,7 @@
 package io.github.mcoriax.mcidentity.bukkit.tabcompleter;
 
+import io.github.mcoriax.mcidentity.bukkit.commands.utils.HandleDropOnDeathCommand;
+import io.github.mcoriax.mcidentity.bukkit.commands.utils.HandleKeyCommand;
 import io.github.mcoriax.mcidentity.bukkit.commands.utils.HandleStorageCommand;
 import io.github.mcoriax.mcidentity.bukkit.permission.Permissions;
 import org.bukkit.command.Command;
@@ -70,8 +72,8 @@ public class MCIdentityTabCompleter implements TabCompleter {
         return switch (args.length) {
             case 1 -> completeSubCommand(sender, args);
             case 2 -> completeSecondArgument(sender, args);
-            case 3 -> HandleStorageCommand.isSet(args) && maySwitch(sender, args[0])
-                ? startingWith(List.of("true", "false"), args[2]) : completeThirdArgument(args);
+            case 3 -> (HandleStorageCommand.isSet(args) && maySwitch(sender, args[0])) || isDropOnDeathSet(args)
+                ? startingWith(List.of("true", "false"), args[2]) : completeThirdArgument(sender, args);
             case 4 -> completeFourthArgument(args);
             default -> new ArrayList<>();
         };
@@ -118,6 +120,8 @@ public class MCIdentityTabCompleter implements TabCompleter {
     private static List<String> completeSecondArgument(CommandSender sender, String[] args) {
         return switch (args[0].toLowerCase(Locale.ROOT)) {
             case SUB_STATS -> startingWith(Arrays.asList("get", ADD), args[1]);
+            case HandleKeyCommand.KEY -> startingWith(List.of(HandleKeyCommand.GIVE), args[1]);
+            case HandleDropOnDeathCommand.DROP_ON_DEATH -> startingWith(List.of(HandleStorageCommand.SET), args[1]);
             default -> maySwitch(sender, args[0]) ? startingWith(List.of(HandleStorageCommand.SET), args[1]) : new ArrayList<>();
         };
     }
@@ -131,7 +135,16 @@ public class MCIdentityTabCompleter implements TabCompleter {
      * @param args The command arguments.
      * @return The matching suggestions.
      */
-    private static List<String> completeThirdArgument(String[] args) {
+    private static boolean isDropOnDeathSet(String[] args) {
+        return args[0].equalsIgnoreCase(HandleDropOnDeathCommand.DROP_ON_DEATH)
+            && args[1].equalsIgnoreCase(HandleStorageCommand.SET);
+    }
+
+    private static List<String> completeThirdArgument(CommandSender sender, String[] args) {
+        if (args[0].equalsIgnoreCase(HandleKeyCommand.KEY) && args[1].equalsIgnoreCase(HandleKeyCommand.GIVE)) {
+            // Null asks the server for the names of the players the sender can see.
+            return null;
+        }
         if (args[0].equalsIgnoreCase(SUB_STATS) && args[1].equalsIgnoreCase(ADD)) {
             return startingWith(STAT_NAMES, args[2]);
         }

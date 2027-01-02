@@ -78,6 +78,9 @@ public final class Permissions {
     /**
      * Check for a newer version.
      */
+    public static final String UNWEAR = ROOT + ".command.unwear";
+    public static final String KEY_GIVE = ROOT + ".command.key.give";
+    public static final String DROP_ON_DEATH_SET = ROOT + ".command.drop_on_death.set";
     public static final String VERSION = ROOT + ".command.version";
 
     /**
@@ -98,6 +101,9 @@ public final class Permissions {
         nodes.put("help", HELP);
         nodes.put("check", CHECK);
         nodes.put("stats", STATS);
+        nodes.put("unwear", UNWEAR);
+        nodes.put("key", KEY_GIVE);
+        nodes.put("drop_on_death", DROP_ON_DEATH_SET);
         nodes.put(IdentityStorage.INVENTORY.key(), INVENTORY);
         nodes.put(IdentityStorage.ENDERCHEST.key(), ENDERCHEST);
         return Collections.unmodifiableMap(nodes);

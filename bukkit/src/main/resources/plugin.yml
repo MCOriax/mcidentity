@@ -7,7 +7,7 @@ commands:
     # The server sends this line to everyone, so it names no subcommand. The help lists what the reader may use.
     usage: /identity help
     # Any one of them is enough. The server hides the command from a player who has none.
-    permission: mcoriax.mcidentity.command.use;mcoriax.mcidentity.command.help;mcoriax.mcidentity.command.check;mcoriax.mcidentity.command.stats;mcoriax.mcidentity.command.inventory;mcoriax.mcidentity.command.enderchest;mcoriax.mcidentity.command.inventory.set;mcoriax.mcidentity.command.enderchest.set;mcoriax.mcidentity.command.version;mcoriax.mcidentity.command.ask;mcoriax.mcidentity.command.chat;mcoriax.mcidentity.command.log
+    permission: mcoriax.mcidentity.command.use;mcoriax.mcidentity.command.help;mcoriax.mcidentity.command.check;mcoriax.mcidentity.command.stats;mcoriax.mcidentity.command.unwear;mcoriax.mcidentity.command.key.give;mcoriax.mcidentity.command.drop_on_death.set;mcoriax.mcidentity.command.inventory;mcoriax.mcidentity.command.enderchest;mcoriax.mcidentity.command.inventory.set;mcoriax.mcidentity.command.enderchest.set;mcoriax.mcidentity.command.version;mcoriax.mcidentity.command.ask;mcoriax.mcidentity.command.chat;mcoriax.mcidentity.command.log
 api-version: '1.20'
 folia-supported: true
 depend:
@@ -26,9 +26,19 @@ permissions:
     default: true
     children:
       mcoriax.mcidentity.tool.mcidentity_get_my_stats: true
+      mcoriax.mcidentity.tool.mcidentity_unwear_my_key: true
   mcoriax.mcidentity.tool.mcidentity_get_my_stats:
     description: Let the AI read your stats.
     default: true
+  mcoriax.mcidentity.tool.mcidentity_unwear_my_key:
+    description: Let the AI take your identity key off for you.
+    default: true
+  mcoriax.mcidentity.tool.mcidentity_give_key:
+    description: Let the AI give out identity keys for you.
+    default: op
+  mcoriax.mcidentity.tool.mcidentity_set_drop_on_death:
+    description: Let the AI change drop_on_death for you.
+    default: op
   mcoriax.mcidentity.*:
     description: Grants every identity command
     default: op
@@ -38,6 +48,11 @@ permissions:
       mcoriax.mcidentity.command.help: true
       mcoriax.mcidentity.command.check: true
       mcoriax.mcidentity.command.stats: true
+      mcoriax.mcidentity.command.unwear: true
+      mcoriax.mcidentity.command.key.give: true
+      mcoriax.mcidentity.command.drop_on_death.set: true
+      mcoriax.mcidentity.tool.mcidentity_give_key: true
+      mcoriax.mcidentity.tool.mcidentity_set_drop_on_death: true
       mcoriax.mcidentity.command.inventory: true
       mcoriax.mcidentity.command.enderchest: true
       mcoriax.mcidentity.command.inventory.set: true
@@ -63,6 +78,18 @@ permissions:
   mcoriax.mcidentity.command.stats:
     description: View and upgrade your stats
     default: true
+
+  mcoriax.mcidentity.command.unwear:
+    description: Take your identity key off with /identity unwear
+    default: true
+
+  mcoriax.mcidentity.command.key.give:
+    description: Give out identity keys with /identity key give
+    default: op
+
+  mcoriax.mcidentity.command.drop_on_death.set:
+    description: Decide whether death drops the identity key with /identity drop_on_death set <true|false>
+    default: op
 
   mcoriax.mcidentity.command.inventory:
     description: Open the inventory of your identity with /identity inventory. Needs MCMultiverse or MCRealm.

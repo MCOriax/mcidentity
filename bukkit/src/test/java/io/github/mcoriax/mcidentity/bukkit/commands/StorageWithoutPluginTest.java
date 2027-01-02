@@ -41,7 +41,7 @@ class StorageWithoutPluginTest {
         when(console.hasPermission(anyString())).thenReturn(true);
         MCIdentityTabCompleter completer = new MCIdentityTabCompleter(() -> false);
 
-        assertEquals(List.of("help", "check", "stats"), completer.onTabComplete(console, mock(Command.class), "identity", new String[]{""}));
+        assertEquals(List.of("help", "check", "stats", "unwear", "key", "drop_on_death"), completer.onTabComplete(console, mock(Command.class), "identity", new String[]{""}));
         assertEquals(List.of(), completer.onTabComplete(console, mock(Command.class), "identity", new String[]{"inventory", ""}));
     }
 }

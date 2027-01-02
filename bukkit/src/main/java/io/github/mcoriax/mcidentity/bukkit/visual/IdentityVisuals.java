@@ -92,7 +92,15 @@ public final class IdentityVisuals {
      * @param player The player.
      */
     public void update(Player player) {
-        provider.getSession(player.getUniqueId()).ifPresent(session -> update(player, session));
+        Optional<IdentitySession> session = provider.getSession(player.getUniqueId());
+        if (session.isPresent()) {
+            update(player, session.get());
+        } else if (provider.isLoaded(player.getUniqueId())) {
+            // Without a key there are no bars, and the names of the add-ons stay.
+            Optional<String> nameTag = DisplayTexts.nameTag(player.getUniqueId(), player.getName(),
+                provider.getDisplays());
+            scheduler.runForEntity(player, () -> applyNameTag(player, nameTag));
+        }
     }
 
     /** Sends the action bar, then writes the name and the bars on the thread that owns the player. */

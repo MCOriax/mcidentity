@@ -20,6 +20,11 @@ public class SendHelp {
         sendIfPermitted(player, Permissions.HELP, helpLine("/identity help", "Show this help message."));
         sendIfPermitted(player, Permissions.CHECK, helpLine("/identity check", "Show your stats."));
         sendIfPermitted(player, Permissions.STATS, helpLine("/identity stats <get|add>", "View or upgrade your stats."));
+        sendIfPermitted(player, Permissions.UNWEAR, helpLine("/identity unwear", "Take your identity key off."));
+        sendIfPermitted(player, Permissions.KEY_GIVE,
+            helpLine("/identity key give [player] [amount]", "Give out new identity keys."));
+        sendIfPermitted(player, Permissions.DROP_ON_DEATH_SET,
+            helpLine("/identity drop_on_death set <true|false>", "Decide whether death drops the identity key."));
         IdentityStorage[] storages = provider.areItemsAvailable() ? IdentityStorage.values() : new IdentityStorage[0];
         for (IdentityStorage storage : storages) {
             String command = "/identity " + storage.key();

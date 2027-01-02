@@ -4,7 +4,6 @@ import io.github.mcoriax.mcidentity.api.model.IdentitySession;
 import io.github.mcoriax.mcidentity.bukkit.MCIdentityLifecycle;
 import io.github.mcoriax.mcidentity.bukkit.util.LiveValues;
 import io.github.mcoriax.mcidentity.common.MCIdentityProvider;
-import io.github.mcoriax.mcidentity.common.model.PlayerStatsRecord;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.entity.Player;
@@ -38,14 +37,9 @@ public final class OnPlayerJoin {
         // A load that ended after the last quit may have left an old session behind.
         provider.removeSession(playerUuid);
         UnaryOperator<IdentitySession> liveValues = LiveValues.read(player);
-
-        provider.createPlayer(playerUuid, PlayerStatsRecord.starting())
+        provider.refreshDropOnDeath()
             .thenCompose(v -> provider.loadSession(playerUuid, liveValues))
-            .thenAccept(optSession -> lifecycle.scheduler().runForEntity(player, () -> {
-                if (optSession.isEmpty()) {
-                    player.sendMessage(NOT_LOADED);
-                }
-            }, () -> {
+            .thenAccept(session -> lifecycle.scheduler().runForEntity(player, () -> { }, () -> {
                 // Left before the load ended. Someone who is back again has their own load.
                 if (Bukkit.getPlayer(playerUuid) == null) {
                     provider.removeSession(playerUuid);

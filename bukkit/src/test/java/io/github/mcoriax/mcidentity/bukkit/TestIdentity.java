@@ -40,6 +40,8 @@ public final class TestIdentity {
 
     public void join(UUID playerUuid, PlayerStats stats) {
         this.stats = stats;
+        when(database.getWornKey(playerUuid))
+            .thenReturn(CompletableFuture.completedFuture(Optional.of(UUID.randomUUID())));
         when(database.getStats(playerUuid)).thenReturn(CompletableFuture.completedFuture(Optional.of(stats)));
         provider.loadSession(playerUuid, UnaryOperator.identity()).join();
     }
