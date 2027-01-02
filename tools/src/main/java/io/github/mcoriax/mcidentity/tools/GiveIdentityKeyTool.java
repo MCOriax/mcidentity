@@ -19,6 +19,12 @@ public final class GiveIdentityKeyTool extends AdminIdentityTool {
         this.port = port;
     }
 
+    /** It makes an item, so a person confirms it and MCAgents never runs it twice for one request. */
+    @Override
+    public boolean needsConfirmation() {
+        return true;
+    }
+
     @Override
     CompletableFuture<String> run(Map<String, Object> arguments) {
         Object player = arguments.get("player");

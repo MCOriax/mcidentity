@@ -34,8 +34,8 @@ Registers an `IdentityDisplay`. MCIdentity asks it about twice a second for ever
    }
 
    dependencies {
-       compileOnly 'io.github.mcoriax:mcidentity-api:10.0.0'
-       compileOnly 'io.github.mcoriax:mcidentity-common:10.0.0'
+       compileOnly 'io.github.mcoriax:mcidentity-api:10.0.1'
+       compileOnly 'io.github.mcoriax:mcidentity-common:10.0.1'
    }
    ```
 
