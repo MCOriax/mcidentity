@@ -16,6 +16,7 @@ served by the `lxagents-agents-base` connector (`agents://rules/versioning.md`).
 
 | Version | Summary | Files |
 |---|---|---|
+| [`10/0/0`](10/0/0/CHANGELOG.md) | Identity keys own stats; `drop_on_death`. | `CHANGELOG.md` |
 | [`9/0/0`](9/0/0/CHANGELOG.md) | Only the identity system stays; professions and EXP move to MCIdentityProfessions. | `CHANGELOG.md` |
 | [`6/0/0`](6/0/0/CHANGELOG.md) | Shared code comes from the required MCLibs plugin, storage helpers for the add-ons, and fixes to the stat event and the strength bonus. | `CHANGELOG.md` |
 | [`5/0/1`](5/0/1/CHANGELOG.md) | Lists MCMultiverse and MCRealm under `softdepend` in every `plugin.yml`, and every SQL statement is a compile-time constant. | `CHANGELOG.md` |

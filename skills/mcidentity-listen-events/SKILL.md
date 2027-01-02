@@ -17,7 +17,7 @@ Handles the two events of MCIdentity. Each one is fired before the change and ca
 
 ## Prerequisites
 
-- MCIdentity 9.0.0 or newer and its required plugin MCLibs on the server.
+- MCIdentity 10.0.0 or newer and its required plugin MCLibs on the server.
 - Java 25.
 - The `plugin.yml` of your plugin has `softdepend: [MCIdentity]`, so MCIdentity starts first when the server has it.
 - Your `build.gradle` has the libraries. The credentials are a GitHub user name and a token with `read:packages`, in the environment variables `GITHUB_ACTOR` and `GITHUB_TOKEN`:
@@ -34,7 +34,7 @@ Handles the two events of MCIdentity. Each one is fired before the change and ca
    }
 
    dependencies {
-       compileOnly 'io.github.mcoriax:mcidentity-bukkit:9.1.0'
+       compileOnly 'io.github.mcoriax:mcidentity-bukkit:10.0.0'
    }
    ```
 

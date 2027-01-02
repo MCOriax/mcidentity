@@ -60,7 +60,7 @@ for the kind of token.
 - `SQLiteDB`, `MySQLDB`, and `PostgreSQLDB` (in the `common` module) share
   their query logic through `AbstractSqlDB` and differ only in schema DDL
   and upsert dialect. `MongoDB` keeps one collection per table, keyed by
-  the player UUID.
+  the key UUID.
 - `MCIdentityCentralServer` implements the same contract by sending
   asynchronous JSON requests, signed with the issued key from the settings
   (`central_server.token`).
@@ -71,8 +71,7 @@ for the kind of token.
 - The SQL backends keep their connections open: one for SQLite, and up to four
   for MySQL and PostgreSQL.
 - A failed read or write is logged and changes nothing. A player whose data
-  cannot be read gets a message and plays without stats until they join
-  again, so a failure never writes a new character over the old one.
+  cannot be read plays without stats until they join again.
 - Stat identifiers are validated against a fixed allow-list before they are
   used, on the plugin and (for the central server) on the API as well.
 
@@ -84,21 +83,18 @@ them when it first starts with MCLibs.
 
 ## Schema
 
-Every backend creates its storage automatically on first start. All player data is
-keyed by the player's own UUID.
+Every backend creates its storage automatically on first start.
 
 | Table / collection | Key | Contents |
 |---|---|---|
-| `player_stats` | `player_uuid` | Unspent stat points and the nine stats (energy, health, food, strength, defense, wisdom, luck, agility, resilience). |
+| `identity_keys` | `key_uuid` | Who wears the key (`worn_by`, empty when nobody), unspent stat points and the nine stats. |
+| `identity_options` | `name` | Switches every server shares. `drop_on_death` is the only one. |
 
-The SQLite schema matches the central server's, so a database file can be moved
-between a game server and a central server deployment.
+The central server needs the key routes of `server-axum` 1.14.0 or newer.
 
 MCIdentity stores no inventory or enderchest.
 
-> **Upgrading from 4.x:** 5.0.0 has no migration. The plugins were not in production,
-> so a 4.x database is not read: start 5.0.0 on a fresh database (or drop the old
-> `identity_*` and `player_base_slots` tables yourself).
+> **Upgrading from 9.x:** 10.0.0 has no migration. The stats of `player_stats` are not carried over.
 
 See the central server repository for the REST API reference, environment
 configuration, and its storage details.

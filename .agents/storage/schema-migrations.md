@@ -20,7 +20,7 @@ Tables and MongoDB collections are created on boot by `initializeSchema`; there 
 
 - `IMCIdentityDB.initializeSchema` runs on every boot (called from
   `MCIdentityProvider`) and must be idempotent.
-- The only SQL table is `player_stats`, created with
+- The SQL tables are `identity_keys` and `identity_options`, created with
   `CREATE TABLE IF NOT EXISTS` in each dialect class (`SQLiteDB`, `MySQLDB`, `PostgreSQLDB`).
 
 ## Rules and Invariants

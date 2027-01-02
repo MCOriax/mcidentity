@@ -61,15 +61,15 @@ repositories {
 MCIdentity is present on the server at runtime, so you compile against it but do
 **not** bundle/shade it — use the `compileOnly` configuration for all three
 artifacts. The published coordinates are group `io.github.mcoriax`, version
-`9.0.0`:
+`10.0.0`:
 
 ```groovy
 // build.gradle
 dependencies {
     // MCIdentity — provided by the server at runtime, so compileOnly only.
-    compileOnly 'io.github.mcoriax:mcidentity-api:9.1.0'      // interfaces & models
-    compileOnly 'io.github.mcoriax:mcidentity-common:9.1.0'   // MCIdentityProvider + data layer
-    compileOnly 'io.github.mcoriax:mcidentity-bukkit:9.1.0'   // Bukkit events & helpers
+    compileOnly 'io.github.mcoriax:mcidentity-api:10.0.0'      // interfaces & models
+    compileOnly 'io.github.mcoriax:mcidentity-common:10.0.0'   // MCIdentityProvider + data layer
+    compileOnly 'io.github.mcoriax:mcidentity-bukkit:10.0.0'   // Bukkit events & helpers
 
     // Your own server platform API (example)
     compileOnly 'org.spigotmc:spigot-api:26.4-R0.1-SNAPSHOT'
@@ -163,6 +163,10 @@ A player is one account. Bind personal data to the generic account key
 Whatever an extension adds, personal data stays under this key.
 
 ---
+
+Stats belong to the identity key a player wears, so keep data that belongs to the stats under
+`IdentitySession#keyUuid()`, and data that belongs to the person under the player UUID. `createKey`, `getWornKey`,
+`wearKey`, `unwearKey`, `isDropOnDeath` and `isLoaded` are functions of `MCIdentityProvider`.
 
 ## 5. Storage helpers
 

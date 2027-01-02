@@ -2,7 +2,7 @@
 
 The identity system for Minecraft servers on **SpigotMC**, **PaperMC** and **Folia**.
 
-Each player has one character with nine **Stats**, stat points and live health, food and energy.
+An identity key is an item that owns nine **Stats** and stat points. The player who wears it has live health, food and energy.
 Everything else is an add-on, so a server installs only what it uses:
 [professions](https://github.com/MCOriax/mcidentity-professions),
 [sigils](https://github.com/MCOriax/mcidentity-sigils), skills, runes and cosmetics.

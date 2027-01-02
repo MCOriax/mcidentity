@@ -11,14 +11,14 @@ updated: 2026-12-30
 > [!info] Audience
 > This file and everything under `.agents/` are written for AI agents working in this repository. Human-facing documentation lives in `README.md` and `wiki/`.
 
-MCIdentity is the identity system for SpigotMC, PaperMC and Folia, shipped as one universal jar. Each player has one character keyed by their UUID, with stats, stat points, live health, food and energy, and on request an inventory and ender chest. Professions, sigils, skills, runes and cosmetics are separate add-on repositories that build on the published `api`, `common` and `bukkit` modules. Only API that every add-on can share lives here; an API of one feature lives in its add-on ([Decision 0011](.agents/decisions/0011-only-the-identity-system.md)).
+MCIdentity is the identity system for SpigotMC, PaperMC and Folia, shipped as one universal jar. Stats and stat points belong to identity key items that players wear; a player without a key has none. On request an identity has its own inventory and ender chest. Professions, sigils, skills, runes and cosmetics are separate add-on repositories that build on the published `api`, `common` and `bukkit` modules. Only API that every add-on can share lives here; an API of one feature lives in its add-on ([Decision 0011](.agents/decisions/0011-only-the-identity-system.md)).
 
 ## Tech Stack
 
 - Java 25 toolchain, Gradle 9.9.4 with the committed wrapper (`gradle/wrapper/gradle-wrapper.properties`, `settings.gradle`)
 - Shared build logic from the `io.github.mcengine.build-logic` plugin (`build.gradle`); Shadow builds the server jar
 - Storage: SQLite (default), MySQL, PostgreSQL, MongoDB and a central REST server
-- Version 9.2.0 in `project-version` of `gradle.properties`, group `io.github.mcoriax`
+- Version 10.0.0 in `project-version` of `gradle.properties`, group `io.github.mcoriax`
 
 ## Repository Map
 

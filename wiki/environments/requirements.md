@@ -46,7 +46,7 @@ application.
 
 ## 3. Functional requirements
 
-- **Identity.** Every player has one character, keyed by their own UUID, with nine stats, stat points and
+- **Identity.** A worn identity key owns nine stats and stat points, and gives its player
   live health, food and energy.
 - **Commands and permissions.** Every `/identity` subcommand has its own permission node.
 - **Selectable storage.** Identity data lives in SQLite (default), MySQL,
