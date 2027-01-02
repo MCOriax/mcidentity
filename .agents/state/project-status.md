@@ -9,7 +9,7 @@ updated: 2027-01-02
 # Project Status
 
 > [!abstract] Snapshot
-> MCIdentity is at `project-version` 10.0.0 and holds only the identity system. It needs the MCLibs plugin at runtime. 10.0.0 has not been run on a live server.
+> MCIdentity is at `project-version` 10.0.1 and holds only the identity system. It needs the MCLibs plugin at runtime. 10.0.1 has not been run on a live server.
 
 ## Implemented Capabilities
 
@@ -37,11 +37,12 @@ Where the tests are: [[repository-map#Where the Tests Are]].
 
 ## Versions and Environment
 
-- `project-version` 10.0.0, `project-group` `io.github.mcoriax`: `gradle.properties`
+- `project-version` 10.0.1, `project-group` `io.github.mcoriax`: `gradle.properties`
 - Gradle 9.9.4: `gradle/wrapper/gradle-wrapper.properties`
 - Java 25 toolchain, provisioned by the foojay resolver: `settings.gradle`, see [[java-25-toolchain]]
 - Build logic plugin `io.github.mcengine.build-logic` 0.6.0: `build.gradle`
 
 ## Last Change
 
+- [[2027-01-02-confirm-give-key|Confirm a Given Key]]
 - [[2027-01-02-identity-keys|Identity Keys]]

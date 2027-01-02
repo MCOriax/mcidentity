@@ -36,8 +36,8 @@ Not for changing the numbers.
    }
 
    dependencies {
-       compileOnly 'io.github.mcoriax:mcidentity-api:10.0.0'
-       compileOnly 'io.github.mcoriax:mcidentity-common:10.0.0'
+       compileOnly 'io.github.mcoriax:mcidentity-api:10.0.1'
+       compileOnly 'io.github.mcoriax:mcidentity-common:10.0.1'
    }
    ```
 
