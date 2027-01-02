@@ -76,6 +76,7 @@ Not for the items a player carries: those are the normal inventory of the server
 |---|---|
 | `boolean isStorageEnabled(IdentityStorage)` | Whether identities have it. `false` at first. |
 | `CompletableFuture<Void> setStorageEnabled(IdentityStorage, boolean)` | Completes when it is saved. It counts at once on this server, and after a restart on others that share the settings. |
+| `boolean areItemsAvailable()` | `true` while MCMultiverse or MCRealm runs. Ask before you offer a storage. |
 | `CompletableFuture<Boolean> openStorage(UUID, IdentityStorage, int page)` | `true` when it opened, `false` when the player was told why not. Fails when it is off, or when neither MCMultiverse nor MCRealm runs. |
 
 ## Rules

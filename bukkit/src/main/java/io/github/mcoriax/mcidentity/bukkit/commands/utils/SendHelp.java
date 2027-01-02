@@ -20,7 +20,8 @@ public class SendHelp {
         sendIfPermitted(player, Permissions.HELP, helpLine("/identity help", "Show this help message."));
         sendIfPermitted(player, Permissions.CHECK, helpLine("/identity check", "Show your stats."));
         sendIfPermitted(player, Permissions.STATS, helpLine("/identity stats <get|add>", "View or upgrade your stats."));
-        for (IdentityStorage storage : IdentityStorage.values()) {
+        IdentityStorage[] storages = provider.areItemsAvailable() ? IdentityStorage.values() : new IdentityStorage[0];
+        for (IdentityStorage storage : storages) {
             String command = "/identity " + storage.key();
             if (provider.isStorageEnabled(storage)) {
                 sendIfPermitted(player, Permissions.SUB_COMMANDS.get(storage.key()),

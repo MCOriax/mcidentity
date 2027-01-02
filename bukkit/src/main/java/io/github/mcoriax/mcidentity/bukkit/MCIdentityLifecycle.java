@@ -125,7 +125,7 @@ public final class MCIdentityLifecycle {
     private void registerCommand() {
         PluginCommand command = plugin.getCommand("identity");
         command.setExecutor(new MCIdentityCommand(this));
-        command.setTabCompleter(new MCIdentityTabCompleter());
+        command.setTabCompleter(new MCIdentityTabCompleter(() -> provider().areItemsAvailable()));
         PluginVersions.enable(plugin, "identity", Permissions.VERSION);
         AgentCommands.enable(plugin, "identity", "mcoriax.mcidentity.command");
         PluginLogs.enable(plugin, "identity", "mcoriax.mcidentity.command");

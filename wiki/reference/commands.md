@@ -15,6 +15,8 @@
 
 ## Inventory and ender chest
 
+Without MCMultiverse or MCRealm these commands are not in help or tab completion, and typing one answers `Plugin MCRealm or MCMultiverse isn't installed.`
+
 Every identity can own an inventory and an ender chest, apart from what the player carries. MCMultiverse or MCRealm
 keeps the items, so one of the two must be installed. Both are **off** at first, and each has its own switch:
 

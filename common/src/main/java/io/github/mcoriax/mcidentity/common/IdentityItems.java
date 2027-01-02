@@ -27,7 +27,7 @@ final class IdentityItems {
         }
         AccountInventories inventories = server.accountInventories().orElse(null);
         if (inventories == null) {
-            return refuse("The " + storage.key() + " of an identity needs MCMultiverse or MCRealm.");
+            return refuse(MCIdentityProvider.ITEMS_PLUGIN_MISSING);
         }
         Account identity = new Account(ACCOUNT_TYPE, playerUuid);
         return switch (storage) {

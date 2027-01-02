@@ -8,6 +8,7 @@ import io.github.mcoriax.mcidentity.bukkit.commands.utils.HandleStorageCommand;
 import io.github.mcoriax.mcidentity.bukkit.commands.utils.RenderIdentityInfo;
 import io.github.mcoriax.mcidentity.bukkit.commands.utils.SendHelp;
 import io.github.mcoriax.mcidentity.bukkit.permission.Permissions;
+import io.github.mcoriax.mcidentity.common.MCIdentityProvider;
 import org.bukkit.ChatColor;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
@@ -46,6 +47,11 @@ public class MCIdentityCommand implements CommandExecutor {
      */
     @Override
     public boolean onCommand(@NotNull CommandSender sender, @NotNull Command command, @NotNull String label, @NotNull String[] args) {
+        // Asked at each call: MCMultiverse and MCRealm may start after this plugin, or stop.
+        if (args.length > 0 && Permissions.storage(args[0]).isPresent() && !lifecycle.provider().areItemsAvailable()) {
+            sender.sendMessage(ChatColor.RED + MCIdentityProvider.ITEMS_PLUGIN_MISSING);
+            return true;
+        }
         if (HandleStorageCommand.isSet(args)) {
             IdentityStorage storage = Permissions.storage(args[0]).orElseThrow();
             if (permitted(sender, Permissions.setNode(storage))) {
